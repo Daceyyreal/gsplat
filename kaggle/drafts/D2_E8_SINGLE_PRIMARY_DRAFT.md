@@ -82,6 +82,25 @@ uneven across scenes (as E7's kitchen was, H7).
 5. Perceptual BDs (section 27's method), PCHIP BDs and the fits' shape (section 28's), bytes, times, memory, guards.
 6. **Optional O (opacity only):** BD_N - BD_O and BD_O - BD_Z. **Optional 4th rate point (j = +2):** every arm's BD over
    four points as a secondary only (E2's cubic is not used: the primary stays on E7's three points, j = -1, 0, +1).
+7. **(R41, 2026-11-27) The lead against fine-tuning iteration.** Within every fine-tuned row of the two **j = 0**
+   processes (seeds 0 and 1; arms C, N, G, and O if run): protocol ii's test-view PSNR and the `.npz` size at iterations
+   **250, 500, 1000, 2000, 3000** (iteration 0 is arm Z's row and 5,000 the row itself, both already measured).
+   - **How:** a hook after that iteration's optimizer step, under `torch.no_grad`, calling neither Python's `random`
+     (C3DGS's camera draw, `finetune.py:37` at C3DGS `2a234af`) nor any CUDA random generator, so the trajectory is the
+     one the row would follow anyway. **The point is saved from a copy, never from the training model:** `save_npz` sorts
+     the model in place (Morton order, `kaggle/e4p_hooks.py`'s step 5 a), which would reorder the splats under the
+     optimizer; so the state is copied (`e4p.copy_state`), restored into a second model, saved with `save_npz` (its
+     bytes are the size) and evaluated from its saved state with C3DGS's `render_and_eval`, as the final row is, then
+     freed.
+   - **Off by one:** C3DGS's loop takes no optimizer step on its last iteration (`finetune.py:70`), so the state after
+     iteration k of the 5,000-iteration run is a (k + 1)-iteration run's saved state, not a k-iteration run's; each point
+     is labelled by the iteration whose step it follows. The learning rates do not depend on the run's length (`xyz`'s
+     schedule is clipped at 30,000 steps, `scene/gaussian_model.py:267-272`, `utils/general_utils.py:61`; every other
+     rate is constant, `gaussian_model.py:227-264`); GPU non-determinism (CLAIMS E2) means a separate k-iteration run
+     would not reproduce the point anyway.
+   - **Read (report only):** per arm and scene, the pointwise lead (OGC - C3DGS in PSNR at j = 0, and the size ratio) at
+     each point; no BD (one rate point); the seed pair's difference as its noise, in E7's `v_s` form; the iteration by
+     which half of the arm's 5,000-iteration change in the lead has happened.
 
 ## g. Cost (high / calibrated by E7's measured ratios; 420 s setup per session with the cached wheel)
 
@@ -91,7 +110,14 @@ uneven across scenes (as E7's kitchen was, H7).
 | + O | 83.0 / 56.4 | 11 | 84.3 / 57.6 | 2.8 / 1.9 | 28,973 |
 | + 4th rate point | 81.3 / 55.5 | 10 | 82.5 / 56.6 | 2.8 / 1.9 | 30,182 |
 | + O + 4th rate point | 98.8 / 67.5 | 11 | 100.0 / 68.8 | 3.3 / 2.3 | 37,827 |
+| **4 arms + R41** | 73.3 / 51.1 | 11 | **74.6 / 52.4** | 2.5 / 1.7 | 24,618 |
+| + O + R41 | 88.7 / 62.1 | 11 | 90.0 / 63.4 | 3.0 / 2.1 | 30,505 |
 
-Every half fits a session's 39,180 s at the high end. Add 1.24 h if the wheel must be built (`WHEEL_CACHE_CU130.md`).
+**R41 (secondary 7) adds** rows x 5 points x (evaluation + save) to each half's j = 0 process: 6 fine-tuned rows (4
+arms) or 8 (with O), E7's measured medians per scene (`eval_ii_time_s` 6.7-22.6 s; the save timed by `npz2ply_time_s`,
+12.8-30.9 s, as a stand-in: `save_npz` itself was not timed), unscaled in both columns; the copy and restore are not
+counted (seconds). Packed by `e8_estimate_draft.py`'s own rule (reproducing the rows above without R41), the 4-arm design
+needs one more session (11). With the 4th rate point, about +4.4 h (4 arms) or +5.7 h (with O) on those rows, not
+re-packed. Every half fits a session's 39,180 s at the high end. Add 1.24 h if the wheel must be built (`WHEEL_CACHE_CU130.md`).
 The 4th point is costed as one more seed-0 process per scene at j = +1's cost, which a higher threshold (fewer kept
 rows) would not exceed. 30 h a week is an assumption about the account's quota.
