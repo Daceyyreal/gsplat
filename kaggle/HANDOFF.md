@@ -117,8 +117,8 @@ ratio against OGC's lead, R29, declared before computing), CLAIMS E22-E24, the p
 commit goes through it), R33's training-views-only ratio built in `kaggle/drafts/` (not run; declaration a draft), the
 E9 DL3DV redesign v2; 33 pp, check_tex 296 numbers, pytest 255. **Ninth session (2026-11-25):** pushed through the
 eighth session's wrap-up, R33's declaration draft v2 (R37a-e), E9 v3 (R38). **Tenth session (2026-11-25):** Amendment 21 (R33)
-registered, coded and its notebooks pinned (`1d7ec069`), E9 v4 (design B); **next action: see "Tenth session
-(2026-11-25)".**
+registered, coded and its notebooks pinned (`1d7ec069`), E9 v4 (design B); **Eleventh session (2026-11-27):** drafts only, not pushed: E10 (R39 rule
+cross, R40 Schur diagnostic), R41 in D2, B and C held; **next action: see "Eleventh session (2026-11-27)".**
 
 ## Context and rules
 
@@ -6921,6 +6921,44 @@ Nadeau-Bengio SE with MAD; the dB-shrink point; the fixed block; option B raised
   the wheel dataset attached); check the log against `kaggle/drafts/R33_SMOKE_CHECKLIST.md`; create "R33 S1 bundle"; then
   S2. No push while a session runs. Then: E9's open items (DL3DV access, the block fraction, n), arXiv v4, venue, C:
   space.
+
+### Eleventh session (2026-11-27): E10 draft (R39 rule cross, R40 Schur diagnostic), R41 into D2, B and C held (drafts only, local commits, no push)
+
+Dace's instruction: drafts only; commit locally through `gated_commit.py`; **no push** (a Kaggle session may be
+running); no file in R33's identity list at `1d7ec069` modified. Dace accepted the previous read-only session's four
+corrections (size changes during fine-tuning; the off-by-one step; few non-quantized attributes in C3DGS; `E8_DRAFT.md`
+superseded by D2).
+
+- **Identity-list check (before any edit):** `git diff 1d7ec069 HEAD` and the working tree are empty for all eleven
+  paths (`kaggle/drafts/r33_cv_ratio.py` `ad241303fb30`, `kaggle/e3r_hooks.py` `4bdf941b48e7`, `kaggle/e3q_c3dgs_run.py`
+  `e489d71bb498`, `kaggle/e3q_c3dgs.py` `a9e9f515f687`, `kaggle/e3p_inria.py` `43ab561f4d9a`, `kaggle/e5_data.py`
+  `8df7aa10f1e6`, `kaggle/e6_scenes.py` `1d4a4f2a8362`, `bench/gn/gn_metric.py` `4e64b7a23d39`, `bench/gn/ogc_derived.py`
+  `67a63f93cfa1`, `bench/gn/e3r.py` `a1b7e9d25f85`, `gsplat/` tree `33734f894b0a`); this session touched none of them.
+- **Parts 1-2 (`4962ef47`): `kaggle/drafts/CROSS_SCHUR_DRAFT.md`, one declaration draft (E10) for a future amendment.**
+  - R39 (a) **refuted as stated:** C3DGS's codebook is not its importance-weighted mean given labels; it is an EMA (decay
+    0.8) over 100 random batches of 2^18 of the batch means, `eps` 1e-5, empty-in-batch entries decaying toward 0, labels
+    recomputed at the end (`compression/vq.py:31, 37-58, 87, 96-100, 112`; `arguments/__init__.py:77-79`); the weighted
+    mean is its update's fixed point. OGC's codebook is likewise one half-step from its final labels (final
+    reassignment). So all four rule cells are computed; the existing rows are reported beside (the literal-row residual).
+  - (b) OGC's rule given labels needs derived code: `ogc_derived.ogc_arith()`'s `update` (`:104-113`), called unchanged.
+  - (c) **confirmed:** E5's fork installs each row with C3DGS's own `join_features` / `set_color_indexed` into one
+    restored copy, one int8 grid, `save_npz`, `render_and_eval` (`kaggle/e4p_hooks.py:10-30, 374-378, 399-400`).
+  - The literal cross rejected (label indices are arbitrary); a literal-codebook assignment-metric swap offered as an
+    optional secondary.
+  - R40: opacity (sigmoid, int8) and log scaling factor (int8) as the free attributes, xyz (fp16) as a secondary set;
+    64 probes; noise-scaled ridge; **B and C dropped if the mean GN-predicted training-view gain g < 0.26 dB**
+    (0.0311 / 0.1195); the reading of a small g corrected to exclude the codewords (CLAIMS H5).
+  - Cost 4.3-11.3 h, two sessions ("E10 S1 bundle": drjohnson, playroom, truck; "E10 S2 bundle": the other four).
+- **Part 3 (`a83ac0cd`): D2 secondary 7 (R41):** PSNR and `.npz` size at iterations 250-3000 in every fine-tuned row of
+  the two j = 0 processes, from a copy (`save_npz` sorts in place), off-by-one noted. D2's totals with R41, by
+  `e8_estimate_draft.py`'s own packing (scratch script, reproducing D2's rows without R41): **4 arms 74.6 / 52.4
+  session-h, 11 sessions** (was 70.2 / 48.0, 10); with O 90.0 / 63.4, 11.
+- **Part 4: B and C held.** No work on a compensation-aware metric (B) or closed-form compensation (C) until E10's R40
+  has run and its declared threshold (mean g >= 0.26 dB, with the fixed-ridge reading agreeing) is read.
+- **Not pushed:** local HEAD is the commit that adds this entry; the fork stays at `ff968f93`. Push when Dace confirms
+  no Kaggle session is running (ancestor check, fast-forward).
+- **Next action (Dace):** the R33 sessions as before; then go or no-go on E10 (its amendment number at commit), and the
+  optional E10 secondaries (literal-codebook swap; R40 with xyz).
 
 ### E7 blind dry run on the real bundles (2026-10-26; no code change, no commit of outputs)
 
