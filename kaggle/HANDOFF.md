@@ -7038,6 +7038,46 @@ untracked file under them).
 - **Next action (Dace):** R33 S1 (counter), its checklist, then S2; after R33's sessions, a push window for E10's pin,
   then E10 S1 and S2 (attach the cu130 wheel dataset and "E5p OGC source 49ccae72").
 
+### Fourteenth session (2026-11-29): E10 smoke logging and re-pin (`7a72fded`), smoke checklist, push before R33 S1
+
+Dace's values: **PUSH: YES** (no Kaggle session running, R33 S1 not started); after the push report **no pushes until
+Dace reports R33 S1 and S2 finished**. Dace accepted the FT_gain correction (very slightly overstated, negligible),
+confirmed note 1 as committed, and accepted flags 2, 5 and 6. Identity lists checked before the first edit and after the
+last: R33's (Amendment 21 k, at `1d7ec069`) no committed or working-tree diff and no untracked file; E10's changed only
+in the re-pin commit below (`e10_schur.py`, `gn_e10_scene.py`), and nothing since `7a72fded`.
+
+- **The pin moved, `0197b9b2` -> `7a72fded`** (nothing ran at the old pin): the probe pass did not log the opacity and
+  log-scale gradient norms, so `7a72fded` adds them, report only: per attribute (colour, opacity, u, xyz) the RMS over
+  probe-views of the gradient's norm over all splats and over the colour-quantized rows, and the count of absent
+  gradients (`torch.linalg.vector_norm`: no fp64 copy of the gradient, which on drjohnson would have been 1.3 GB per
+  probe, no host sync, no random draw); `blocks_check` (primary blocks finite, H_gg's opacity and u diagonal sums,
+  zero-trace splats); log lines for the guard, the norms, the blocks, and the negative count, probe-consistent g and
+  rho_e, xyz, pass time and CUDA peak on R40's line. No reading, rule, row or output path changes: no PREREG note (as
+  the dry run's SSE fix). Test against the exact Jacobians (all splats within 10%; rows equal to the same probes' H_gg
+  diagonal within 1e-3); the dry run checks the record and the lines (toy renderer: opacity and scale absent, nonzero
+  False, by construction), ok in 85 s (`F:\pytest_logs\dryrun_20261129_191323_e10_gradnorms_final.log`).
+  Notebooks re-pinned in `36aab445` (only the pin changes); wheel-key inputs unchanged (`33734f894b0a`, `95f8de51`).
+  **E10's identity list now anchors at `7a72fded`.**
+- **Smoke checklist (`1ab8ce49`):** `kaggle/drafts/E10_SMOKE_CHECKLIST.md`, drjohnson as the smoke scene: setup, the
+  24-row job and the 8 sanity values, R40 on the GPU (gradient norms nonzero, blocks finite and nonzero, g > 0, the
+  negative count, both readings, the guard), memory, timing projection, the bundle "E10 S1 bundle", what forces a rerun.
+  **Flag (an estimate, not a rule):** Amendment 22 h's 5.3 GB for R40 left out the probe pass's two halves and the
+  merged H_cg; the checklist projects about 10-11 GB peak on drjohnson (6.1 GB of accumulators for 2.84 M rows + 2.7 GB
+  merged + model and one view's graph), under the T4's 15.6 GB. An OOM after the pass (the merge) has no fallback:
+  R40 would fail for the scene, the rows unaffected. **Timing:** S2 binds at T_dj under about 2.9 h.
+- **F: filled up** during the re-pin's gate (0 bytes free; the gate died writing its log, nothing committed). Each gate
+  leaves about 0.15 GB of pytest scratch in `F:\pytest_tmp`; the 30 label-named gate folders there (2026-11-25 to today,
+  4.5 GB) were removed, nothing else touched; 4.1 GB free after. `gated_commit.py` does not clean its basetemp: worth
+  a fix later (not in an identity list, but not done now).
+- **Part 3, read-only:** the "not redistributed" item (`HANDOFF.md:6193`) was closed on 2026-11-07 by `93086e21`
+  (Dace's wording, `paper/tex/appendix.tex:71-72`); the phrase is in no paper file. New since: E10's `ogc_rule` calls
+  `ogc_derived.ogc_arith()`, a use the appendix's list does not name. Open for Dace when E10 enters the paper.
+- **Push:** `2dbc5a36..` this commit, after the fetch and ancestor check; then no pushes until Dace reports R33 S1 and
+  S2 finished.
+- **Next action (Dace):** R33 S1 (counter), its checklist, then S2. E10 needs no later push window: its pin `7a72fded`
+  is on the fork with this push. After R33's sessions: E10 S1 (attach the cu130 wheel dataset and "E5p OGC source
+  49ccae72"), read drjohnson against `kaggle/drafts/E10_SMOKE_CHECKLIST.md`, then S2.
+
 ### E7 blind dry run on the real bundles (2026-10-26; no code change, no commit of outputs)
 
 - **What ran:** `bench/gn/e7.py` (through its own `main`) and `paper/figs/e7_t4_primaries.py`, `e7_t5_secondaries.py`,
