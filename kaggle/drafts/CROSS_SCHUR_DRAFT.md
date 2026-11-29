@@ -191,7 +191,12 @@ over j = -1, 0, +1; E5's registered fit, PCHIP beside), so BD differences add ex
     OGC's gap. **Why the floor 0.10 dB:** above E7's margin (0.07 dB) and about 3 x its detectable effect (0.0311 dB), so a
     scene set whose fine-tuning adds little (truck's +0.30 dB) cannot lower the bar to noise. The two quantities are on
     different views (g on training views, FT_gain on test views); since g is an upper bound, the comparison errs toward
-    keeping C.
+    keeping C. **FT_gain also compares PSNR across a small size change.** Fine-tuning changes the `c3dgs` rows' `.npz` at
+    j = 0 by -0.09%, -0.28%, -0.06%, +0.98%, +0.51%, +0.08% and -0.06% (bonsai, counter, kitchen, room, truck, drjohnson,
+    playroom; mean +0.15%; seed-pair means from the same E6 rows; the -7.6% shrink noted earlier was an OGC row, room at
+    j = -1). At each scene's slope of PSNR against ln(bytes) over its three fine-tuned rate points, that is -0.0003 to
+    +0.0066 dB (mean +0.0007 dB), so FT_gain is very slightly overstated and T_C about 0.0002 dB high: a negligible push
+    toward dropping C, and the drop-only rule is unaffected.
   - **Undecided, per idea:** if the primary ridge drops an idea but the fixed 1e-3 ridge does not (or the reverse), that
     idea is "undecided" and stays held; B and C are judged separately.
   - **xyz:** the secondary set {alpha, u, xyz} is reported for C only (as g_xyz and the share of |delta_xyz| above fp16's
