@@ -118,7 +118,8 @@ commit goes through it), R33's training-views-only ratio built in `kaggle/drafts
 E9 DL3DV redesign v2; 33 pp, check_tex 296 numbers, pytest 255. **Ninth session (2026-11-25):** pushed through the
 eighth session's wrap-up, R33's declaration draft v2 (R37a-e), E9 v3 (R38). **Tenth session (2026-11-25):** Amendment 21 (R33)
 registered, coded and its notebooks pinned (`1d7ec069`), E9 v4 (design B); **Eleventh session (2026-11-27):** drafts only, not pushed: E10 (R39 rule
-cross, R40 Schur diagnostic), R41 in D2, B and C held; **next action: see "Eleventh session (2026-11-27)".**
+cross, R40 Schur diagnostic), R41 in D2, B and C held; **Twelfth session (2026-11-29):** E10 draft v2 (R42-R44), not pushed;
+**next action: see "Twelfth session (2026-11-29)".**
 
 ## Context and rules
 
@@ -6959,6 +6960,35 @@ superseded by D2).
   no Kaggle session is running (ancestor check, fast-forward).
 - **Next action (Dace):** the R33 sessions as before; then go or no-go on E10 (its amendment number at commit), and the
   optional E10 secondaries (literal-codebook swap; R40 with xyz).
+
+### Twelfth session (2026-11-29): E10 draft v2 (R42-R44), local commits only, no push
+
+Dace's STATUS: **PUSH_ALLOWED blank** (= local only; nothing pushed), **E10_GO blank** (= drafts only; nothing in
+PREREG). No file in R33's identity list at `1d7ec069` modified: checked before the first edit and after the last
+(`git diff 1d7ec069 HEAD` and the working tree empty for all eleven paths). Dace accepted the eleventh session's
+corrections (EMA codebook; OGC's final-reassignment half-step; the threshold on g; codewords out of reading (ii) per
+H5; R41 saves from a copy; the scoped training-camera context; the xyz secondary; the E10 name overlap).
+
+- **`fd555397`: `kaggle/drafts/CROSS_SCHUR_DRAFT.md` v2.**
+  - R42: **B dropped if mean g < 0.26 dB** (unchanged, its assumption stated; g a proxy for B, not B's gain); **C dropped
+    if mean g < T_C = max(0.10 dB, 0.25 x FT_gain) = 0.2034 dB**, FT_gain from E6's committed j = 0 rows (`c3dgs` to
+    `c3dgs_ft`, seed-pair mean): bonsai +1.0073, counter +0.7327, kitchen +1.2196, room +0.8737, truck +0.3043, drjohnson
+    +0.7602, playroom +0.7972, mean +0.8136; f_C = 0.25 from E7's delta = 22% of the gap fine-tuning closes
+    (`PREREG_GN.md:4075`), rounded up; both rules drop-only (g is a training-view GN-predicted upper bound; test-view
+    transfer varies by scene, R29); undecided per idea; xyz for C only, in neither rule.
+  - R43: wrapper `ogc_rule` in a new `kaggle/e10_cells.py` (not yet written) around `ogc_arith()`'s `update`;
+    `ogc_derived.py` unedited. (a) Synthetic seeded fixture test against OGC's released `gram_kmeans` with `iters = 1`
+    from `GN_OGC_SRC` (no saved labels, codebooks or quantizer inputs exist in the repository); a one-scene real fixture
+    would need a ~40 MB private dataset from a Kaggle run, not part of E10. (b) In-job wiring line: oo vs `ogc_gram` and
+    cc vs `c3dgs`, d_rel < 0.5 declared (mismatched indices give about 1.41); above it, R39 is not read until explained.
+  - R44: I = BD(oo) - BD(oc) - BD(co) + BD(cc) on the common range (BD(X) = A(X) - A(cc)), 90% t-interval over the
+    seven scenes; the four simple effects defined.
+- **B and C:** still held, now until R40's two rules are read (B at 0.26 dB, C at 0.2034 dB).
+- **E10 code:** not written; it waits for R33 S1's checklist result (no pin changes while R33 is between sessions).
+- **Not pushed:** local HEAD is the commit that adds this entry; the fork stays at `ff968f93` (`4962ef47`..this commit
+  unpushed: the eleventh session's three commits and this session's two).
+- **Next action (Dace):** PUSH_ALLOWED (fast-forward `ff968f93..HEAD` after the ancestor check); E10_GO (then the draft's
+  text alone into PREREG as Amendment 22, the next free number, pushed alone); R33 S1, its checklist, then S2.
 
 ### E7 blind dry run on the real bundles (2026-10-26; no code change, no commit of outputs)
 
