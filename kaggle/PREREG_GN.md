@@ -5040,3 +5040,28 @@ for its 64 backwards; the model about 0.8 GB. Under E5's drjohnson peak plus the
 Whether a compensation-aware metric (B) or closed-form compensation (C) would help as a method: R40 bounds the per-splat
 first-order part only. Whether labels or rule carry the lead after fine-tuning: R39 is training-free; E7's K arm (codeword
 training keeps the lead) and E8 speak to that.
+
+### Amendment 22 note 1 (2026-11-29, after Amendment 22 (`2dbc5a36`) and before any E10 code): R40's two estimators, and three implementation records
+
+**a. The declared readings mix two independent estimates.** R40's declared rho_e, rho_tr, f and g take H_cc = I_3 (x) M
+from the full-train-view GN pass (16 probes per view) and H_cg, H_gg from R40's own pass (64 probes per view). Each is
+unbiased, but they are independent, so a splat's estimated block matrix [[H_cc, H_cg], [H_gc, H_gg]] need not be
+positive semi-definite: e^T S e can be negative for a splat, and rho_e can fall outside [0, 1]. The declared readings
+stand as registered; each reading also reports the number and share of colour-quantized splats with e^T S e < 0.
+
+**b. Beside them, report only: the probe-consistent reading.** The same 64 probes also give, per splat, the mean of
+(g_c^T e)^2 (an estimate of e^T H_cc e) and of ||g_c||^2 (of tr H_cc). With these, every per-splat block is an average
+of outer products of the same probe gradients, so e^T S e >= 0 and rho_e is in [0, 1] (with the ridge). The
+probe-consistent rho_e, rho_tr, f and g are reported for every ridge and both halves; they enter neither rule. **If the
+declared and the probe-consistent readings disagree on a rule (one drops an idea, the other does not), that idea is
+"undecided" and stays held,** as Amendment 22 f's ridge rule already treats a disagreement; this only makes dropping
+harder.
+
+**c. Implementation records (no change to the design):**
+1. The int8 steps are the opacity and scaling-factor fake quantizers' scales, read when the `c3dgs` row is saved (the
+   record says when they were read); the colour grid is the one recorded at the colour call (`qa_at_colour_vq`).
+2. R40's training views are the harness's training set (gsplat's colmap parser at the scene's data factor, the views of
+   M); SSE_c is summed over its images, one at a time.
+3. The probe pass computes the secondary set {alpha, u, xyz} and takes the primary blocks as its first two rows and
+   columns; if that pass runs out of GPU memory it is rerun with {alpha, u} only and the xyz readings are recorded as not
+   computed, with the reason.
