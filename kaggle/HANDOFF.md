@@ -119,7 +119,9 @@ E9 DL3DV redesign v2; 33 pp, check_tex 296 numbers, pytest 255. **Ninth session 
 eighth session's wrap-up, R33's declaration draft v2 (R37a-e), E9 v3 (R38). **Tenth session (2026-11-25):** Amendment 21 (R33)
 registered, coded and its notebooks pinned (`1d7ec069`), E9 v4 (design B); **Eleventh session (2026-11-27):** drafts only, not pushed: E10 (R39 rule
 cross, R40 Schur diagnostic), R41 in D2, B and C held; **Twelfth session (2026-11-29):** E10 draft v2 (R42-R44), not pushed;
-**next action: see "Twelfth session (2026-11-29)".**
+**Thirteenth session (2026-11-29):** Amendment 22 (E10) and note 1
+registered (pushed through `2dbc5a36`), E10 code and notebooks local (pin `0197b9b2`); **next action: see "Thirteenth
+session (2026-11-29)".**
 
 ## Context and rules
 
@@ -6989,6 +6991,52 @@ H5; R41 saves from a copy; the scoped training-camera context; the xyz secondary
   unpushed: the eleventh session's three commits and this session's two).
 - **Next action (Dace):** PUSH_ALLOWED (fast-forward `ff968f93..HEAD` after the ancestor check); E10_GO (then the draft's
   text alone into PREREG as Amendment 22, the next free number, pushed alone); R33 S1, its checklist, then S2.
+
+### Thirteenth session (2026-11-29): Amendment 22 (E10) registered and pushed, note 1, E10 code and notebooks (local)
+
+Dace's values: **push allowed this session** (no Kaggle session running) until the push was reported done; **E10_GO
+yes**; R33 S1 starts only after the push report, and **from then on no pushes**. No file in R33's identity list at
+`1d7ec069` modified (checked before the first edit and after the last: committed and working-tree diffs empty, no
+untracked file under them).
+
+- **Part 1 (`a709c671`):** the FT_gain size sentence, **checked against the data**: the `c3dgs` rows' `.npz` change
+  through fine-tuning at j = 0 by -0.28% to +0.98% (mean +0.15%; the -7.6% Dace cited was an OGC row), -0.0003 to
+  +0.0066 dB at each scene's slope (mean +0.0007 dB): FT_gain very slightly overstated, T_C about 0.0002 dB high, a
+  negligible push toward dropping C (Dace's sentence had the direction reversed).
+- **Pushes (both fast-forward after ancestor checks; "PUSH DONE" reported):** `ff968f93..a709c671`, then Amendment 22
+  alone `a709c671..2dbc5a36`. **Fork head `2dbc5a36`.** Nothing pushed since.
+- **Amendment 22 (`2dbc5a36`):** E10 as the draft v2 with the size sentence, plus two corrections made before commit:
+  R40 runs in the scene's job right after the j = 0, seed 0 process (from that process's record, on the harness's
+  renderer and training views), not inside C3DGS's process; its int8 steps are the opacity and scaling-factor quantizers'
+  scales at the `c3dgs` row's save (E3r's record held only the colour grid). The literal-codebook variant is not run.
+- **Amendment 22 note 1 (`f127acfc`, alone, before any code):** the declared readings mix two independent estimates
+  (H_cc from the 16-probe GN pass, H_cg and H_gg from R40's 64 probes), so e^T S e can be negative per splat; the count is
+  reported; beside it, report only, the probe-consistent reading (e^T H_cc e and tr H_cc from the same probes, rho_e in
+  [0, 1]); a disagreement between the two on a rule leaves that idea undecided; three implementation records.
+- **E10 code (`0197b9b2`), the pin:** new files only: `kaggle/e10_cells.py`, `e10_run.py`, `e10_schur.py`,
+  `gn_e10_scene.py` (E5's job copied with the declared differences), `build_gn_e10_bench.py`, `e10_sessions.json`,
+  `bench/gn/dryrun/dryrun_gn_e10.py`; eight tests. **CPU dry run ok (96 s):** notebooks, then the job on the stand-in
+  counter: 24 rows ok, checks held, the sanity line in every process, R40's mechanics (model unchanged, no test view, the
+  record deleted). **The toy renderer detaches its blending weights**, so there R40's primary blocks are zero and g is 0
+  by construction; the estimator is checked instead by the probe test on a differentiable stand-in (alpha, u and xyz
+  blocks within 10% of exact Jacobians). Fixed during the dry run: the SSE helper read the view size from the image.
+- **Notebooks (`7fad84f9`):** `kaggle/gn_e10_bench_S1.ipynb` ("E10 S1": drjohnson, playroom, truck) and `gn_e10_bench_S2.ipynb`
+  ("E10 S2": kitchen, room, bonsai, counter), pinned to `0197b9b2` (the cell checks out the pin and asserts it); bundles
+  "E10 S1 bundle", "E10 S2 bundle" (`E10_bundle_S#.zip`, arcname `gn10/`, with `gn10_r40_<scene>.json`). **The pin is
+  local: E10 cannot run until it is pushed, which waits until R33's sessions are over.** Wheel-key inputs at the pin:
+  gsplat tree `33734f894b0a`, `setup.py` blob `95f8de51` (unchanged), so the cached cu130 wheel's key still applies.
+- **E10's code-identity list (Amendment 22 g):** every E10 session runs `0197b9b2`; between its sessions none of these may
+  change: `kaggle/e10_cells.py`, `e10_run.py`, `e10_schur.py`, `gn_e10_scene.py`, `e10_sessions.json`, `e5_hooks.py`,
+  `e4p_hooks.py`, `e3r_hooks.py`, `e3q_c3dgs_run.py`, `e3q_c3dgs.py`, `e3p_inria.py`, `e5_data.py`, `e5_scenes.py`,
+  `e5_estimate.py`, `e4p_ogc.py`, `gn_e3p_scene.py`, `gn_e3r_scene.py`, `gn_e4p_scene.py`, `gn_e5p_scene.py`,
+  `gn_e5_scene.py` (its source), `tilequant_run4.py`, `tilequant_run5_analysis.py`; `bench/gn/e5.py`, `e4p.py`,
+  `e4q.py`, `e3r.py`, `gn_metric.py`, `ogc_derived.py`, `sh_basis.py`; `gsplat/`; and their repository imports.
+- **B and C:** held until R40's two rules are read (B at 0.26 dB, C at 0.2034 dB; undecided if the ridges or, per note
+  1, the declared and probe-consistent readings disagree).
+- **Not pushed:** local HEAD is the commit that adds this entry; the fork stays at `2dbc5a36`
+  (`f127acfc`..this commit local).
+- **Next action (Dace):** R33 S1 (counter), its checklist, then S2; after R33's sessions, a push window for E10's pin,
+  then E10 S1 and S2 (attach the cu130 wheel dataset and "E5p OGC source 49ccae72").
 
 ### E7 blind dry run on the real bundles (2026-10-26; no code change, no commit of outputs)
 
