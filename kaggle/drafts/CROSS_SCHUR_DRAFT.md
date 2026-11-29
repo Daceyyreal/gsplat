@@ -1,7 +1,10 @@
 # DRAFT v2 (R39, R40 2026-11-27; R42-R44 2026-11-29) — E10: a training-free 2 x 2 of labels and codeword rules, and a Schur-complement diagnostic of per-splat compensation, on the gate scenes (exploratory)
 
-**Status: declaration draft for one future amendment (its number assigned only at commit into PREREG). Not in PREREG;
-no code; nothing run.** v2 (R42-R44): separate drop rules for B and C (f), the wrapper of OGC's update and its two
+**Status: superseded. Registered as Amendment 22 in `kaggle/PREREG_GN.md` (`2dbc5a36`, pushed alone), with two
+corrections made at registration (R40 runs in the scene's job after the j = 0, seed 0 process, on the harness's training
+views; its int8 steps are read at the `c3dgs` row's save) and its note 1 (`f127acfc`: the declared and the
+probe-consistent R40 readings). This file is the draft record; the amendment governs.** Formerly: declaration draft;
+no code; nothing run. v2 (R42-R44): separate drop rules for B and C (f), the wrapper of OGC's update and its two
 checks (d), the interaction written over the four cells (e). v1: `4962ef47`. Both parts are exploratory: the gate scenes' P1, P2 and P_FT are known (FINDINGS sections 19-21,
 29), and E7's results (section 26, CLAIMS H1-H15) motivated both questions. Experiment ID **E10** (free as an
 experiment; note that `paper/CLAIMS.md` also has a row E10, as its group-E rows have always shared names with the
