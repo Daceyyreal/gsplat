@@ -21,6 +21,10 @@ Per colour-quantized splat i, over the training views:
   the row's int8 colours substituted for the colour-quantized splats; Delta and SSE_c in the same pixel-channel units);
 - the share of splats whose |delta alpha| or |delta u| exceeds half its int8 step (the recorded quantizer scales).
 
+Report only, for the smoke check (no reading uses them): the probe pass's gradient norms per attribute (RMS over
+probe-views of the gradient's norm over all splats and over the colour-quantized rows; counts of absent gradients) and
+``blocks_check`` (the primary blocks finite, H_gg's opacity and u diagonal sums, splats with zero trace).
+
 ``TrainingOnly`` is the scoped guard: inside it, every listed test-view accessor raises ``Forbidden``. No parameter of
 the model changes (its SHA-1 before and after the pass is recorded by the job).
 """
@@ -37,6 +41,7 @@ RIDGE_FLOOR = 1e-3
 FIXED_RIDGES = (1e-3, 1e-2)
 D_PRIMARY = 2  # (alpha, u)
 D_XYZ = 5  # (alpha, u, x, y, z)
+GRAD_NAMES = ("colour", "opacity", "log_scaling_factor_u")  # the probe pass's gradient-norm record (report only)
 
 
 class Forbidden(RuntimeError):
@@ -197,6 +202,11 @@ def probe_pass(splats: Dict[str, torch.Tensor], views: Sequence[Dict], settings,
     # Amendment 22 note 1 b: the probe-consistent e^T H_cc e (mean (g_c^T e)^2) and tr H_cc (mean ||g_c||^2)
     cons = {h: (torch.zeros(m, device=dev), torch.zeros(m, device=dev)) for h in ("A", "B")}
     e_dev = e48.to(dev).float() if e48 is not None else None
+    # report only (the smoke check): sums of squared gradient norms over probe-views, all splats and the rows ``ids``,
+    # and how often autograd returned no gradient; on the GPU, no host sync per probe
+    gnames = GRAD_NAMES + (("xyz",) if with_xyz else ())
+    gsum = {nm: torch.zeros(2, dtype=torch.float64, device=dev) for nm in gnames}
+    gnone = {nm: 0 for nm in gnames}
     gen = torch.Generator(device=dev).manual_seed(seed)
     sh0 = splats["sh0"].detach()
     shN = splats["shN"].detach()
@@ -219,6 +229,17 @@ def probe_pass(splats: Dict[str, torch.Tensor], views: Sequence[Dict], settings,
                 gx = _g(grads[3], means).index_select(0, ids)
                 cols += [gx[:, 0], gx[:, 1], gx[:, 2]]
             gg = torch.stack(cols, dim=1)
+            full = {"colour": grads[0], "opacity": grads[1], "log_scaling_factor_u": None if grads[2] is None else grads[2].sum(1)}
+            rows_ = {"colour": gc, "opacity": cols[0], "log_scaling_factor_u": cols[1]}
+            if with_xyz:
+                full["xyz"], rows_["xyz"] = grads[3], gx
+            for nm in gnames:
+                if full[nm] is None:
+                    gnone[nm] += 1
+                    continue
+                # a reduction with no temporary the size of the gradient (no fp64 copy of [n, 48]: drjohnson's is 1.3 GB)
+                gsum[nm][0] += torch.linalg.vector_norm(full[nm]).double() ** 2
+                gsum[nm][1] += torch.linalg.vector_norm(rows_[nm]).double() ** 2
             Hcg, Hgg = acc["A" if p < half else "B"]
             if e_dev is not None:
                 a_, t_ = cons["A" if p < half else "B"]
@@ -235,9 +256,34 @@ def probe_pass(splats: Dict[str, torch.Tensor], views: Sequence[Dict], settings,
         acc[h][1].div_(n)
         cons[h][0].div_(n)
         cons[h][1].div_(n)
+    npv = probes * len(views)
+    grad_stats = {}
+    for nm in gnames:
+        s_all, s_rows = (float(x) for x in gsum[nm].cpu())
+        grad_stats[nm] = {"rms_all": math.sqrt(s_all / npv) if npv else None,
+                          "rms_rows": math.sqrt(s_rows / npv) if npv else None,
+                          "sumsq_all": s_all, "sumsq_rows": s_rows, "n_none": gnone[nm], "n_probe_views": npv}
     return {"Hcg_A": acc["A"][0], "Hgg_A": acc["A"][1], "Hcg_B": acc["B"][0], "Hgg_B": acc["B"][1], "d": d,
             "eHe_A": cons["A"][0], "eHe_B": cons["B"][0], "trH_A": cons["A"][1], "trH_B": cons["B"][1],
-            "consistent": e_dev is not None, "probes": probes, "seed": seed, "n_views": len(views)}
+            "consistent": e_dev is not None, "probes": probes, "seed": seed, "n_views": len(views),
+            "grad_stats": grad_stats}
+
+
+def blocks_check(pp: Dict) -> Dict:
+    """Report only (the smoke check): per probe half, whether the primary H_cg and H_gg are finite, the sums of H_gg's
+    opacity and u diagonals, and the count of splats whose primary H_gg has zero trace; ``nonzero`` when both diagonal
+    sums are positive in both halves."""
+    out = {}
+    for h in ("A", "B"):
+        gg, cg = pp[f"Hgg_{h}"][:, :D_PRIMARY, :D_PRIMARY], pp[f"Hcg_{h}"][:, :, :D_PRIMARY]
+        tr = torch.diagonal(gg, dim1=-2, dim2=-1).sum(-1)
+        out[h] = {"finite": bool(torch.isfinite(gg).all()) and bool(torch.isfinite(cg).all()), "n": int(gg.shape[0]),
+                  "n_zero_trace": int((tr <= 0).sum()), "sum_diag_opacity": float(gg[:, 0, 0].double().sum()),
+                  "sum_diag_u": float(gg[:, 1, 1].double().sum()),
+                  "max_abs_Hcg": float(cg.abs().max()) if cg.numel() else 0.0}
+    out["finite"] = out["A"]["finite"] and out["B"]["finite"]
+    out["nonzero"] = all(out[h]["sum_diag_opacity"] > 0 and out[h]["sum_diag_u"] > 0 for h in ("A", "B"))
+    return out
 
 
 def _g(grad, like):

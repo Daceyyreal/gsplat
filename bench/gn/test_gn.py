@@ -9268,6 +9268,23 @@ def test_e10_probe_pass_estimates_the_gauss_newton_blocks():
         assert rel(full_gg[:, sl, sl], Hgg[:, sl, sl]) < 0.1, (sl, rel(full_gg[:, sl, sl], Hgg[:, sl, sl]))
     assert rel((pp["eHe_A"] + pp["eHe_B"]) / 2, eHe) < 0.1 and rel((pp["trH_A"] + pp["trH_B"]) / 2, trH) < 0.1
     assert not torch.equal(pp["Hcg_A"], pp["Hcg_B"])
+    # the report-only gradient norms (the smoke check): mean squared norm over probes -> ||J||_F^2 (all splats); on the
+    # rows, exactly the H_gg diagonal the same probes give; nothing absent; the blocks check finite and nonzero
+    gs = pp["grad_stats"]
+    assert set(gs) == {"colour", "opacity", "log_scaling_factor_u", "xyz"} and all(v["n_none"] == 0 for v in gs.values())
+    for nm, J in (("opacity", Ja), ("log_scaling_factor_u", Jl.sum(-1)), ("xyz", Jm), ("colour", Jc)):
+        want = float(J.double().pow(2).sum())
+        assert abs(gs[nm]["sumsq_all"] / 6000 - want) / want < 0.1, (nm, gs[nm]["sumsq_all"] / 6000, want)
+        assert gs[nm]["rms_all"] > 0 and gs[nm]["n_probe_views"] == 6000
+    for col, nm in ((0, "opacity"), (1, "log_scaling_factor_u")):
+        diag = float(full_gg[:, col, col].double().sum())
+        assert abs(gs[nm]["sumsq_rows"] / 6000 - diag) / diag < 1e-3, (nm, gs[nm]["sumsq_rows"] / 6000, diag)
+    bc = s.blocks_check(pp)
+    assert bc["finite"] and bc["nonzero"] and bc["A"]["n"] == 4 and bc["A"]["n_zero_trace"] == 0
+    zero = {**pp, "Hgg_A": torch.zeros_like(pp["Hgg_A"])}
+    assert not s.blocks_check(zero)["nonzero"] and s.blocks_check(zero)["A"]["n_zero_trace"] == 4
+    nan = {**pp, "Hcg_B": pp["Hcg_B"].clone().fill_(float("nan"))}
+    assert not s.blocks_check(nan)["finite"]
     for h in ("A", "B"):
         lam = s.ridge(pp[f"Hgg_{h}"][:, :2, :2], torch.ones(4) * 5)
         t = s.schur_terms(pp[f"Hcg_{h}"][:, :, :2], pp[f"Hgg_{h}"][:, :2, :2], e, lam)

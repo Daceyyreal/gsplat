@@ -23,8 +23,10 @@ pytest gate.
 """
 
 import atexit
+import contextlib
 import copy
 import csv
+import io
 import json
 import math
 import os
@@ -378,7 +380,16 @@ work = os.path.join(ROOT, "S2", "working")
 e3pjob.environment = lambda: dict(ENV["S2"])
 assert job.main(["--build_only", "--python", "PY", "--c3dgs_dir", os.path.join(work, "c3dgs"),
                  "--out_dir", os.path.join(work, "gn10")]) == 0
-rc = job.main(argv(work, "counter", "S2"))
+class _Tee(io.StringIO):  # the job's log lines (the notebook's progress filter prints the "[scene] ..." lines)
+    def write(self, t):
+        sys.__stdout__.write(t)
+        return super().write(t)
+
+
+_tee = _Tee()
+with contextlib.redirect_stdout(_tee):
+    rc = job.main(argv(work, "counter", "S2"))
+log_txt = _tee.getvalue()
 assert rc == 0, rc
 rows = rows_of(work, "counter")
 want = ["uncompressed"] + job.wanted_configs()
@@ -409,6 +420,16 @@ for part in ("primary", "half_A", "half_B"):
         assert 0.0 <= cx["rho_e"] <= 1.0 + 1e-9 and 0.0 <= cx["f"] <= 1.0 + 1e-9, (part, rd, cx)
 assert r40["xyz"]["computed"] and set(r40["xyz"]["readings"]) == {"primary", "fixed_0.001", "fixed_0.01"}
 assert r40["primary"]["primary"]["Delta"] == 0.0  # the toy renderer: no opacity or scale gradient (see the docstring)
+gn_, bc_ = r40["grad_norms"], r40["blocks_check"]  # report only: the smoke check's record is written
+assert set(gn_) == {"colour", "opacity", "log_scaling_factor_u", "xyz"}, gn_
+assert gn_["colour"]["rms_all"] > 0 and gn_["xyz"]["rms_all"] > 0, gn_  # the toy renderer's live gradients
+for nm in ("opacity", "log_scaling_factor_u"):  # detached blending: zero or absent here, by construction
+    assert gn_[nm]["n_none"] == gn_[nm]["n_probe_views"] or gn_[nm]["rms_all"] == 0.0, (nm, gn_[nm])
+assert bc_["finite"] and not bc_["nonzero"], bc_  # on the GPU (gsplat's rasterizer) the smoke check wants nonzero
+for tok in ("R40: training-view guard installed (runner.valset, protocol ii views, the harness's evaluation (eval_views))",
+            "R40 gradient norms", "R40 blocks: finite True, nonzero False", "negative e^T S e on", "probe-consistent g"):
+    assert tok in log_txt, (tok, log_txt[-2000:])
+assert "Forbidden" not in log_txt
 assert r40["xyz"]["readings"]["primary"]["Delta"] > 0  # the position set's correction runs through the same path
 assert not os.path.exists(os.path.join(work, "gn10_work", "counter", "r40_record.pt"))
 assert m["r40"]["ok"]

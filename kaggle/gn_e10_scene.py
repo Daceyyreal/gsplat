@@ -705,6 +705,7 @@ def r40_step(ctx, full_cache: str, rec_path: str) -> None:
                    (e4pjob, "eval_views", "the harness's evaluation (eval_views)")]
         t0 = time.time()
         with e10s.TrainingOnly(targets):
+            log(scene, "R40: training-view guard installed (" + ", ".join(t[2] for t in targets) + ")")
             views = e0.camera_views(trainset)
             dev = ctx.dev
             sp = {k: v.to(dev) for k, v in splats.items()}
@@ -731,6 +732,8 @@ def r40_step(ctx, full_cache: str, rec_path: str) -> None:
                "pass_time_s": t_pass, "sse_c": sse["sse"], "n_pixel_channels": sse["n_pixel_channels"],
                "int8_steps": steps_int8, "geometry_qa_read_at": geo.get("read_at"),
                "cuda_peak": torch.cuda.max_memory_allocated() if torch.cuda.is_available() else None,
+               "cuda_peak_reserved": torch.cuda.max_memory_reserved() if torch.cuda.is_available() else None,
+               "grad_norms": pp["grad_stats"], "blocks_check": e10s.blocks_check(pp),  # report only (smoke check)
                "primary": e10s.readings(M_rows, e48, n_vis, full_cg[:, :, two], full_gg[:, two, two], sse["sse"],
                                         steps_int8, full_eHe, full_trH),
                "half_A": e10s.readings(M_rows, e48, n_vis, pp["Hcg_A"][:, :, two], pp["Hgg_A"][:, two, two],
@@ -749,8 +752,21 @@ def r40_step(ctx, full_cache: str, rec_path: str) -> None:
         p = res["primary"]["primary"]
         r40.update(ok=bool(res["model_unchanged"]) and res["train_test_overlap"] == 0, json=out_json,
                    g_db=p["g_db"], f=p["f"], rho_e=p["rho_e"], rho_tr=p["rho_tr"])
+        gn_, bc_ = res["grad_norms"], res["blocks_check"]
+        f4 = lambda x: "None" if x is None else f"{x:.4g}"  # noqa: E731
+        log(scene, "R40 gradient norms (RMS over probe-views; all splats / colour-quantized rows; absent): " + "; ".join(
+            f"{k} {f4(v['rms_all'])} / {f4(v['rms_rows'])} ({v['n_none']} of {v['n_probe_views']})"
+            for k, v in gn_.items()))
+        log(scene, f"R40 blocks: finite {bc_['finite']}, nonzero {bc_['nonzero']}; H_gg diagonal sums opacity "
+                   f"{bc_['A']['sum_diag_opacity']:.4g} / {bc_['B']['sum_diag_opacity']:.4g}, u {bc_['A']['sum_diag_u']:.4g}"
+                   f" / {bc_['B']['sum_diag_u']:.4g} (halves A / B); zero-trace splats {bc_['A']['n_zero_trace']} / "
+                   f"{bc_['B']['n_zero_trace']} of {bc_['A']['n']}")
+        c_ = p.get("consistent") or {}
         log(scene, f"R40: g {p['g_db']}, f {p['f']}, rho_e {p['rho_e']}, rho_tr {p['rho_tr']} "
-                   f"(model unchanged {res['model_unchanged']})")
+                   f"(model unchanged {res['model_unchanged']}); negative e^T S e on {p['n_negative_eSe']} splats "
+                   f"(share {f4(p['share_negative_eSe'])}); probe-consistent g {c_.get('g_db')}, rho_e {c_.get('rho_e')}; "
+                   f"xyz computed {res['xyz'].get('computed')}; pass {res['pass_time_s']:.0f} s, cuda peak "
+                   f"{res['cuda_peak']}/{res['cuda_peak_reserved']} B")
         if os.path.exists(rec_path):
             os.remove(rec_path)
     else:
