@@ -9066,3 +9066,309 @@ def test_e7_leaves_e5_and_e6_files_byte_identical():
     assert set(E6_E5_FILES_SHA256.items()) <= set(E7_E5_E6_FILES_SHA256.items())  # E6's pins, unchanged since f7716485
     for n in range(19, 26):
         assert callable(globals()[f"test_findings_section_{n}_numbers_recheck_from_the_repo"]), n
+
+
+# ---------------------------------------------------------------------------------------------------- E10 (Amendment 22)
+def _e10():
+    import e10_cells as c
+    import e10_schur as s
+
+    return c, s
+
+
+def test_e10_c3dgs_rule_is_its_updates_fixed_point():
+    """Amendment 22 d: C3DGS's rule is the importance-weighted mean of each codeword's members with eps 1e-5 in the
+    denominator (vq.py:46-58), the importance over its maximum (vq.py:87): the explicit sums agree, C3DGS's EMA step with
+    every point in the batch and the labels fixed leaves it unchanged, scaling the importance changes nothing, and a
+    codeword without members is 0."""
+    c, _ = _e10()
+    g = torch.Generator().manual_seed(4)
+    x = torch.randn(200, 48, generator=g)
+    L = torch.randint(0, 9, (200,), generator=g)
+    L[L == 8] = 7  # codeword 8 has no member
+    w = torch.rand(200, generator=g) + 0.1
+    C = c.c3dgs_rule(x, L, w, 10)
+    wn = (w / w.max()).double()
+    for k in range(10):
+        m = L == k
+        ref = (x.double()[m] * wn[m, None]).sum(0) / (wn[m].sum() + 1e-5) if m.any() else torch.zeros(48, dtype=torch.float64)
+        assert torch.allclose(C[k].double(), ref, atol=1e-6), k
+    assert torch.equal(C[8], torch.zeros(48)) and torch.equal(C[9], torch.zeros(48))
+    assert torch.allclose(c.c3dgs_rule(x, L, 7.0 * w, 10), C)
+    num = torch.zeros(10, 48, dtype=torch.float64).index_add_(0, L, x.double() * wn[:, None])
+    den = torch.zeros(10, dtype=torch.float64).index_add_(0, L, wn)
+    ema = 0.8 * C.double() + 0.2 * (num / (den[:, None] + 1e-5))  # vq.py:54-58 with decay 0.8 (arguments:78)
+    assert torch.allclose(ema, C.double(), atol=1e-6)
+
+
+def test_e10_ogc_rule_reproduces_ogcs_codeword_step(tmp_path):
+    """Amendment 22 d (R43 a): on a seeded synthetic case without empty clusters, OGC's released gram_kmeans with
+    iters = 1 returns one codeword update on the labels its first assignment gives from its seeded draw; ogc_rule (the
+    wrapper of ogc_derived.ogc_arith()'s update) on those labels, rebuilt with ogc_init and ogc_arith()'s assign, equals
+    it. Needs OGC's clone (GN_OGC_SRC), as the existing OGC tests."""
+    import e4p_ogc as og
+    import e4q
+
+    c, _ = _e10()
+    clone = _ogc_clone(tmp_path)
+    if clone is None:
+        pytest.skip("GN_OGC_SRC is not set (a local clone of moholo-founder/ogc-3dgs or its URL)")
+    vqmod = og.load_vq(clone)
+    assign, _, _ = _ogc_arith()
+    K = 24
+    for seed in range(20):
+        x, M, _, _, _ = _e4q_case(n=400, K=K, seed=seed)
+        Cs, _ = e4q.ogc_init(x, M, K, seed=0)
+        Ls = e4q.start_labels(x, M, Cs, assign_fn=assign)
+        if bool((torch.bincount(Ls.long(), minlength=K) > 0).all()):
+            break
+    else:
+        raise AssertionError("no seed gave a case without empty clusters")
+    C_ogc, _ = vqmod.gram_kmeans(_ogc_layout(x), gm.unpack(M.float()), K, metric="gram", iters=1, device="cpu",
+                                 chunk=x.shape[0], seed=0, lam=1e-3)
+    C48 = C_ogc.permute(0, 2, 1).reshape(K, 48).float()
+    C = c.ogc_rule(x, Ls, M, K, 1e-3)
+    assert torch.allclose(C, C48, rtol=1e-6, atol=1e-6), float((C - C48).abs().max())
+
+
+def test_e10_sanity_bound_and_cells():
+    """Amendment 22 d (R43 b): d_rel is 0 for a codebook against itself, about sqrt(2) for two independent codebooks of
+    the same spread (mismatched indices), the verdict follows the declared bound 0.5; ``cells`` gives the four cells,
+    the c cells with C3DGS's labels and the o cells with OGC's."""
+    c, _ = _e10()
+    g = torch.Generator().manual_seed(5)
+    A, B = torch.randn(4096, 48, generator=g), torch.randn(4096, 48, generator=g)
+    used = torch.ones(4096, dtype=torch.bool)
+    assert c.d_rel(A, A, used)["d_rel"] == 0.0
+    assert 1.3 < c.d_rel(A, B, used)["d_rel"] < 1.55
+    L = torch.arange(4096)
+    ok = c.sanity({"e10_oo": (A, L), "ogc_gram": (A + 0.01, L), "e10_cc": (B, L), "c3dgs": (B, L)}, 4096)
+    assert ok["ok"] and ok["verdict"] == "ok" and c.SANITY_BOUND == 0.5
+    bad = c.sanity({"e10_oo": (A, L), "ogc_gram": (B, L), "e10_cc": (B, L), "c3dgs": (B, L)}, 4096)
+    assert not bad["ok"] and bad["verdict"] == "check the wiring" and "check the wiring" in c.sanity_line(bad)
+    x, M, _, _, _ = _e4q_case(n=200, K=8, seed=1)
+    Lc, Lo = torch.randint(0, 8, (200,), generator=g), torch.randint(0, 8, (200,), generator=g)
+    cells = c.cells(x, torch.rand(200, generator=g) + 0.1, M, Lc, Lo, 8)
+    assert list(cells) == list(c.CELLS)
+    assert torch.equal(cells["e10_cc"][1], Lc) and torch.equal(cells["e10_co"][1], Lc)
+    assert torch.equal(cells["e10_oc"][1], Lo) and torch.equal(cells["e10_oo"][1], Lo)
+    assert all(C.shape == (8, 48) for C, _ in cells.values())
+
+
+def test_e10_schur_pieces():
+    """Amendment 22 f: the packed 16 x 16 unpacks as gn_metric's; e^T (I_3 (x) M) e and 3 tr M; the ridge (noise-scaled
+    with the floor, and fixed); quad, delta and the trace correction against the explicit 48 x 48 Schur complement;
+    rho_e, rho_tr, f and g on hand values; the half-step shares."""
+    _, s = _e10()
+    g = torch.Generator().manual_seed(6)
+    n, d = 7, 2
+    a = torch.randn(n, 16, 5, generator=g, dtype=torch.float64)
+    Mfull = a @ a.transpose(1, 2)
+    P = gm.pack(Mfull)
+    assert torch.allclose(s.unpack16(P), Mfull) and torch.allclose(s.unpack16(P), gm.unpack(P))
+    e = torch.randn(n, 48, generator=g, dtype=torch.float64)
+    Hcc = torch.stack([torch.kron(Mfull[i], torch.eye(3, dtype=torch.float64)) for i in range(n)])  # (k, c) order
+    assert torch.allclose(s.colour_quadratic(P, e), torch.einsum("ni,nij,nj->n", e, Hcc, e))
+    assert torch.allclose(s.colour_trace(P), torch.diagonal(Hcc, dim1=1, dim2=2).sum(1))
+    Hcg = torch.randn(n, 48, d, generator=g, dtype=torch.float64)
+    b = torch.randn(n, d, d, generator=g, dtype=torch.float64)
+    Hgg = b @ b.transpose(1, 2) + 0.1 * torch.eye(d, dtype=torch.float64)
+    nv = torch.tensor([0, 1, 4, 16, 100, 4096, 10 ** 6])
+    lam = s.ridge(Hgg, nv)
+    tr = torch.diagonal(Hgg, dim1=1, dim2=2).sum(1) / d
+    fac = torch.maximum(torch.where(nv > 0, 1.0 / torch.sqrt(64.0 * nv.clamp(min=1).double()), torch.full((n,), 1e-3,
+                                    dtype=torch.float64)), torch.full((n,), 1e-3, dtype=torch.float64))
+    assert torch.allclose(lam, tr * fac + 1e-20) and torch.allclose(s.ridge(Hgg, nv, fixed=1e-2), tr * 1e-2 + 1e-20)
+    t = s.schur_terms(Hcg, Hgg, e, lam)
+    A = Hgg + lam[:, None, None] * torch.eye(d, dtype=torch.float64)
+    S = Hcc - Hcg @ torch.linalg.solve(A, Hcg.transpose(1, 2))
+    assert torch.allclose(torch.einsum("ni,nij,nj->n", e, S, e), torch.einsum("ni,nij,nj->n", e, Hcc, e) - t["quad"])
+    assert torch.allclose(torch.diagonal(S, dim1=1, dim2=2).sum(1), torch.diagonal(Hcc, dim1=1, dim2=2).sum(1) - t["trcorr"])
+    assert torch.allclose(t["delta"], -torch.linalg.solve(A, torch.einsum("nkd,nk->nd", Hcg, e)))
+    sm = s.summarize(torch.tensor([4.0, 6.0]), torch.tensor([1.0, 1.5]), torch.tensor([10.0]), torch.tensor([2.5]))
+    assert abs(sm["rho_e"] - 0.75) < 1e-12 and abs(sm["f"] - 0.25) < 1e-12 and abs(sm["rho_tr"] - 0.75) < 1e-12
+    assert abs(s.gain_db(100.0, 10.0) - 10 * math.log10(100 / 90)) < 1e-12 and s.gain_db(1.0, 2.0) is None
+    hs = s.half_step_share(torch.tensor([[0.1, 0.0], [0.0, 0.3], [0.01, 0.01], [0.0, 0.0]]),
+                           {"opacity": 0.1, "scaling_factor": 0.4})
+    assert hs["opacity"] == 0.25 and hs["scaling_factor"] == 0.25 and hs["either"] == 0.5
+    assert s.half_step_share(torch.zeros(3, 2), {"opacity": None, "scaling_factor": None})["either"] is None
+
+
+def _soft_render(act, colors, camtoworld, K, width, height, settings, sh_degree=None):
+    """A differentiable stand-in for gsplat's renderer (tests only): every splat a soft isotropic Gaussian footprint
+    alpha_i exp(-d^2 / (2 sigma_i^2)) with sigma_i its mean scale projected, no occlusion, SH colours + 0.5 (camera at
+    ``camtoworld``'s origin looking down +z). Unlike the toy renderer, whose blending weights are detached, it has
+    gradients in opacity, scale and position."""
+    import sh_basis as sb
+
+    w2c = torch.linalg.inv(camtoworld)
+    xc = act["means"] @ w2c[:3, :3].T + w2c[:3, 3]
+    z = xc[:, 2].clamp(min=1e-3)
+    u = K[0, 0] * xc[:, 0] / z + K[0, 2]
+    v = K[1, 1] * xc[:, 1] / z + K[1, 2]
+    sig = act["scales"].mean(1) * K[0, 0] / z
+    py, px = torch.meshgrid(torch.arange(height, dtype=torch.float32) + 0.5,
+                            torch.arange(width, dtype=torch.float32) + 0.5, indexing="ij")
+    d2 = (px[..., None] - u) ** 2 + (py[..., None] - v) ** 2
+    w = act["opacities"] * torch.exp(-d2 / (2 * sig ** 2))  # [H, W, n]
+    col = (sb.sh_basis(act["means"] - camtoworld[:3, 3], 3)[:, :, None] * colors).sum(1) + 0.5  # [n, 3]
+    return w @ col, {}
+
+
+def test_e10_probe_pass_estimates_the_gauss_newton_blocks():
+    """Amendment 22 f with note 1: on a tiny scene (a differentiable stand-in renderer), the probe pass's H_cg and H_gg
+    converge to the exact blocks from autograd Jacobians of the image, separately for the primary attributes (alpha, u)
+    and for the secondary set's position, and the probe-consistent e^T H_cc e and tr H_cc too (many probes, a seeded run;
+    relative Frobenius error under 10%); the primary blocks are not zero; the two halves are separate means; with the
+    consistent estimates every splat's e^T S e is non-negative."""
+    import types
+
+    tr = types.SimpleNamespace(render_bruteforce=_soft_render)
+
+    _, s = _e10()
+    g = torch.Generator().manual_seed(7)
+    n, W, H = 6, 6, 5
+    splats = {"means": torch.stack([torch.rand(n, generator=g) * 0.6 - 0.3, torch.rand(n, generator=g) * 0.5 - 0.25,
+                                    3.0 + torch.rand(n, generator=g)], 1),
+              "quats": torch.randn(n, 4, generator=g), "scales": torch.full((n, 3), -1.6) + 0.2 * torch.randn(n, 3, generator=g),
+              "opacities": torch.randn(n, generator=g) * 0.5, "sh0": torch.randn(n, 1, 3, generator=g) * 0.5 + 0.3,
+              "shN": torch.randn(n, 15, 3, generator=g) * 0.1}
+    K = torch.tensor([[6.0, 0.0, W / 2], [0.0, 6.0, H / 2], [0.0, 0.0, 1.0]])
+    view = {"camtoworld": torch.eye(4), "K": K, "width": W, "height": H}
+    st = gm.RenderSettings(packed=False, rasterize_mode="classic", camera_model="pinhole", with_ut=False,
+                           with_eval3d=False, near_plane=0.01, far_plane=1e10, sh_degree=3)
+    ids = torch.tensor([0, 2, 3, 5])
+    e = torch.randn(4, 48, generator=g) * 0.1
+    pp = s.probe_pass(splats, [view], st, ids, e48=e, render=tr.render_bruteforce, probes=6000, seed=1, with_xyz=True)
+
+    def img(sh, alpha, logs, means):
+        act = {"means": means, "quats": splats["quats"], "scales": torch.exp(logs), "opacities": alpha}
+        return tr.render_bruteforce(act, sh, view["camtoworld"], K, W, H, st, sh_degree=3)[0].reshape(-1)
+
+    x0 = (torch.cat([splats["sh0"], splats["shN"]], 1), torch.sigmoid(splats["opacities"]), splats["scales"],
+          splats["means"])
+    Jc, Ja, Jl, Jm = torch.autograd.functional.jacobian(img, x0)
+    Jc = Jc.reshape(-1, n, 48)
+    Jg = torch.cat([Ja[:, :, None], Jl.sum(-1, keepdim=True), Jm], -1)  # [pix, n, 5]
+    Hcg = torch.einsum("pnk,pnd->nkd", Jc, Jg)[ids]
+    Hgg = torch.einsum("pnd,pne->nde", Jg, Jg)[ids]
+    eHe = torch.einsum("pnk,nk->pn", Jc[:, ids], e).pow(2).sum(0)
+    trH = Jc[:, ids].pow(2).sum((0, 2))
+    full_cg = (pp["Hcg_A"] + pp["Hcg_B"]) / 2
+    full_gg = (pp["Hgg_A"] + pp["Hgg_B"]) / 2
+
+    def rel(a, b):
+        return float((a - b).norm() / b.norm())
+
+    assert pp["d"] == 5 and pp["probes"] == 6000 and pp["consistent"]
+    two, xyz = slice(0, 2), slice(2, 5)
+    assert float(Hcg[:, :, two].norm()) > 0 and float(Hgg[:, two, two].norm()) > 0  # the primary blocks are not empty
+    for sl in (two, xyz):
+        assert rel(full_cg[:, :, sl], Hcg[:, :, sl]) < 0.1, (sl, rel(full_cg[:, :, sl], Hcg[:, :, sl]))
+        assert rel(full_gg[:, sl, sl], Hgg[:, sl, sl]) < 0.1, (sl, rel(full_gg[:, sl, sl], Hgg[:, sl, sl]))
+    assert rel((pp["eHe_A"] + pp["eHe_B"]) / 2, eHe) < 0.1 and rel((pp["trH_A"] + pp["trH_B"]) / 2, trH) < 0.1
+    assert not torch.equal(pp["Hcg_A"], pp["Hcg_B"])
+    for h in ("A", "B"):
+        lam = s.ridge(pp[f"Hgg_{h}"][:, :2, :2], torch.ones(4) * 5)
+        t = s.schur_terms(pp[f"Hcg_{h}"][:, :, :2], pp[f"Hgg_{h}"][:, :2, :2], e, lam)
+        assert bool((pp[f"eHe_{h}"].double() - t["quad"] >= -1e-9).all())
+
+
+def test_e10_training_only_context_raises_and_restores():
+    """Amendment 22 g: inside TrainingOnly every listed test-view accessor (an attribute, a dict item, a module
+    function) raises Forbidden on any use; on exit, also after an exception, the originals are back."""
+    import types
+
+    _, s = _e10()
+    runner = types.SimpleNamespace(valset=[1, 2], trainset=[3])
+    state = {"views_ii": ["v"], "gt": {}}
+    mod = types.SimpleNamespace(eval_views=lambda *a: "evaluated")
+    targets = [(runner, "valset", "runner.valset"), (state, "views_ii", "protocol ii views"),
+               (mod, "eval_views", "eval_views")]
+    with s.TrainingOnly(targets):
+        assert runner.trainset == [3]
+        for call in (lambda: runner.valset[0], lambda: len(runner.valset), lambda: list(runner.valset),
+                     lambda: runner.valset.indices, lambda: state["views_ii"][0], lambda: mod.eval_views()):
+            with pytest.raises(s.Forbidden):
+                call()
+    assert runner.valset == [1, 2] and state["views_ii"] == ["v"] and mod.eval_views() == "evaluated"
+    with pytest.raises(ValueError):
+        with s.TrainingOnly(targets):
+            raise ValueError("inside")
+    assert runner.valset == [1, 2] and state["views_ii"] == ["v"]
+
+
+def test_e10_job_is_e5s_with_the_declared_differences():
+    """Amendment 22 c, g: kaggle/gn_e10_scene.py runs E5's four processes without fine-tuning through kaggle/e10_run.py;
+    every process writes c3dgs, ogc_gram and the four cells, which are also the rows whose loss counts as a primary
+    row missing; the j = 0, seed 0 process writes R40's record and r40_step runs after the processes; the wrapper routes
+    a config with "e10" to E10's hooks and every other config to e4p_hooks.install."""
+    import e10_cells as c
+    import e10_run
+    import e5
+    import gn_e10_scene as job
+
+    assert job.WRAPPER.endswith("e10_run.py") and os.path.exists(job.WRAPPER)
+    assert job.E10_ROWS == ("c3dgs", "ogc_gram") + c.CELLS
+    assert [(p["j"], p["seed"]) for p in job.E10_PROCESSES] == [(p["j"], p["seed"]) for p in e5.E5_PROCESSES]
+    assert not any(p["finetune"] for p in job.E10_PROCESSES) and job.R40_PROCESS == (0, 0)
+    assert len(job.wanted_configs()) == 4 * 6
+    src = open(job.__file__, encoding="utf-8").read()
+    for tok in ('"e10": {"r40_record": r40_rec}', "for r in E10_ROWS)", "r40_step(ctx, full_cache",
+                "e10s.TrainingOnly(targets)", '"finetune": {"rows": [],'):
+        assert tok in src, tok
+    calls = []
+    real = e10_run._E4P_INSTALL
+    try:
+        e10_run._E4P_INSTALL = lambda **k: calls.append(("e4p", k)) or "e4p"
+        c_install = c.install
+        c.install = lambda **k: calls.append(("e10", k)) or "e10"
+        import tempfile
+
+        d = tempfile.mkdtemp()
+        for flag, want in ((True, "e10"), (False, "e4p")):
+            p = os.path.join(d, f"{flag}.json")
+            json.dump({"e5": True, **({"e10": {"r40_record": None}} if flag else {})}, open(p, "w"))
+            assert e10_run.install(fork=p) == want
+        assert [k for k, _ in calls] == ["e10", "e4p"]
+    finally:
+        e10_run._E4P_INSTALL = real
+        c.install = c_install
+
+
+def test_e10_notebooks_sessions_and_pin(tmp_path, monkeypatch):
+    """Amendment 22 c, g: two session notebooks, S1 drjohnson, playroom, truck and S2 kitchen, room, bonsai, counter
+    (together the seven gate scenes), each with the pin, its checkout and the assertion, E10's job, bundle and attempt
+    flag; every committed E10 notebook equals the builder's output at the pin it carries."""
+    import importlib.util
+    import re
+
+    import e5_scenes
+
+    repo = os.path.dirname(os.path.dirname(HERE))
+    p = os.path.join(repo, "kaggle", "build_gn_e10_bench.py")
+    spec = importlib.util.spec_from_file_location("build_gn_e10_bench", p)
+    b = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(b)
+    lanes = {k: v["lanes"] for k, v in b.PLAN.items()}
+    assert lanes == {"S1": [["drjohnson", "playroom", "truck"]], "S2": [["kitchen", "room", "bonsai", "counter"]]}
+    assert sorted(lanes["S1"][0] + lanes["S2"][0]) == sorted(e5_scenes.SCENES)
+    for sess in b.SESSIONS:
+        out = tmp_path / f"{sess}.ipynb"
+        b.build(str(out), sess, "0123abcd")
+        nb = json.load(open(out, encoding="utf-8"))
+        code = "\n".join(c["source"] for c in nb["cells"] if c["cell_type"] == "code")
+        for c in nb["cells"]:
+            if c["cell_type"] == "code":
+                compile(c["source"], "<cell>", "exec")
+        for tok in ('PIN = "0123abcd"', "checkout -q {PIN}", "assert COMMIT.startswith(PIN)", "gn_e10_scene.py",
+                    'BUNDLE = f"{WORK}/E10_bundle_{SESSION}"', '"e10": True', 'arc="gn10"', 'name.startswith("gn10_")'):
+            assert tok in code, (sess, tok)
+        assert "gn_e5_scene" not in code and nb["cells"][0]["source"].startswith(f"# E10 {sess}")
+        committed = os.path.join(repo, "kaggle", f"gn_e10_bench_{sess}.ipynb")
+        if os.path.exists(committed):
+            text = open(committed, encoding="utf-8").read()
+            (pin,) = re.findall(r'PIN = "([0-9a-f]+)"', "\n".join(c["source"] for c in json.loads(text)["cells"]
+                                                                if c["cell_type"] == "code"))
+            b.build(str(out), sess, pin)
+            assert open(out, encoding="utf-8").read() == text, sess

@@ -1,0 +1,7 @@
+{
+  "note": "kaggle/PREREG_GN.md Amendment 22 c, h: two sessions, one lane each, scenes in order, one at a time; S1 the three largest gate scenes, S2 the other four; a scene with an unsettled process is carried into the next session, after its own lane",
+  "sessions": {
+    "S1": {"lanes": [["drjohnson", "playroom", "truck"]]},
+    "S2": {"lanes": [["kitchen", "room", "bonsai", "counter"]]}
+  }
+}
