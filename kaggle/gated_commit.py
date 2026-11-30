@@ -16,13 +16,29 @@ The message's ``GATE_LOG`` (or, if absent, a new last line) becomes ``Gate: N pa
 ``GATE_CMD`` and ``GATE_TMP`` (environment) replace the gate command and the temp root; the test uses them.
 Exit codes: 0 committed; 2 refused before the gate; 3 the gate failed; 4 the log did not show a clean pass;
 5 the tree changed during the gate; 6 ``git commit`` failed.
+
+Scratch (each gate's ``--basetemp``, ``<root>/<label>_<YYYYMMDD_HHMMSS>``, about 0.15 GB; once filled F:):
+- before the gate, the free space on the scratch root's disk must be at least ``MIN_FREE_BYTES`` (2 GB, 2^30 bytes
+  each; ``GATE_MIN_FREE_BYTES`` replaces it), else refused (exit 2) with the number;
+- after a commit, that run's folder is deleted;
+- after a gate that ran but led to no commit (exits 3-6), its folder is kept, marked ``GATE_FAILED``, and every other
+  marked folder is deleted, so at most one failed run's scratch remains.
+Only a direct child of the scratch root (``F:/pytest_tmp``, or ``GATE_TMP``) whose name is a run id is ever deleted,
+never a link or junction, never anything else.
 """
 import os
 import re
 import shlex
+import shutil
+import stat
 import subprocess
 import sys
 import time
+
+DEFAULT_TMP_ROOT = "F:/pytest_tmp"
+MIN_FREE_BYTES = 2 * 1024 ** 3
+FAILED_MARKER = "GATE_FAILED"
+RUN_ID = re.compile(r"[A-Za-z0-9_.-]+_\d{8}_\d{6}")
 
 
 def git(*a, check=True):
@@ -71,12 +87,72 @@ def parse_log(text: str):
     return (not problems), passed, skipped, problems
 
 
+def free_space_refusal(root: str, min_bytes: int = MIN_FREE_BYTES, disk_usage=shutil.disk_usage) -> str:
+    """Why the gate must not start for lack of space on ``root``'s disk, or '' (``disk_usage`` as ``shutil``'s)."""
+    free = disk_usage(root).free
+    if free >= min_bytes:
+        return ""
+    return (f"only {free / 2 ** 30:.2f} GB ({free} bytes) free on the disk of {root}; the gate needs at least "
+            f"{min_bytes / 2 ** 30:.2f} GB ({min_bytes} bytes). Free some space (a gate's scratch is about 0.15 GB, "
+            f"its log a few hundred KB) and retry")
+
+
+def _is_link(path: str) -> bool:
+    return os.path.islink(path) or bool(getattr(os.path, "isjunction", lambda p: False)(path))
+
+
+def run_dir_or_none(root: str, path: str):
+    """``path``'s real path if it may be deleted: a directory directly under ``root`` (real paths), named as a run id,
+    neither it nor ``root`` a link or junction; else None."""
+    if not path or _is_link(path) or _is_link(root) or not os.path.isdir(path):
+        return None
+    r, p = os.path.realpath(root), os.path.realpath(path)
+    if os.path.dirname(p) != r or os.path.dirname(r) == r:  # a direct child, and the root is not a drive's root
+        return None
+    if not RUN_ID.fullmatch(os.path.basename(p)):
+        return None
+    return p
+
+
+def _rmtree(path: str) -> None:
+    def onerror(func, p, _exc):  # read-only files (as git's objects on Windows)
+        os.chmod(p, stat.S_IWRITE)
+        func(p)
+
+    shutil.rmtree(path, onerror=onerror)
+
+
+def remove_run_dir(root: str, path: str) -> bool:
+    """Delete one run's scratch folder if ``run_dir_or_none`` allows it; True if it was deleted."""
+    p = run_dir_or_none(root, path)
+    if p is None:
+        return False
+    _rmtree(p)
+    return True
+
+
+def keep_latest_failure(root: str, base: str) -> list:
+    """Mark ``base`` as a failed run (creating it if the gate never did) and delete every other marked run folder under
+    ``root``; returns the deleted names."""
+    os.makedirs(base, exist_ok=True)
+    open(os.path.join(base, FAILED_MARKER), "w").write(time.strftime("%Y-%m-%d %H:%M:%S\n"))
+    keep = os.path.realpath(base)
+    gone = []
+    for name in sorted(os.listdir(root)):
+        p = os.path.join(root, name)
+        if os.path.realpath(p) == keep or not os.path.isfile(os.path.join(p, FAILED_MARKER)):
+            continue
+        if remove_run_dir(root, p):
+            gone.append(name)
+    return gone
+
+
 def message_with_gate(msg: str, passed: int, skipped: int, logname: str) -> str:
     g = f"Gate: {passed} passed, {skipped} skipped ({logname})"
     return msg.replace("GATE_LOG", g) if "GATE_LOG" in msg else msg.rstrip("\n") + "\n\n" + g + "\n"
 
 
-def main(argv=None) -> int:
+def main(argv=None, disk_usage=shutil.disk_usage) -> int:
     argv = list(sys.argv[1:] if argv is None else argv)
     if len(argv) != 3 or argv[1] not in ("-F", "-m"):
         print(__doc__)
@@ -93,10 +169,27 @@ def main(argv=None) -> int:
     if why:
         print(f"refused: {why}")
         return 2
-    tmp_root = os.environ.get("GATE_TMP", "F:/pytest_tmp").replace("\\", "/").rstrip("/")
+    tmp_root = os.environ.get("GATE_TMP", DEFAULT_TMP_ROOT).replace("\\", "/").rstrip("/")
     # forward slashes only: pytest splits PYTEST_ADDOPTS shell-style, and a backslash there is an escape (it was lost once)
     base = f"{tmp_root}/{label}_{time.strftime('%Y%m%d_%H%M%S')}"
     os.makedirs(tmp_root, exist_ok=True)
+    low = free_space_refusal(tmp_root, int(os.environ.get("GATE_MIN_FREE_BYTES", MIN_FREE_BYTES)), disk_usage)
+    if low:
+        print(f"refused: {low}")
+        return 2
+    rc, text = _gate_and_commit(label, msg, before, tmp_root, base)
+    print(text)
+    if rc == 0:
+        if remove_run_dir(tmp_root, base):
+            print(f"scratch removed: {base}")
+    else:
+        gone = keep_latest_failure(tmp_root, base)
+        print(f"scratch kept (failed run): {base}" + (f"; older failed runs removed: {gone}" if gone else ""))
+    return rc
+
+
+def _gate_and_commit(label: str, msg: str, before, tmp_root: str, base: str):
+    """Run the gate with ``base`` as pytest's basetemp and commit on a clean pass: (exit code, message)."""
     env = dict(os.environ, TMP=tmp_root, TEMP=tmp_root,
                PYTEST_ADDOPTS=(os.environ.get("PYTEST_ADDOPTS", "") + f" --basetemp={base}").strip())
     cmd = shlex.split(os.environ.get("GATE_CMD", "bash kaggle/gate.sh")) + [label]
@@ -104,27 +197,22 @@ def main(argv=None) -> int:
     out = r.stdout + r.stderr
     m = re.findall(r"^log: (.+)$", out, re.M)
     if r.returncode != 0:
-        print(f"gate failed (exit {r.returncode}); NOT committed. {out[-600:]}")
-        return 3
+        return 3, f"gate failed (exit {r.returncode}); NOT committed. {out[-600:]}"
     if not m or not os.path.exists(m[-1].strip()):
-        print("refused: the gate printed no log path")
-        return 4
+        return 4, "refused: the gate printed no log path"
     log = m[-1].strip()
     ok, passed, skipped, problems = parse_log(open(log, encoding="utf-8", errors="replace").read())
     if not ok:
-        print(f"refused: the log does not show a clean pass ({os.path.basename(log)}): " + "; ".join(problems))
-        return 4
+        return 4, f"refused: the log does not show a clean pass ({os.path.basename(log)}): " + "; ".join(problems)
     after = tree_state()
     if after != before:
-        print("refused: the index or the working tree changed while the gate ran")
-        return 5
+        return 5, "refused: the index or the working tree changed while the gate ran"
     full = message_with_gate(msg, passed, skipped, os.path.basename(log))
     c = subprocess.run(["git", "commit", "-q", "-F", "-"], input=full, text=True, capture_output=True)
     if c.returncode != 0:
-        print(f"git commit failed: {c.stderr}")
-        return 6
-    print(f"committed {git('rev-parse', '--short', 'HEAD').strip()}: {passed} passed, {skipped} skipped ({os.path.basename(log)})")
-    return 0
+        return 6, f"git commit failed: {c.stderr}"
+    return 0, (f"committed {git('rev-parse', '--short', 'HEAD').strip()}: {passed} passed, {skipped} skipped "
+               f"({os.path.basename(log)})")
 
 
 if __name__ == "__main__":

@@ -3407,7 +3407,8 @@ def test_gated_commit_blocks_a_failing_gate(tmp_path):
 
     def run(rc, log, label="t"):
         env = dict(os.environ, GATE_CMD=f'"{sys.executable}" "{gate.as_posix()}"', GATE_TMP=(tmp_path / "tmp").as_posix(),
-                   FAKE_LOGDIR=str(tmp_path), FAKE_RC=str(rc), FAKE_LOG=log)
+                   FAKE_LOGDIR=str(tmp_path), FAKE_RC=str(rc), FAKE_LOG=log,
+                   GATE_MIN_FREE_BYTES="0")  # the real disk's free space is the scratch test's business
         env.pop("PYTEST_ADDOPTS", None)
         r = sp.run([sys.executable, script, label, "-m", "change GATE_LOG"], cwd=repo, env=env, capture_output=True, text=True)
         return r.returncode, g("rev-list", "--count", "HEAD").strip()
@@ -3432,6 +3433,168 @@ def test_gated_commit_blocks_a_failing_gate(tmp_path):
     opts = shlex.split((tmp_path / "addopts.txt").read_text())
     base = next(o for o in opts if o.startswith("--basetemp="))[len("--basetemp="):]
     assert "\\" not in base and base.startswith((tmp_path / "tmp").as_posix() + "/t_")
+
+
+def _gated_commit_module():
+    import importlib.util
+
+    p = os.path.join(os.path.dirname(os.path.dirname(HERE)), "kaggle", "gated_commit.py")
+    spec = importlib.util.spec_from_file_location("gated_commit_under_test", p)
+    m = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(m)
+    return m, p
+
+
+def _tree_snapshot(top):
+    """Every path under ``top`` with its size and mtime (directories by name only)."""
+    out = {}
+    for d, dirs, files in os.walk(top):
+        for n in dirs:
+            out[os.path.join(d, n)] = "dir"
+        for n in files:
+            st = os.stat(os.path.join(d, n))
+            out[os.path.join(d, n)] = (st.st_size, st.st_mtime_ns)
+    return out
+
+
+def test_gated_commit_free_space_refusal(tmp_path, monkeypatch, capsys):
+    """kaggle/gated_commit.py: below 2 GB free on the scratch root's disk (a fake disk-usage function) the gate does not
+    start, the refusal states the free and the needed space, and nothing is committed; at or above it, no refusal."""
+    import shutil
+    import subprocess as sp
+    from collections import namedtuple
+
+    gc, _ = _gated_commit_module()
+    du = namedtuple("du", "total used free")
+    fake = lambda free: (lambda path: du(10 * 2 ** 30, 10 * 2 ** 30 - free, free))  # noqa: E731
+    assert gc.MIN_FREE_BYTES == 2 * 2 ** 30
+    why = gc.free_space_refusal(str(tmp_path), disk_usage=fake(int(1.5 * 2 ** 30)))
+    assert "only 1.50 GB (1610612736 bytes) free" in why and "at least 2.00 GB (2147483648 bytes)" in why
+    assert gc.free_space_refusal(str(tmp_path), disk_usage=fake(2 * 2 ** 30)) == ""
+    assert gc.free_space_refusal(str(tmp_path), disk_usage=fake(2 * 2 ** 30 - 1)) != ""
+    if shutil.which("git") is None:
+        pytest.skip("needs git")
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    g = lambda *a: sp.run(["git", "-C", str(repo), *a], capture_output=True, text=True, check=True).stdout  # noqa: E731
+    g("init", "-q")
+    g("config", "user.name", "t")
+    g("config", "user.email", "t@example.org")
+    (repo / "a.txt").write_text("0\n")
+    g("add", "a.txt")
+    g("commit", "-q", "-m", "init")
+    (repo / "a.txt").write_text("1\n")
+    g("add", "a.txt")
+    ran = tmp_path / "gate_ran.txt"
+    gate = tmp_path / "gate.py"
+    gate.write_text(f"open({str(ran)!r}, 'w').write('ran')\n")
+    monkeypatch.setenv("GATE_CMD", f'"{sys.executable}" "{gate.as_posix()}"')
+    monkeypatch.setenv("GATE_TMP", (tmp_path / "scratch").as_posix())
+    monkeypatch.delenv("GATE_MIN_FREE_BYTES", raising=False)
+    monkeypatch.chdir(repo)
+    rc = gc.main(["lowdisk", "-m", "x"], disk_usage=fake(int(1.25 * 2 ** 30)))
+    out = capsys.readouterr().out
+    assert rc == 2 and "refused: only 1.25 GB" in out and "2.00 GB" in out, out
+    assert not ran.exists() and g("rev-list", "--count", "HEAD").strip() == "1"
+    assert os.listdir(tmp_path / "scratch") == []  # no run folder was made
+
+
+def test_gated_commit_scratch_cleanup(tmp_path):
+    """kaggle/gated_commit.py: a committed run's basetemp folder is deleted; a failed run's is kept and marked, and every
+    older failed run's is deleted, so one failed run's scratch remains; nothing else under the scratch root (a folder of
+    another name, an unmarked run folder, a file, a link to a folder outside) and nothing outside it is touched; the path
+    check refuses anything that is not a run-id folder directly under the root."""
+    import shutil
+    import subprocess as sp
+
+    gc, script = _gated_commit_module()
+    if shutil.which("git") is None:
+        pytest.skip("needs git")
+    root = tmp_path / "scratch"
+    outside = tmp_path / "outside"
+    for d in (root, outside / "old_20250101_000000"):
+        d.mkdir(parents=True)
+    (outside / "data.txt").write_text("keep\n")
+    (outside / "old_20250101_000000" / gc.FAILED_MARKER).write_text("a marked folder outside the root\n")
+    (root / "pytest-of-x").mkdir()
+    (root / "pytest-of-x" / "f.txt").write_text("other\n")
+    (root / "keep_20250101_000000").mkdir()  # a run folder from before the cleanup (no marker): left alone
+    (root / "keep_20250101_000000" / "f.txt").write_text("old pass\n")
+    (root / "old_20250102_000000").mkdir()  # an earlier failed run: deleted by the next failure
+    (root / "old_20250102_000000" / gc.FAILED_MARKER).write_text("x\n")
+    (root / "loose_20250101_000000").write_text("a file with a run-id name\n")
+    link = root / "link_20250101_000000"
+    try:
+        os.symlink(str(outside / "old_20250101_000000"), str(link), target_is_directory=True)
+    except (OSError, NotImplementedError):
+        r = sp.run(["cmd", "/c", "mklink", "/J", str(link), str(outside / "old_20250101_000000")], capture_output=True) \
+            if os.name == "nt" else None
+        if r is None or r.returncode != 0:
+            link = None
+    snap_out = _tree_snapshot(str(outside))
+
+    # the path check alone
+    assert gc.run_dir_or_none(str(root), str(root / "keep_20250101_000000")) is not None
+    for p in (root, tmp_path, outside / "old_20250101_000000", root / "pytest-of-x", root / "loose_20250101_000000",
+              root / "pytest-of-x" / "nested_20250101_000000"):
+        assert gc.run_dir_or_none(str(root), str(p)) is None, p
+    assert not gc.remove_run_dir(str(root), str(outside / "old_20250101_000000"))
+    if link is not None:
+        assert gc.run_dir_or_none(str(root), str(link)) is None
+    drive = os.path.abspath(os.sep)
+    assert gc.run_dir_or_none(drive, os.path.join(drive, "x_20250101_000000")) is None  # never a drive's root
+
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    g = lambda *a: sp.run(["git", "-C", str(repo), *a], capture_output=True, text=True, check=True).stdout  # noqa: E731
+    g("init", "-q")
+    g("config", "user.name", "t")
+    g("config", "user.email", "t@example.org")
+    (repo / "a.txt").write_text("0\n")
+    g("add", "a.txt")
+    g("commit", "-q", "-m", "init")
+    gate = tmp_path / "fake_gate.py"
+    gate.write_text(  # as pytest would: the basetemp folder with a file in it, then the log
+        "import os, shlex, sys\n"
+        "base = next(o for o in shlex.split(os.environ['PYTEST_ADDOPTS']) if o.startswith('--basetemp='))[11:]\n"
+        "os.makedirs(os.path.join(base, 'test0'), exist_ok=True)\n"
+        "open(os.path.join(base, 'test0', 'f.bin'), 'wb').write(b'x' * 1000)\n"
+        "label = sys.argv[-1]\n"
+        "log = os.path.join(os.environ['FAKE_LOGDIR'], f'gate_x_{label}.log')\n"
+        "open(log, 'w').write('10 passed in 1.0s\\n----\\ntests: 10; skipped: 0\\nexit: 0\\n')\n"
+        "print('log: ' + log.replace(os.sep, '/'))\n"
+        "sys.exit(int(os.environ['FAKE_RC']))\n")
+
+    def run(rc, label):
+        env = dict(os.environ, GATE_CMD=f'"{sys.executable}" "{gate.as_posix()}"', GATE_TMP=root.as_posix(),
+                   FAKE_LOGDIR=str(tmp_path), FAKE_RC=str(rc), GATE_MIN_FREE_BYTES="0")
+        env.pop("PYTEST_ADDOPTS", None)
+        r = sp.run([sys.executable, script, label, "-m", "change"], cwd=repo, env=env, capture_output=True, text=True)
+        return r.returncode, r.stdout
+
+    def runs(prefix):
+        return sorted(n for n in os.listdir(root) if n.startswith(prefix + "_"))
+
+    others = {"pytest-of-x", "keep_20250101_000000", "loose_20250101_000000"} | ({link.name} if link is not None else set())
+    (repo / "a.txt").write_text("1\n")
+    g("add", "a.txt")
+    rc, out = run(1, "fail1")
+    assert rc == 3 and "scratch kept (failed run)" in out, out
+    (f1,) = runs("fail1")
+    assert os.path.isfile(root / f1 / gc.FAILED_MARKER) and os.path.isfile(root / f1 / "test0" / "f.bin")
+    assert not (root / "old_20250102_000000").exists() and "old_20250102_000000" in out  # the older failure went
+    rc, out = run(1, "fail2")
+    (f2,) = runs("fail2")
+    assert rc == 3 and runs("fail1") == [] and os.path.isfile(root / f2 / gc.FAILED_MARKER), out
+    rc, out = run(0, "pass1")
+    assert rc == 0 and "scratch removed" in out and runs("pass1") == [], out
+    assert g("rev-list", "--count", "HEAD").strip() == "2"
+    assert set(os.listdir(root)) == others | {f2}  # one failed run's scratch; everything else as it was
+    assert (root / "pytest-of-x" / "f.txt").read_text() == "other\n"
+    assert (root / "keep_20250101_000000" / "f.txt").read_text() == "old pass\n"
+    assert _tree_snapshot(str(outside)) == snap_out  # nothing outside the root touched (the link's target included)
+    if link is not None:
+        assert os.path.isdir(link)
 
 
 def _r33():
