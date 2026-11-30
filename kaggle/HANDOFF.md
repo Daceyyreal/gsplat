@@ -7078,6 +7078,29 @@ in the re-pin commit below (`e10_schur.py`, `gn_e10_scene.py`), and nothing sinc
   is on the fork with this push. After R33's sessions: E10 S1 (attach the cu130 wheel dataset and "E5p OGC source
   49ccae72"), read drjohnson against `kaggle/drafts/E10_SMOKE_CHECKLIST.md`, then S2.
 
+### Fifteenth session (2026-11-30): gated_commit.py scratch cleanup (local only, no push)
+
+Dace's values: **LOCAL ONLY, no push** (R33 or E10 sessions may be running). Dace confirmed the re-pin to `7a72fded`
+as the right branch of a self-contradicting prompt. Identity lists checked before the first edit and after the last:
+R33's (at `1d7ec069`) and E10's (at `7a72fded`) have no committed or working-tree diff and no untracked file.
+
+- **Appendix decision (Dace, recorded, nothing changed now):** when E10 enters the paper, add "and for E10's OGC
+  codeword rule" to `paper/tex/appendix.tex:72` (the list of `ogc_derived.py`'s uses); not before.
+- **`d81cf858`, `kaggle/gated_commit.py`:** before the gate, at least 2 GB (2^30 bytes each; `GATE_MIN_FREE_BYTES`
+  replaces it) must be free on the scratch root's disk, else refused (exit 2) with the free and needed bytes. After a
+  commit, that run's `--basetemp` folder is deleted. After a gate that ran but committed nothing (exits 3-6), its folder
+  is kept and marked `GATE_FAILED`, and every other marked folder is deleted (at most one failed run's scratch). Only a
+  direct child of `F:/pytest_tmp` (or `GATE_TMP`) named `<label>_YYYYMMDD_HHMMSS` is ever deleted: never a link or
+  junction, never anything else. Tests: `test_gated_commit_free_space_refusal` (a fake disk-usage function; in-process
+  `main` refuses before the gate), `test_gated_commit_scratch_cleanup` (two failures and a pass; a junction to a marked
+  folder outside the root is exercised on this machine (symlinks need privileges, `mklink /J` does not) and refused; the
+  tree outside the root unchanged by snapshot). Committed through the new script itself: 267 passed, 0 skipped, and its
+  own scratch removed. The three unmarked folders of 2026-11-29's last gates (`s14_e10_repin`, `s14_e10_checklist`,
+  `s14_handoff`, about 0.45 GB) predate the change and are left as they are. F: had 4.0 GB free after the run.
+- **Not pushed:** the fork stays at `6608ab49`; `d81cf858` and this entry push only after Dace reports R33 S1 and S2
+  (and E10's sessions, if running) finished.
+- **Next action (Dace):** unchanged: R33 S1 and S2, then E10 S1 with the smoke checklist, then S2; a push window after.
+
 ### E7 blind dry run on the real bundles (2026-10-26; no code change, no commit of outputs)
 
 - **What ran:** `bench/gn/e7.py` (through its own `main`) and `paper/figs/e7_t4_primaries.py`, `e7_t5_secondaries.py`,
