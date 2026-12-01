@@ -7101,6 +7101,37 @@ R33's (at `1d7ec069`) and E10's (at `7a72fded`) have no committed or working-tre
   (and E10's sessions, if running) finished.
 - **Next action (Dace):** unchanged: R33 S1 and S2, then E10 S1 with the smoke checklist, then S2; a push window after.
 
+### Sixteenth and seventeenth sessions (2026-12-01): Kaggle run sheet, R33 notebook guards, push before R33 S1
+
+Dace's values: **PUSH: YES** (no Kaggle session running; R33 and E10 not started); after the push report **no pushes
+until Dace reports the sessions finished**. Identity lists checked before the first edit and after the last: R33's (at
+`1d7ec069`) and E10's (at `7a72fded`) have no committed or working-tree diff and no untracked file; neither pin moved.
+
+- **`2e575746`:** `kaggle/drafts/KAGGLE_RUN_SHEET.md` (one section per session, read from the notebooks and builders);
+  the three pre-change gate scratch folders (`s14_*`) deleted, nothing else.
+- **Dace's decisions on the three problems it found:** (1) R33 had no deadline guard and zipped only at the end: fixed in
+  the notebooks; (2) R33 S2 could not re-run counter: fixed in the notebook; (3) E10's R40 record is not bundled:
+  **accepted, no code change**; if a scene ends with `r40` "no record", Dace reports it and a dated note decides.
+- **`ac10df33`, R33 notebooks rebuilt at the same pin `1d7ec069`:** **notebook-only under `R33_SMOKE_CHECKLIST.md`
+  section 8** (no file of Amendment 21 k's list changed, the pin unchanged; the builder is not in the list, and the run
+  cell uses only what the pin already has, `e3q_c3dgs.C3DGS_COMMIT` and the build record's `head`). The builder's
+  `HELPERS` are pasted into each run cell and executed by the builder (the tests call the notebook's own code):
+  `may_start` (elapsed since the setup cell + 0.9 h + 15 min within 11 h, else `DEFERRED <scene>`), `rewrite_bundle`
+  (after every scene, passed or failed, via a temporary name; final names unchanged), `session_scenes` (S2: counter
+  first if the key differs from the pasted `EXPECTED_WHEEL_KEY` or C3DGS's checkout is not the pinned commit; prints
+  `WHEEL/BUILD CHANGED: counter re-runs (Amendment 21 j)`). S2's first code cell is `EXPECTED_WHEEL_KEY = ""`; empty
+  stops before setup. S2 cannot read S1's full C3DGS build record without S1's bundle attached, so it compares the C3DGS
+  commit only (torch's version and CUDA build are in the key). A failed download now fails only its scene. Four tests,
+  one executing S2's run cell against stand-ins and a fake clock. pytest 271 passed, 0 skipped.
+- **`7e332ed2`, the run sheet updated:** the R33 guard and per-scene zip; S1's key (`r33/setup.json` `"wheel_key"`)
+  and where to paste it in S2; the E10 R40 gap as accepted, with the report-it instruction; the wheel attachable as the
+  output of "E7 OGC FT-dissection S11" (Add Input → Your Work → Notebooks), folder
+  `wheels/33734f894b0a-95f8de51-torch2.11.0_cu130-sm7.5/gsplat-*.whl`.
+- **Push:** `6608ab49..` this commit (with `d81cf858`, `2176665e`, `2e575746`, `ac10df33`, `7e332ed2`), after the fetch
+  and ancestor check; then no pushes until Dace reports the sessions finished.
+- **Next action (Dace):** R33 S1 per `kaggle/drafts/KAGGLE_RUN_SHEET.md` and its checklist; paste S1's key into S2's
+  first cell; R33 S2; then E10 S1 with the smoke checklist, then S2.
+
 ### E7 blind dry run on the real bundles (2026-10-26; no code change, no commit of outputs)
 
 - **What ran:** `bench/gn/e7.py` (through its own `main`) and `paper/figs/e7_t4_primaries.py`, `e7_t5_secondaries.py`,
