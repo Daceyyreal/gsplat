@@ -3743,7 +3743,7 @@ def test_r33_session_notebooks_order_and_wheel_key(tmp_path, monkeypatch):
     b.build("0123abcd")
     for sess, (name, _, scenes) in b.SESSIONS.items():
         nb = json.load(open(tmp_path / name, encoding="utf-8"))
-        setup, run = nb["cells"][1]["source"], nb["cells"][2]["source"]
+        setup, run = nb["cells"][-2]["source"], nb["cells"][-1]["source"]
         ast.parse(setup)
         ast.parse(run)
         assert 'PIN, REPO, C3DGS, WORK = "0123abcd"' in setup and f'"session": "{sess}"' in setup
@@ -3757,9 +3757,192 @@ def test_r33_session_notebooks_order_and_wheel_key(tmp_path, monkeypatch):
         committed = os.path.join(repo, "kaggle", "drafts", name)
         if os.path.exists(committed):
             text = open(committed, encoding="utf-8").read()
-            (pin,) = re.findall(r'PIN, REPO, C3DGS, WORK = "([0-9a-f]+)"', json.loads(text)["cells"][1]["source"])
+            (pin,) = re.findall(r'PIN, REPO, C3DGS, WORK = "([0-9a-f]+)"', json.loads(text)["cells"][-2]["source"])
             b.build(pin)
             assert open(tmp_path / name, encoding="utf-8").read() == text, name
+
+
+def _r33_builder(tmp_path=None):
+    import importlib.util
+
+    p = os.path.join(os.path.dirname(os.path.dirname(HERE)), "kaggle", "drafts", "build_r33_notebook.py")
+    spec = importlib.util.spec_from_file_location("build_r33_notebook_guards", p)
+    b = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(b)
+    return b
+
+
+def test_r33_notebook_deadline_guard_arithmetic():
+    """R33's notebooks (2026-12-01): a scene starts only if elapsed + its high estimate (Amendment 21 l: 0.9 h) + 15 min
+    for the zip stays within 11 h; the run cell defers the rest with a DEFERRED line and runs no third session."""
+    b = _r33_builder()
+    assert b.HIGH_S == 0.9 * 3600 and b.ZIP_S == 15 * 60 and b.LIMIT_S == 11 * 3600
+    edge = 11 * 3600 - 0.9 * 3600 - 15 * 60  # 9.85 h
+    assert b.may_start(0) and b.may_start(edge) and not b.may_start(edge + 1)
+    assert abs(edge / 3600 - 9.85) < 1e-12
+    assert not b.may_start(10 * 3600) and b.may_start(5 * 3600, high_s=0, zip_s=0, limit_s=5 * 3600)
+    # nine scenes at the high end from a 0.25 h setup: the guard defers none (setup + 9 x 0.9 h = 8.35 h)
+    t, started = 0.25 * 3600, []
+    for s in b.SESSIONS["s2"][2]:
+        if b.may_start(t):
+            started.append(s)
+            t += b.HIGH_S
+    assert len(started) == 9
+    # a slow session (1.5 h per scene, a 1.2 h wheel build): the guard stops before the scene that would cross 11 h
+    t, started, deferred = 1.2 * 3600, [], []
+    for s in b.SESSIONS["s2"][2]:
+        if b.may_start(t):
+            started.append(s)
+            t += 1.5 * 3600
+        else:
+            deferred.append(s)
+    assert started == b.SESSIONS["s2"][2][:6] and deferred == b.SESSIONS["s2"][2][6:]
+    assert 1.2 + 6 * 1.5 <= 11 + 1e-9  # the last started scene ends at 10.2 h at that pace
+    for sess in ("s1", "s2"):
+        run = b.cells_for(sess, "0123abcd")[-1]["source"]
+        for tok in ("if not may_start(elapsed):", 'print(f"DEFERRED {scene}:', 'STATUS["deferred"].append(scene)',
+                    "A third session would be a departure from Amendment 21", "SESSION_T0"):
+            assert tok in run, (sess, tok)
+        assert "SESSION_T0 = time.time()" in b.cells_for(sess, "0123abcd")[-2]["source"]
+
+
+def test_r33_notebook_zip_rewritten_after_every_scene(tmp_path):
+    """R33's notebooks (2026-12-01): rewrite_bundle replaces the bundle zip with one holding everything in the work
+    folder (through a temporary name, so no half-written zip), so after each scene the zip holds every finished scene;
+    the run cell calls it after every scene, passed or failed (a failed download included), and once at the end."""
+    import zipfile
+
+    b = _r33_builder()
+    work, bundle = tmp_path / "r33", tmp_path / "r33_s2_bundle.zip"
+    work.mkdir()
+    (work / "setup.json").write_text("{}")
+    for i, scene in enumerate(("treehill", "flowers", "drjohnson")):
+        (work / scene).mkdir()
+        (work / scene / f"r33_{scene}.json").write_text(f'{{"ratio": {i}}}')
+        (work / f"log_{scene}.txt").write_text("log")
+        assert b.rewrite_bundle(str(work), str(bundle)) == str(bundle)
+        names = set(zipfile.ZipFile(bundle).namelist())
+        done = {"treehill", "flowers", "drjohnson"}.intersection(
+            s for s in ("treehill", "flowers", "drjohnson")[: i + 1])
+        assert {f"{s}/r33_{s}.json" for s in done} <= names and {f"log_{s}.txt" for s in done} <= names
+        assert "setup.json" in names
+        assert sorted(os.listdir(tmp_path)) == ["r33", "r33_s2_bundle.zip"]  # no temporary left
+    with pytest.raises(AssertionError):
+        b.rewrite_bundle(str(work), str(tmp_path / "no_suffix"))
+    for sess in ("s1", "s2"):
+        run = b.cells_for(sess, "0123abcd")[-1]["source"]
+        body = run[run.index("def queue("):run.index("PARALLEL = False")]
+        assert "except Exception:" in body and 'outcome = "prepare failed"' in body
+        assert body.rstrip().endswith('print(f"{os.path.basename(BUNDLE)} rewritten after {scene}", flush=True)')
+        assert body.count("save_and_zip()") == 2  # after a deferred scene and after every finished one
+        assert f'BUNDLE = "/kaggle/working/r33_{sess}_bundle.zip"' in run and "rewrite_bundle(WORK, BUNDLE)" in run
+        assert run.split("[t.start() for t in ts]; [t.join() for t in ts]")[1].lstrip().startswith("save_and_zip()")
+
+
+def test_r33_notebook_session2_wheel_key_and_counter():
+    """R33's session 2 notebook (2026-12-01, Amendment 21 j): a first code cell EXPECTED_WHEEL_KEY = "" that stops the
+    notebook while empty; after setup, a key other than session 1's, or a C3DGS checkout other than the pinned commit,
+    puts counter first (once) and prints WHEEL/BUILD CHANGED; equal key and build leave the nine as they are. Session 1
+    has no such cell."""
+    b = _r33_builder()
+    nine = b.SESSIONS["s2"][2]
+    k, c = "33734f894b0a-95f8de51-torch2.11.0_cu130-sm7.5", "c3" * 20
+    ok = {"ok": True, "head": c}
+    assert b.session_scenes(nine, k, k, ok, c) == (nine, [])
+    assert b.session_scenes(nine, " " + k + "\n", k, ok, c) == (nine, [])  # pasted with whitespace
+    s, why = b.session_scenes(nine, k.replace("2.11.0", "2.12.0"), k, ok, c)
+    assert s == ["counter"] + nine and len(why) == 1 and "wheel key" in why[0]
+    s, why = b.session_scenes(nine, k, k, {"ok": True, "head": "d" * 40}, c)
+    assert s == ["counter"] + nine and "C3DGS checkout" in why[0]
+    s, why = b.session_scenes(nine, "", k, {}, c)
+    assert s == ["counter"] + nine and len(why) == 2
+    assert b.session_scenes(["counter"] + nine, "x", k, ok, c)[0] == ["counter"] + nine  # never twice
+    cells2, cells1 = b.cells_for("s2", "0123abcd"), b.cells_for("s1", "0123abcd")
+    assert [x["cell_type"] for x in cells2] == ["markdown", "code", "code", "code"]
+    assert [x["cell_type"] for x in cells1] == ["markdown", "code", "code"]
+    first = cells2[1]["source"]
+    assert 'EXPECTED_WHEEL_KEY = ""' in first and "raise RuntimeError" in first
+    with pytest.raises(RuntimeError, match="EXPECTED_WHEEL_KEY is empty"):
+        exec(first, {})
+    exec(first.replace('EXPECTED_WHEEL_KEY = ""', f'EXPECTED_WHEEL_KEY = "{k}"'), {})
+    run2 = cells2[-1]["source"]
+    assert "session_scenes(SCENES, EXPECTED_WHEEL_KEY, key, build, e3q_c3dgs.C3DGS_COMMIT)" in run2
+    assert 'print("WHEEL/BUILD CHANGED: counter re-runs (Amendment 21 j):"' in run2
+    assert run2.index("SCENES, CHANGED = session_scenes(") < run2.index("qs = [SCENES[0::2]")
+    run1 = cells1[-1]["source"]
+    assert "EXPECTED_WHEEL_KEY" not in "".join(x["source"] for x in cells1) and "CHANGED = []" in run1
+    assert "session_scenes(SCENES" not in run1
+
+
+def test_r33_notebook_session2_run_cell_end_to_end(tmp_path, monkeypatch, capsys):
+    """R33's session 2 run cell, executed as written against stand-ins (the downloads, the layout, r33_cv_ratio.py's
+    process) and a fake clock (setup ends at 1.2 h, each scene takes 1.5 h): a changed key puts counter first; a failed
+    download fails that scene and the next one starts; the zip is rewritten after every scene and holds each finished
+    one; the scenes that could not finish by 11 h print DEFERRED and are recorded; nothing else is run."""
+    import json
+    import subprocess as real_sp
+    import sys as real_sys
+    import threading
+    import types
+    import zipfile
+
+    b = _r33_builder()
+    run = b.cells_for("s2", "0123abcd")[-1]["source"]
+    root = tmp_path.as_posix()
+    run = run.replace('"/kaggle/working/', f'"{root}/kaggle_working/').replace('f"/tmp/', f'f"{root}/tmp/')
+    (tmp_path / "kaggle_working").mkdir()
+    work = tmp_path / "kaggle_working" / "r33"
+    work.mkdir()
+    clock = {"t": 1.2 * 3600}
+    fake_time = types.SimpleNamespace(time=lambda: clock["t"])
+    calls = []
+
+    def fake_run(cmd, **k):
+        scene = cmd[cmd.index("--scene") + 1]
+        calls.append(scene)
+        os.makedirs(work / scene, exist_ok=True)
+        (work / scene / f"r33_{scene}.json").write_text(json.dumps({"ratio": 0.5}))
+        clock["t"] += 1.5 * 3600
+        return types.SimpleNamespace(returncode=0, stdout=f"{scene}: finished\n", stderr="")
+
+    def fetch_scene(url, scene, inria, members=None):
+        if scene == "flowers":
+            raise OSError("range request failed")
+        os.makedirs(inria, exist_ok=True)
+        open(os.path.join(inria, "cfg_args"), "w").write("Namespace(images='images')")
+
+    nine = b.SESSIONS["s2"][2]
+    scenes = ["counter"] + nine
+    fakes = {
+        "e3p_inria": types.SimpleNamespace(ARCHIVE_URL="u", fetch_scene=fetch_scene,
+                                           parse_cfg_args=lambda s: {"images": "images"}),
+        "e5_data": types.SimpleNamespace(ensure_data=lambda a, f: 0.0),
+        "e6_scenes": types.SimpleNamespace(DATASET={s: "d" for s in scenes}, DATA_FACTOR={s: 1 for s in scenes},
+                                           INRIA_PINS={s: [] for s in scenes}, START_DEVICE={s: "cuda" for s in scenes}),
+    }
+    for name, mod in fakes.items():
+        monkeypatch.setitem(real_sys.modules, name, mod)
+    k = "33734f894b0a-95f8de51-torch2.11.0_cu130-sm7.5"
+    ns = {"glob": __import__("glob"), "json": json, "os": os, "shutil": __import__("shutil"), "sys": real_sys,
+          "threading": threading, "time": fake_time, "subprocess": types.SimpleNamespace(run=fake_run, PIPE=real_sp.PIPE),
+          "REPO": "repo", "C3DGS": "c3dgs", "WORK": work.as_posix(), "SESSION_T0": 0.0, "key": k,
+          "build": {"ok": True, "head": "c" * 40}, "EXPECTED_WHEEL_KEY": k.replace("cu130", "cu128"),
+          "e3q_c3dgs": types.SimpleNamespace(C3DGS_COMMIT="c" * 40, layout_model=lambda i, m: os.makedirs(m, exist_ok=True))}
+    exec(run, ns)
+    out = capsys.readouterr().out
+    assert "WHEEL/BUILD CHANGED: counter re-runs (Amendment 21 j): wheel key" in out
+    ran = ["counter", "treehill", "drjohnson", "playroom", "truck", "kitchen"]
+    assert calls == ran  # flowers failed in its download; room, bonsai and train deferred (10.2 h > 9.85 h)
+    assert "flowers gpu 0 exit prepare failed" in out and "OSError: range request failed" in out
+    assert all(f"DEFERRED {s}: elapsed 10.20 h" in out for s in ("room", "bonsai", "train"))
+    assert "A third session would be a departure from Amendment 21" in out
+    st = json.load(open(work / "session_s2.json"))
+    assert st["scenes"] == scenes and st["deferred"] == ["room", "bonsai", "train"] and st["changed"]
+    assert st["finished"]["flowers"]["exit"] == "prepare failed" and st["finished"]["kitchen"]["exit"] == 0 and "room" not in st["finished"]
+    assert out.count("r33_s2_bundle.zip rewritten after") == 7  # every scene that started, the failed one included
+    names = set(zipfile.ZipFile(tmp_path / "kaggle_working" / "r33_s2_bundle.zip").namelist())
+    assert {f"{s}/r33_{s}.json" for s in ran} <= names and {f"log_{s}.txt" for s in ran + ["flowers"]} <= names
+    assert "session_s2.json" in names and not any(n.startswith(("room", "bonsai", "train", "log_room", "log_bonsai", "log_train")) for n in names)
 
 
 def test_section_28_bd_robustness_computation():
