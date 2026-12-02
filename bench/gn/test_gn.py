@@ -3345,6 +3345,47 @@ def test_section_32_transfer_against_lead():
     assert res["fails"] == [] and res["n_numbers"] == 14
 
 
+def test_section_33_r33_rule_first_and_gated_reads():
+    """check_s33 (FINDINGS section 33, R33, Amendment 21): the vectorized exact Spearman equals check_s32's enumeration
+    (ties included) and counts every ordering once; the rule matches the pinned ``usefulness`` and decides at the
+    threshold as registered (equality is informative); an uninformative measure gets no correlation, and D_s's read never
+    includes r_s unless r_s is informative too; the mechanics hold on all ten scenes; every per-scene value equals the
+    pinned functions and the stored records; every number of the section and its summary is recomputed."""
+    import random
+
+    import check_s32 as c32
+    import check_s33 as c
+
+    assert c.all_perms(6).shape == (720, 6) and len({tuple(r) for r in c.all_perms(6).tolist()}) == 720
+    rng = random.Random(5)
+    for n in (4, 6, 7):
+        for t in range(3):
+            x = [rng.random() for _ in range(n)]
+            y = [rng.choice([1, 2, 2, 3]) if t == 2 else rng.random() for _ in range(n)]
+            a, b = c.spearman_exact(x, y), c32.spearman_exact(x, y)
+            assert abs(a["rho"] - b[0]) < 1e-12 and a["hits_two"] == b[2] and a["tot"] == b[3] and a["ties"] == b[4]
+    v = c.spearman_exact([1, 2, 3, 4], [4, 3, 2, 1])
+    assert v["rho"] == -1.0 and v["hits_neg"] == 1 and v["hits_two"] == 2 and v["tot"] == 24
+    # the rule at its edge: S_between equal to the threshold is informative, a hair below is not (as registered)
+    vals = [0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 1.0, 1.0, 1.0, 1.0]  # MAD 0.5 -> S_between 0.7413
+    assert c.rule(vals, [0.7413 / 2] * 10)["informative"] and not c.rule(vals, [0.7413 / 2 + 1e-9] * 10)["informative"]
+    assert not c.rule(vals[:7], [0.01] * 7)["informative"]  # fewer than 8 scenes
+    F = c.facts()
+    assert F["mech_problems"] == [] and F["mismatches"] == [] and F["env"]["ok"]
+    assert not F["R"]["r_s"]["informative"] and F["R"]["D_s"]["informative"]
+    assert F["reads"]["r_s"] is None and ("r_s", "-") not in F["reads"]["D_s"]
+    assert set(F["reads"]["D_s"]) == {("P1", "reg"), ("P1", "pchip"), ("n_train", "-")}
+    # the gate itself: with r_s informative the r_s reads appear, with both uninformative nothing is computed
+    R_on = {"r_s": {**F["R"]["r_s"], "informative": True}, "D_s": F["R"]["D_s"]}
+    on = c.reads(F["P"], R_on)
+    assert set(on["r_s"]) == {(t, f) for t in c.TARGETS for f in ("reg", "pchip")} | {("E2 ratio", "-")}
+    assert ("r_s", "-") in on["D_s"]
+    off = c.reads(F["P"], {"r_s": F["R"]["r_s"], "D_s": {**F["R"]["D_s"], "informative": False}})
+    assert off == {"r_s": None, "D_s": None}
+    res = c.run()
+    assert res["fails"] == [] and res["n_numbers"] == 25
+
+
 def test_make_arxiv_cleaner_and_checks():
     """paper/make_arxiv.py's pure parts: the comment cleaner keeps \\%, verbatim and line joins, drops comment-only lines,
     leaves no comment text; the content checks find e-mails, sensitive terms, OGC code and ../ paths; and the packaged file
@@ -4439,7 +4480,7 @@ def test_paper_appendix_tables_recompute_every_cell(tmp_path):
     spec.loader.exec_module(at)
     fresh = tmp_path / "fresh"
     prereg, sessions, checkers = at.main(str(fresh))
-    assert (len(sessions), len(checkers)) == (19, 22)  # check_s27 and check_s28 added 2026-11-08, check_s29 2026-11-09, check_s30 2026-11-14, check_s31 and check_s32 2026-11-24
+    assert (len(sessions), len(checkers)) == (19, 23)  # check_s27 and check_s28 added 2026-11-08, check_s29 2026-11-09, check_s30 2026-11-14, check_s31 and check_s32 2026-11-24, check_s33 2026-12-02
     for name in os.listdir(fresh):
         a, b = (fresh / name).read_bytes(), open(os.path.join(out, name), "rb").read()
         assert a.replace(b"\r\n", b"\n") == b.replace(b"\r\n", b"\n"), name
