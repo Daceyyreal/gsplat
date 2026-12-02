@@ -58,7 +58,54 @@ def sample_rho(n, r):
     return 1 - 6 * d2 / (n * (n * n - 1))
 
 
+RHO05_SEED = 20261202  # the rho_s = 0.5 search (added 2026-12-02): its own generator, so the table above is unchanged
+RHO05_NS = tuple(range(12, 42, 2))  # even n (the draw takes n/2 per stratum)
+RHO05_NULL = 2_000_000
+TARGET = 0.80
+
+
+def critical_mc(n, rng, draws=RHO05_NULL, chunk=250_000):
+    """The one-sided 0.05 critical rho from ``draws`` seeded random orderings (n > 10), in chunks."""
+    base = np.arange(n)
+    rho = np.concatenate([1 - 6 * ((np.argsort(rng.random((min(chunk, draws - a), n)), axis=1) - base) ** 2).sum(1)
+                          / (n * (n * n - 1)) for a in range(0, draws, chunk)])
+    vals = np.unique(rho)[::-1]
+    c = None
+    for v in vals:
+        if (rho >= v - 1e-12).mean() <= ALPHA:
+            c = v
+        else:
+            break
+    return float(c), float((rho >= c - 1e-12).mean())
+
+
+def rho05_search():
+    """The smallest even n whose power at rho_s = 0.5 reaches 0.80 (and the rows up to it)."""
+    global RNG
+    keep, RNG = RNG, np.random.default_rng(RHO05_SEED)  # sample_rho draws from RNG
+    rows = []
+    try:
+        r = 2 * math.sin(math.pi * 0.5 / 6)
+        for n in RHO05_NS:
+            c, lvl = critical_mc(n, RNG)
+            p = float((sample_rho(n, r) >= c - 1e-12).mean())
+            rows.append((n, c, lvl, p))
+            print(f"| {n} | {c:.4f} | {lvl:.4f} | {p:.3f} |", flush=True)
+            if p >= TARGET:
+                break
+    finally:
+        RNG = keep
+    return rows
+
+
 def main() -> int:
+    if "--rho05" in sys.argv:
+        print(f"rho_s = 0.5, one-sided Spearman at 0.05, Monte Carlo null ({RHO05_NULL:,} orderings), {SIMS:,} samples, "
+              f"seed {RHO05_SEED}:")
+        print("| n | critical rho | level | power |")
+        print("|---|---|---|---|")
+        rho05_search()
+        return 0
     crit = {n: critical(n) for n in NS}
     for n, (c, lvl, exact) in crit.items():
         print(f"n = {n}: critical rho {c:.4f}, level {lvl:.4f} ({'exact' if exact else 'Monte Carlo null'})")

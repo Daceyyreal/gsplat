@@ -1,6 +1,9 @@
 # DRAFT E9 v4 (R27 2026-11-24, R36 2026-11-25, R38 2026-11-25; design B 2026-11-25) — a held-out test on DL3DV benchmark scenes drawn by a pre-registered rule: does a model-unseen validation ratio predict OGC's lead, and does the lead hold
 
-**Status: draft for Dace. Not in PREREG; nothing run; no data fetched.** **v4 (Dace's E9_DESIGN = B): every drawn
+**Status: draft for Dace. Not in PREREG; nothing run; no data fetched.** **v5 (2026-12-02, after R33, FINDINGS section
+33):** R33's outcome in the rationale (section 1a); rho_s = 0.7 kept, with the rho_s = 0.5 case made explicit (n = 24
+for power 0.80, its cost; section 3); a new declared secondary, D_s (R33's Gram stability) on each drawn scene's
+standard model (section 2); the cost recomputed with D_s (section 5). **v4 (Dace's E9_DESIGN = B): every drawn
 scene is trained twice,** a block model (the validation block held out of training; it gives the validation ratio v_s
 only) and a standard-protocol model (every training view; it gives P1 and P_FT); counter is a same-model check (P1 on
 both of its models, v_s on its block model); the cost is recomputed (section 5). v3 (R38): **the predictor is now a validation
@@ -54,6 +57,14 @@ estimates for DL3DV.
   training view), so R33 cannot see how the model does on views it never saw, which plausibly drives much of E2's
   test/train ratio (R33 declaration draft v2, R37c). A block held out of E9's own training gives views that are unseen
   by both, like the test views, without reading a test view.
+- **R33's outcome (v5; FINDINGS section 33, Amendment 21 as registered):** R33's training-views-only ratio r_s is
+  **uninformative** by Amendment 21 e's rule on INRIA's ten scenes: S_between **0.112824** against the threshold (2 x
+  the median SE_s) **0.112844**, short by 1.95e-05. **GPU runs are not bit-reproducible** (FINDINGS section 15), so a
+  rerun could fall on either side of that margin; the registered single run decides, and R33 is not rerun. Read as
+  Amendment 21 g reads an uninformative R33: a training-views-only proxy of OGC's transfer, at training-level model fit,
+  is **not usable** as a predictor here. By g it says **nothing against R29** (section 32's correlation is not shown to
+  be an artefact) and **nothing against v_s**, which holds its views out of the model as well and so measures what R33
+  cannot (the model's fit to unseen views). R33 is not computed on the drawn scenes; its ratio has no role in E9.
 - **The block (fixed in the registration):** with the views sorted by image name and indexed i = 0, 1, ... over all of
   the scene's images, the test views are i % 8 == 0 (INRIA's `--eval` split, unchanged); the **validation block is
   i % 16 == 4**, 1/16 of the images (1/14 of the training views); the model trains on the rest (13/16 of the images,
@@ -115,6 +126,32 @@ estimates for DL3DV.
   the ten scenes), and because the exact rank-sum is coarse here: at 3+3 its smallest p is exactly 0.0500 (only "every
   indoor above every outdoor" rejects), at 4+4 its exact level is 0.0286; it is the check against non-normality, not the
   test.
+- **Declared secondary (v5): Gram stability D_s against P1, one-sided Spearman(D_s, P1) < 0.**
+  - **What D_s is:** Amendment 21 f's statistic, unchanged, on each drawn scene's **standard model** (the model that
+    gives P1). The scene's training views in R33's four seeded folds (`numpy.random.default_rng(0)`, k = 4); per fold f,
+    D_f = sum over Q_f of ||M-bar_in,i - M-bar_out,i||_F / sum over Q_f of ||M-bar_in,i||_F, with per-view means of the
+    16 x 16 GN metric (in-fold: the other three folds; held-out: fold f) and Q_f the splats C3DGS's colour VQ quantizes
+    after its sensitivity pass on the in-fold views (j = 0, K = 4,096, seed 0); D_s = the mean of the four D_f. Beside it,
+    as in R33: D_probe (fold 0's views again with probe seed 100), n_train, and Spearman(D_s, n_train).
+  - **Which code: a later pin with identical D_s code.** `kaggle/drafts/r33_cv_ratio.py` as at R33's pin `1d7ec069`
+    plus one flag, `--d_only`, that skips OGC's VQ, the colour substitution and the two renders per fold; D_s reads none
+    of them. Every step D_s does read runs unchanged: the folds, the GN passes (`M_total`, each fold's recomputed `M_f`,
+    D_probe's pass), C3DGS's sensitivity and VQ (for Q_f), and `gram_stability`. To build: a test that diffs the file
+    against `1d7ec069` and allows only the flag's lines, and the dry run giving the same D_f with and without the flag.
+    **Not R33's file unchanged:** that would also compute r_s on every drawn scene, which E9 does not use (section 1a),
+    and costs OGC's VQ and the renders.
+  - **Order:** on the standard model after training, **before any OGC or C3DGS test-view row**; committed with the
+    validation ratios (both read training views only).
+  - **The rule first:** R33's `usefulness` as registered (Amendment 21 e: uninformative if fewer than 8 scenes have a D_s,
+    or if 1.4826 x MAD of the D_s < 2 x their median SE_s, SE_s Nadeau-Bengio over the four folds). If D_s is
+    uninformative, no correlation of D_s is computed. At n = 8 every drawn scene must have a D_s.
+  - **The test:** Spearman(D_s, P1), one-sided negative (a less stable metric, a smaller lead), exact permutation p (all
+    n! orderings up to n = 10; above, 2,000,000 seeded orderings, stated as Monte Carlo). **Secondary only:** not in
+    Holm's family, no multiplicity claim.
+  - **Confounded with dataset on R33's ten scenes:** there D_s is highest on Deep Blending's two scenes (drjohnson 1.3242,
+    playroom 1.1847), lowest on Mip-NeRF 360's four indoor scenes and truck (0.4990-0.6500), with flowers, treehill and
+    train between (0.7798-0.8512); its rho with P1 there, -0.4061 (one-sided exact p 0.1237), cannot be separated from
+    the dataset (FINDINGS section 33). DL3DV is one dataset, which removes the between-dataset part but nothing within it.
 - **P_FT: estimation only,** a mean with a 95% CI (t, n - 1 df), no test.
 - **INRIA's bicycle, garden and stump: secondary, descriptive,** flagged as GN-VQ development scenes (Amendments 7, 10;
   FINDINGS section 30), not pooled with the draw.
@@ -144,7 +181,25 @@ n = 12: 0.5035, 0.0498, from 2,000,000 random orderings); 50,000 simulated sampl
   not raise it. **v4:** under design B the observed rho is further attenuated by the two models' independent
   training noise (section 1a), so 0.7 is a planning value for the same-model relation and the powers below are upper
   bounds. If the Spearman p is the smaller of the two, Holm tests it at
-  0.025, where the critical values rise and these powers fall.
+  0.025, where the critical values rise and these powers fall. **v5:** R33 gave no rho: its r_s is uninformative
+  (S_between 0.112824 against 0.112844, short by 1.95e-05; GPU runs are not bit-reproducible, FINDINGS section 15, so the
+  registered single run decides). **rho_s = 0.7 stays the sizing case (Dace, 2026-12-02)**; the 0.5 case is made
+  explicit below.
+
+**The rho_s = 0.5 case, explicit (v5;** `e9_spearman_power_draft.py --rho05`: one-sided at 0.05, critical rho from
+2,000,000 seeded random orderings, 50,000 samples per n, seed 20261202, even n because the draw takes n/2 per stratum):
+
+| n | critical rho (level) | Power at rho_s = 0.5 |
+|---|---|---|
+| 12 | 0.5035 (0.0495) | 0.494 |
+| 16 | 0.4294 (0.0492) | 0.622 |
+| 20 | 0.3805 (0.0495) | 0.724 |
+| 22 | 0.3619 (0.0495) | 0.767 |
+| 24 | 0.3443 (0.0499) | 0.803 |
+
+- **n = 24 is the smallest even n with power 0.80 at rho_s = 0.5** (at 0.05; Holm's 0.025 needs more). Its cost
+  (section 5, design B with D_s): **115-181 session-hours, 12-17 sessions, 3.8-6.0 weeks at 30 h**, against 61-96
+  session-hours at n = 12. The n = 12 value here (0.494) and the table above's (0.492) differ by Monte Carlo noise.
 
 Primary 2, P1 > 0, one-sided paired t, at 0.05 and at Holm's first step (0.025):
 
@@ -230,6 +285,23 @@ the primary and never to choose scenes:
   at 960 x 540 (1.24-2.49 GB as float32 on the GPU) and 1-4 M splats, **4.1-7.6 GB allocated, 4.5-9.0 GB reserved**,
   under the T4's 15.64 GB. Both the view count and the splat count are assumptions until the draw.
 
+**v5 (design B with D_s), `kaggle/drafts/e9_v3_cost_draft.py`:** v4's counts plus **D_s on each drawn scene's
+standard model, 0.4-0.6 session-h per scene.** That is R33's measured per-scene compute without OGC's VQ, 0.34-0.41 h
+on INRIA's ten scenes (renders still included, so an upper bound for `--d_only`), plus scene load, 0.03-0.15 h, rounded
+up (FINDINGS section 33's bundles: `seconds_total` less `ogc.time_s`, and each scene's wall time in `session_s2.json`).
+D_s needs more than a GN pass: Q_f comes from C3DGS's sensitivity pass and colour VQ on each fold's in-fold views. It is
+packed into the validation-ratio sessions, since both read training views only and come before any test-view row. Not
+measured on DL3DV.
+
+| n | Models trained | Training, session-h (2 at a time) | Validation ratio, session-h | D_s, session-h | Confirmation, session-h | Total, session-h | Sessions (<= 12 h) | Weeks at 30 h |
+|---|---|---|---|---|---|---|---|---|
+| 8 | 18 | 9.0-18.0 | 1.8-3.6 | 3.2-4.8 | 29.0-41.0 | 43-67 | 5-7 | 1.4-2.2 |
+| 10 | 22 | 11.0-22.0 | 2.2-4.4 | 4.0-6.0 | 34.8-49.2 | 52-82 | 5-8 | 1.7-2.7 |
+| 12 | 26 | 13.0-26.0 | 2.6-5.2 | 4.8-7.2 | 40.6-57.4 | 61-96 | 7-10 | 2.0-3.2 |
+| 24 (rho_s = 0.5) | 50 | 25.0-50.0 | 5.0-10.0 | 9.6-14.4 | 75.4-106.6 | 115-181 | 12-17 | 3.8-6.0 |
+
+v4's table without D_s (kept as the record):
+
 **v4 (design B), `kaggle/drafts/e9_v3_cost_draft.py`:** every drawn scene trained twice (block and standard models),
 counter twice (the same-model check); the validation ratio on the n + 1 block models (one R33 fold with every training
 view in-set, plus scene load: 0.2-0.4 session-h); the confirmation on the n standard models and both of counter's (the
@@ -313,3 +385,6 @@ What this means for E9 (my reading, for Dace to confirm):
 4. (v2) Whether R33 runs first on the ten scenes with OGC rows (its own declaration draft), and n = 8, 10 or 12.
 5. (v3) The validation block as drafted (i % 16 == 4, floor i % 8 == 4 below 12 views) or another fraction.
    **Decided (v4): design B** (each drawn scene trained twice; counter's same-model check).
+6. (v5) n: 8-12 sized for rho_s = 0.7 (kept, 2026-12-02), or 24 for rho_s = 0.5 (115-181 session-h). And D_s's rule:
+   R33's as registered (at least 8 scenes with a value, whatever n) or v_s's form (at least n - 2), which is stricter
+   at n > 10.

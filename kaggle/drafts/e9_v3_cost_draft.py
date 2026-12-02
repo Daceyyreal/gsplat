@@ -48,7 +48,32 @@ def table(label, counts):
     print()
 
 
+DS = (0.4, 0.6)  # session-h per drawn scene's standard model for D_s (2026-12-02): R33's measured per-scene compute
+# without OGC's VQ, 0.34-0.41 h (renders still included, so an upper bound), plus scene load 0.03-0.15 h, rounded up
+
+
+def table_ds(label, counts, ns=(8, 10, 12, 24)):
+    """Design B with D_s on each drawn scene's standard model (n of them), packed with the validation ratios: both read
+    training views only and are committed before any test-view row."""
+    print(label)
+    print("| n | Models trained | Training | Validation ratio | D_s | Confirmation | Total | Sessions | Weeks at 30 h |")
+    print("|---|---|---|---|---|---|---|---|---|")
+    for n in ns:
+        trained, ratios, confs = counts(n)
+        cells = []
+        for i in (0, 1):
+            t, r, d, c = trained * TRAIN[i], ratios * RATIO[i], n * DS[i], confs * CONF[i]
+            s = math.ceil(t / SESSION_H) + math.ceil((r + d) / SESSION_H) + math.ceil(c / SESSION_H)
+            cells.append((t, r, d, c, t + r + d + c, s, (t + r + d + c) / WEEK_H))
+        lo, hi = cells
+        print(f"| {n} | {trained} | {fmt(lo[0], hi[0])} | {fmt(lo[1], hi[1])} | {fmt(lo[2], hi[2])} | "
+              f"{fmt(lo[3], hi[3])} | {lo[4]:.0f}-{hi[4]:.0f} | {lo[5]}-{hi[5]} | {fmt(lo[6], hi[6])} |")
+    print()
+
+
 def main():
+    table_ds("v4, design B, with D_s (2026-12-02; n = 24 is rho_s = 0.5's n for power 0.80):",
+             lambda n: (2 * n + 2, n + 1, n + 2))
     table("v4, design B (each drawn scene trained twice; counter's same-model check: two models, both confirmed):",
           lambda n: (2 * n + 2, n + 1, n + 2))
     table("v3, design A (superseded: one block model per drawn scene; counter with and without the block):",
