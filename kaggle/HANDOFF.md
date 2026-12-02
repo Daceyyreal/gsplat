@@ -7170,6 +7170,52 @@ Dace's report: both R33 sessions finished; mechanics pass by Dace's check; S2's 
   iterations under `info["call"]["iters"]`. The JSON records `call.iters` 15 and 15 reseed entries on every fold, so OGC
   ran 15 iterations everywhere and no data is affected. Not fixed: the file is in R33's identity list (Amendment 21 k).
 
+### R33's declared analysis (2026-12-02): FINDINGS section 33, `check_s33.py`, CLAIMS E25-E26 (local, no push)
+
+Amendment 21 as committed (`c697bcd6`), nothing added: the rule first, correlations only behind an informative rule.
+Identity lists untouched before and after (R33 `1d7ec069`, E10 `7a72fded`). **No push** until Dace says.
+
+- **Commits, in the declared order:** FINDINGS section 33 **alone** (`3ed43e3f`); then `bench/gn/check_s33.py` and its test
+  (`663a8f87`); then CLAIMS E25-E26 (`abc4228e`). pytest 272 passed, 0 skipped.
+- **The rule (Amendment 21 e), by the pinned `usefulness` and independently (they agree):**
+  - **r_s: uninformative.** 10 scenes with a ratio; S_between (1.4826 x MAD) **0.112824** against 2 x median SE_s
+    **0.112844** (median SE_s 0.056422; SD 0.1468, not used): short by **1.95e-05** (0.017% of the threshold). **No
+    correlation of r_s is computed** (not with P1, P2, P_FT, E2's ratio or D_s).
+  - **D_s: informative.** S_between 0.186816 against 0.050711 (median SE_s 0.025355).
+- **f's read (D_s):** Spearman(D_s, P1) **-0.4061**, one-sided (negative) exact p **0.1237** (449,011 of 3,628,800),
+  two-sided 0.2475; PCHIP the same (P1's ranks are the same). D_s with n_train -0.3818 (two-sided p 0.2788). Every D_s
+  is at least 2.59 x its D_probe. Report only, no criterion, no verdict.
+- **Per scene:** k_s = 4 everywhere (every gain_in > 0); r_s 0.5248 (drjohnson) to 0.9811 (truck), every r_s below 1;
+  the full table is in section 33.
+- **A slip, disclosed in section 33:** the checker's first draft gated Spearman(D_s, r_s) (one of f's reads) on D_s's
+  rule alone and printed it once in this session. Amendment 21 e forbids any correlation of r_s when r_s is
+  uninformative; the checker now gates it on both rules (the test checks the gate both ways), and the value is in no
+  file and is not reported.
+- **The appendix's generated checker table:** `paper/figs/appendix_tables.py` globs `bench/gn/check_s*.py`, so
+  `663a8f87` also regenerated `paper/figs/out/app_checkers.csv` and `.tex` (one generated row: `check_s33.py`, section
+  33, cited "no") and moved `test_paper_appendix_tables_recompute_every_cell`'s pin to (19, 23), as `check_s32`'s commit
+  `f3885087` did. No paper prose changed.
+- **What the outcome means, by the declarations' own stated readings only:**
+  - **Amendment 21 g:** an uninformative R33 counts as flat: at training-level model fit OGC's Gram metric transfers
+    about equally well across these scenes' views as far as R33 resolves, so what makes E2's ratio and P1 co-vary
+    (section 32) is not shown to be metric transfer at fixed fit; what is left is the model's fit to unseen views and
+    set membership. It does not mean R29's correlation is an artefact, that a model-unseen ratio would be flat, that P1
+    differences are unpredictable, or that the metric transfers to test views.
+  - **E9 (`kaggle/drafts/E9_DL3DV_DRAFT.md` v3/v4, and Amendment 21 a "R33 does not decide E9"):** R33 "can lower the
+    planning value (if R33 is flat or uninformative) but should not raise it"; rho_s = 0.7 stays the sizing case
+    unless Dace lowers it. R33 is not a predictor on E9's drawn scenes.
+  - **R34 (`kaggle/drafts/R34_OGC_CVFLOOR_DRAFT.md`; HANDOFF ninth session, Part 4):** "if R33 is uninformative, R34's
+    H34 (the floor helps more on low-ratio scenes) has no usable ratio and is re-thought, not run." R34 is not run as
+    drafted.
+- **Questions for Dace (mine, not findings):** (1) whether E9's planning value is lowered from 0.7 (the draft allows it,
+  does not require it); (2) the r_s margin is 1.95e-05 and seeded C3DGS runs are not bit-reproducible on the GPU
+  (section 15), so a rerun could land on either side: the registered outcome stands, but whether that fragility should
+  be stated beyond section 33's "not settled" line (paper, E9's registration) is Dace's call; (3) D_s is informative and
+  its rho with P1 is -0.41 (p 0.12): whether D_s has any role in E9 or a re-thought R34 is not addressed by any
+  declaration; (4) the bundles were found at `F:\`, not `F:\kaggle_out\`.
+- **Next action (Dace):** read section 33; decide (1)-(3); E10 S1 and S2 per the run sheet (not started); then a push
+  window for `62845f16..` this checkpoint.
+
 ### E7 blind dry run on the real bundles (2026-10-26; no code change, no commit of outputs)
 
 - **What ran:** `bench/gn/e7.py` (through its own `main`) and `paper/figs/e7_t4_primaries.py`, `e7_t5_secondaries.py`,
