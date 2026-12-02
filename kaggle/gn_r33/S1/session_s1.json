@@ -1,0 +1,20 @@
+{
+  "session": "s1",
+  "scenes": [
+    "counter"
+  ],
+  "changed": [],
+  "high_s": 3240.0,
+  "zip_s": 900,
+  "limit_s": 39600,
+  "started_s": {
+    "counter": 282.3582167625427
+  },
+  "finished": {
+    "counter": {
+      "exit": 0,
+      "elapsed_s": 1753.1078798770905
+    }
+  },
+  "deferred": []
+}

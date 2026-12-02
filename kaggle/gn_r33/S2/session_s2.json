@@ -1,0 +1,68 @@
+{
+  "session": "s2",
+  "scenes": [
+    "treehill",
+    "flowers",
+    "drjohnson",
+    "playroom",
+    "truck",
+    "kitchen",
+    "room",
+    "bonsai",
+    "train"
+  ],
+  "changed": [],
+  "high_s": 3240.0,
+  "zip_s": 900,
+  "limit_s": 39600,
+  "started_s": {
+    "treehill": 257.88356828689575,
+    "flowers": 2362.9104249477386,
+    "drjohnson": 4558.101758241653,
+    "playroom": 6506.048624515533,
+    "truck": 8230.292348146439,
+    "kitchen": 9942.395994186401,
+    "room": 12085.490770816803,
+    "bonsai": 14114.083600759506,
+    "train": 16025.624570608139
+  },
+  "finished": {
+    "treehill": {
+      "exit": 0,
+      "elapsed_s": 2362.90380692482
+    },
+    "flowers": {
+      "exit": 0,
+      "elapsed_s": 4558.085732221603
+    },
+    "drjohnson": {
+      "exit": 0,
+      "elapsed_s": 6506.027450084686
+    },
+    "playroom": {
+      "exit": 0,
+      "elapsed_s": 8230.27435040474
+    },
+    "truck": {
+      "exit": 0,
+      "elapsed_s": 9942.372563838959
+    },
+    "kitchen": {
+      "exit": 0,
+      "elapsed_s": 12085.462871789932
+    },
+    "room": {
+      "exit": 0,
+      "elapsed_s": 14114.052428245544
+    },
+    "bonsai": {
+      "exit": 0,
+      "elapsed_s": 16025.586150169373
+    },
+    "train": {
+      "exit": 0,
+      "elapsed_s": 17432.614320278168
+    }
+  },
+  "deferred": []
+}
