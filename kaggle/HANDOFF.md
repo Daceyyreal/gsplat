@@ -7132,6 +7132,44 @@ until Dace reports the sessions finished**. Identity lists checked before the fi
 - **Next action (Dace):** R33 S1 per `kaggle/drafts/KAGGLE_RUN_SHEET.md` and its checklist; paste S1's key into S2's
   first cell; R33 S2; then E10 S1 with the smoke checklist, then S2.
 
+### R33 ingest (2026-12-02): both sessions' bundles, data only (`62845f16`), local, no push
+
+Dace's report: both R33 sessions finished; mechanics pass by Dace's check; S2's key equals S1's
+(`33734f894b0a-95f8de51-torch2.11.0_cu130-sm7.5`, restored in both); C3DGS `2a234af5`; no counter re-run; no deferral.
+**LOCAL COMMITS ONLY, no push** until Dace says. Identity lists untouched (R33 `1d7ec069`, E10 `7a72fded`).
+
+- **The bundles:** found at `F:\r33_s1_bundle.zip` and `F:\r33_s2_bundle.zip` (not `F:\kaggle_out\`); sha256 both equal
+  Dace's (`22dfd264...45e43`, `29f91f3a...1cf56`). **`62845f16`** commits them as data only under `kaggle/gn_r33/S1/` (4
+  files) and `kaggle/gn_r33/S2/` (20 files); `kaggle/gn_*/** -text` already covers them; all 24 staged blobs byte-identical
+  to their zip entries, the file sets equal.
+- **Mechanics, by script** (every row read from the committed bundles; E5's or E6's committed meta for the split; fold
+  sizes from the pinned `r33_cv_ratio.folds`; the same checks are `mechanics()` in the section's checker):
+
+  | Scene | Sess. | n_train (E5/E6) | test dropped (E5/E6) | fold sizes (= folds(n)) | test names in fold_of | r_f finite / undefined | D_f range | D_probe | OGC iters (call / reseed list) | guard line / Forbidden / finished | GN checksum rel diff max | peak CUDA alloc / reserved GB | peak host GB |
+  |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+  | counter | S1 | 210 (210) | 30 (30) | 53, 53, 52, 52 | 0 | 4 / none | 0.623-0.697 | 0.2314 | 15 / 15 | yes / no / yes | 1.7e-09 | 6.74 / 8.00 | 8.43 |
+  | treehill | S2 | 123 (123) | 18 (18) | 31, 31, 31, 30 | 0 | 4 / none | 0.808-0.849 | 0.2603 | 15 / 15 | yes / no / yes | 2.0e-09 | 8.65 / 10.47 | 23.02 |
+  | flowers | S2 | 151 (151) | 22 (22) | 38, 38, 38, 37 | 0 | 4 / none | 0.699-0.886 | 0.2299 | 15 / 15 | yes / no / yes | 1.1e-08 | 8.69 / 10.23 | 22.08 |
+  | drjohnson | S2 | 230 (230) | 33 (33) | 58, 58, 57, 57 | 0 | 4 / none | 1.286-1.363 | 0.3326 | 15 / 15 | yes / no / yes | 3.8e-09 | 6.51 / 8.14 | 23.91 |
+  | playroom | S2 | 196 (196) | 29 (29) | 49, 49, 49, 49 | 0 | 4 / none | 1.094-1.315 | 0.2971 | 15 / 15 | yes / no / yes | 3.0e-09 | 7.20 / 9.34 | 15.89 |
+  | truck | S2 | 219 (219) | 32 (32) | 55, 55, 55, 54 | 0 | 4 / none | 0.599-0.703 | 0.1901 | 15 / 15 | yes / no / yes | 1.2e-09 | 6.08 / 7.60 | 14.88 |
+  | kitchen | S2 | 244 (244) | 35 (35) | 61, 61, 61, 61 | 0 | 4 / none | 0.473-0.524 | 0.1925 | 15 / 15 | yes / no / yes | 3.0e-08 | 8.18 / 9.29 | 12.21 |
+  | room | S2 | 272 (272) | 39 (39) | 68, 68, 68, 68 | 0 | 4 / none | 0.577-0.633 | 0.1908 | 15 / 15 | yes / no / yes | 3.9e-09 | 8.19 / 10.20 | 10.34 |
+  | bonsai | S2 | 255 (255) | 37 (37) | 64, 64, 64, 63 | 0 | 4 / none | 0.448-0.545 | 0.1913 | 15 / 15 | yes / no / yes | 2.6e-08 | 7.56 / 8.31 | 8.57 |
+  | train | S2 | 263 (263) | 38 (38) | 66, 66, 66, 65 | 0 | 4 / none | 0.825-0.881 | 0.2567 | 15 / 15 | yes / no / yes | 7.3e-09 | 4.39 / 5.62 | 7.24 |
+
+  Every scene: exit 0, no `Traceback`, D_probe on fold 0 only, `call.iters` 15 and `len(reseeded_per_iteration)` 15 on
+  every fold; drjohnson ran with its images on the CPU (`e6_scenes.START_DEVICE`), the others on the GPU. Peak reserved
+  10.47 GB of the T4's 15.6; peak host 23.9 GB (drjohnson). D_f above 1 on drjohnson and playroom is possible by the
+  statistic's form (a ratio of norms of a difference to a norm), not a fault. **Sessions:** both `setup.json` at commit
+  `1d7ec069`, Tesla T4, wheel key `33734f894b0a-95f8de51-torch2.11.0_cu130-sm7.5` restored in both (**S2 == S1**), C3DGS
+  head `2a234af55fbe8b90c8829c1436ce80088c4b622b` and build ok in both; `session_s2.json`: `changed` empty (no counter
+  re-run), `deferred` empty in both; S2 ran the nine in the declared order.
+- **A log-only field bug, not fixed:** each fold's log line prints `ogc iters None` (all 40 lines) because
+  `kaggle/drafts/r33_cv_ratio.py:406` reads `info.get('iters')` while `ogc_derived.gram_kmeans_ours` records the
+  iterations under `info["call"]["iters"]`. The JSON records `call.iters` 15 and 15 reseed entries on every fold, so OGC
+  ran 15 iterations everywhere and no data is affected. Not fixed: the file is in R33's identity list (Amendment 21 k).
+
 ### E7 blind dry run on the real bundles (2026-10-26; no code change, no commit of outputs)
 
 - **What ran:** `bench/gn/e7.py` (through its own `main`) and `paper/figs/e7_t4_primaries.py`, `e7_t5_secondaries.py`,
