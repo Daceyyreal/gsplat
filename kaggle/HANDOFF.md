@@ -7216,6 +7216,45 @@ Identity lists untouched before and after (R33 `1d7ec069`, E10 `7a72fded`). **No
 - **Next action (Dace):** read section 33; decide (1)-(3); E10 S1 and S2 per the run sheet (not started); then a push
   window for `62845f16..` this checkpoint.
 
+### R33 closed, R34 shelved, E9 draft v5 (2026-12-02, later; local, no push)
+
+Dace's decisions: R33 ingest and analysis accepted; the checker slip handled correctly. **LOCAL COMMITS ONLY**: push
+only when Dace separately says "push: no session running". Identity lists untouched before and after (R33 `1d7ec069`,
+E10 `7a72fded`).
+
+- **`15f77de2`, FINDINGS section 33's closing note (alone, dated 2026-12-02):** r_s stands as registered (uninformative;
+  S_between 0.112824 against the threshold 0.112844, short by 1.95e-05). **No rerun of R33**: GPU runs are not
+  bit-reproducible (section 15), so a rerun could fall on either side; the registered single run decides. **Reporting
+  rule from now:** wherever R33 appears (FINDINGS, CLAIMS, the paper), the two numbers and that caveat, never
+  "uninformative" alone; section 33's title and summary entry rewritten to that form (the appendix's generated title is
+  the part before the dash, unchanged; `check_s33.py` 0 failures). **R34 shelved**; no D_s-based variant drafted (post
+  hoc design). The paper does not mention R33.
+- **`815a7106`, CLAIMS:** E25 and E26 take the reporting rule's form (E26's mention of r_s gains the numbers and the
+  caveat; E25's limits the no-rerun decision).
+- **`a4422d68`, E9 draft v5 (`kaggle/drafts/E9_DL3DV_DRAFT.md`, drafts only):**
+  - **Rationale (1a):** R33's outcome as Amendment 21 g reads it, with the two numbers and the caveat: a training-views-
+    only proxy is not usable; nothing against R29 or against the model-unseen v_s; R33's ratio has no role in E9.
+  - **Power (3):** rho_s = 0.7 kept. The rho_s = 0.5 case explicit (`e9_spearman_power_draft.py --rho05`, its own seed
+    20261202, Monte Carlo null over 2,000,000 orderings): power 0.494 at n = 12, 0.622 at 16, 0.724 at 20, 0.767 at 22,
+    **0.803 at n = 24** (critical rho 0.3443): **n = 24 costs 115-181 session-h, 12-17 sessions, 3.8-6.0 weeks**.
+  - **New declared secondary (2): D_s** (Amendment 21 f's statistic, unchanged) on each drawn scene's standard model,
+    before any test-view row; **code: a later pin**, `r33_cv_ratio.py` as at `1d7ec069` plus a `--d_only` flag skipping
+    OGC's VQ, the substitution and the renders (to build, with a diff test against `1d7ec069` allowing only the flag's
+    lines and the dry run's D_f equal with and without it); R33's `usefulness` first; one-sided Spearman(D_s, P1) < 0,
+    exact p; secondary only; dataset-confounded on R33's ten scenes (Deep Blending highest: drjohnson 1.3242, playroom
+    1.1847).
+  - **What D_s needs (checked):** more than a GN pass: Q_f comes from C3DGS's sensitivity pass and colour VQ on each
+    fold's in-fold views; plus about 2.25 GN passes (`M_total`, each fold's `M_f`, D_probe's 25%). No OGC VQ, no render.
+    **Cost: 0.4-0.6 session-h per drawn scene** (R33's measured compute without OGC's VQ, 0.34-0.41 h, renders included,
+    so an upper bound; plus scene load 0.03-0.15 h), packed with the validation ratios.
+  - **Recosted (v5 table, design B with D_s):** n = 8: 43-67 session-h (5-7 sessions); 10: 52-82 (5-8); 12: 61-96 (7-10);
+    24: 115-181 (12-17). The v4 and v3 tables are kept and reproduce unchanged.
+  - **Dace's item 6:** n (8-12 for rho_s = 0.7, or 24 for 0.5), and D_s's rule form (R33's at least 8 scenes, or v_s's
+    n - 2).
+- pytest 272 passed, 0 skipped at each commit.
+- **Next action (Dace):** E9 item 6; E10 S1 and S2 per the run sheet (not started); a push window when Dace says
+  "push: no session running" (`62845f16..` this checkpoint).
+
 ### E7 blind dry run on the real bundles (2026-10-26; no code change, no commit of outputs)
 
 - **What ran:** `bench/gn/e7.py` (through its own `main`) and `paper/figs/e7_t4_primaries.py`, `e7_t5_secondaries.py`,
