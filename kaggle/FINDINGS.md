@@ -211,7 +211,7 @@ before computing these (`cf26643f`); no run, no verdict.**
 - The ratio chose the development scenes, so set membership and the ratio move together; nothing here separates them.
 
 **R33, a training-views-only transfer ratio (section 33, branch `bench/gn-vq`): exploratory, report only, registered by Amendment 21 (`c697bcd6`) before any R33 data.**
-- r_s is uninformative by Amendment 21 e's rule (S_between 0.112824 against 2 x median SE_s 0.112844, short by 1.95e-05), so no correlation of r_s is computed.
+- r_s is uninformative by Amendment 21 e's rule (S_between 0.112824 against 2 x median SE_s 0.112844, short by 1.95e-05), so no correlation of r_s is computed. GPU runs are not bit-reproducible (section 15), so a rerun could fall on either side; the registered single run decides, and R33 is not rerun (closing note, 2026-12-02).
 - D_s (Gram stability) is informative (S_between 0.186816 against 0.050711); its rho with P1 is -0.4061 (one-sided exact p 0.1237); report only, no verdict.
 
 ## Process notes
@@ -6309,7 +6309,7 @@ Spearman's rho of the ratio with each value, exact two-sided p over all n! order
 - **Not settled:** whether the ratio predicts P1 on unseen scenes, within either set, or for any cause. That would need a
   pre-registered test on scenes whose ratio and P1 are both unseen (`kaggle/drafts/E9_DL3DV_DRAFT.md` section 4).
 
-## 33. R33: a training-views-only transfer ratio against OGC's lead (Amendment 21; exploratory, report only) — r_s is uninformative by the registered rule, by 1.95e-05, so no correlation of r_s is computed; D_s is informative and its rho with P1 is -0.4061
+## 33. R33: a training-views-only transfer ratio against OGC's lead (Amendment 21; exploratory, report only) — r_s is uninformative as registered (S_between 0.112824 against the threshold 0.112844, short by 1.95e-05; GPU runs are not bit-reproducible, so a rerun could fall on either side), so no correlation of r_s is computed; D_s is informative and its rho with P1 is -0.4061
 
 **Registration.** Amendment 21 (`c697bcd6`, 2026-11-25) registered R33 before any R33 code change or data: the ratio
 (d), the usefulness rule applied before any correlation (e), the secondary (f), what is computed (h) and the guard (i).
@@ -6389,3 +6389,19 @@ and PCHIP):
 - **Not settled:** any relation of r_s with P1, P2 or P_FT; whether the rule's outcome is stable under a rerun (C3DGS's
   seeded runs are not bit-reproducible on the GPU, section 15, and the margin is 1.95e-05); anything about test views,
   which R33 does not read.
+
+### Closing note (2026-12-02; Dace's decisions after this section; no new value)
+
+- **r_s stands as registered: uninformative,** S_between 0.112824 against the threshold 0.112844 (2 x the median SE_s),
+  short by 1.95e-05. **No rerun of R33 will be made to resolve the margin.** GPU runs are not bit-reproducible
+  (section 15), so a rerun could fall on either side of it, which is why the registered single run decides. The "Not
+  settled" item above on a rerun's stability stays unknown, and no rerun will settle it.
+- **Reporting rule, from this note on:** wherever R33 appears (FINDINGS, CLAIMS, the paper), it is stated with the two
+  numbers (S_between 0.112824, threshold 0.112844) and the caveat that GPU runs are not bit-reproducible, never as
+  "uninformative" alone. This section's title and its summary entry take that form with this note; CLAIMS follows in its
+  own commit. The paper does not mention R33.
+- **R34 is shelved:** its hypothesis needs a usable training-views-only ratio per scene, and R33 gives none. A variant
+  built on D_s would be a post hoc design, chosen after this section's D_s values were seen; none is drafted.
+- **E9 (a draft, nothing registered):** its rationale takes R33's outcome as Amendment 21 g reads it (a training-only
+  proxy is not usable; nothing against R29 or against E9's model-unseen validation ratio), rho_s = 0.7 stays its sizing
+  case, and D_s becomes a declared secondary on its drawn scenes (`kaggle/drafts/E9_DL3DV_DRAFT.md` v5).
