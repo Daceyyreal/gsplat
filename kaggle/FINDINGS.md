@@ -210,6 +210,10 @@ before computing these (`cf26643f`); no run, no verdict.**
 - GN-VQ's train-to-test ratio and P1 rank almost alike on the eight scenes with both (Spearman rho +0.9524, exact p 0.0011; without treehill +0.9286, p 0.0067); P_FT does not (rho +0.5238, p 0.1966).
 - The ratio chose the development scenes, so set membership and the ratio move together; nothing here separates them.
 
+**R33, a training-views-only transfer ratio (section 33, branch `bench/gn-vq`): exploratory, report only, registered by Amendment 21 (`c697bcd6`) before any R33 data.**
+- r_s is uninformative by Amendment 21 e's rule (S_between 0.112824 against 2 x median SE_s 0.112844, short by 1.95e-05), so no correlation of r_s is computed.
+- D_s (Gram stability) is informative (S_between 0.186816 against 0.050711); its rho with P1 is -0.4061 (one-sided exact p 0.1237); report only, no verdict.
+
 ## Process notes
 
 - **2026-11-08, recorded after the fact: two commits put a write-up and its checker together.** `d84720a8` (section
@@ -369,6 +373,11 @@ before computing these (`cf26643f`); no run, no verdict.**
 - Section 32: every ratio from section 10's table (its 4-decimal gains), every P value from section 28's computation
   as section 29 tabulates it; the exact p by enumerating all n! orderings. The declaration is `98d1aba8`, pushed before
   any value was computed. `bench/gn/check_s32.py` recomputes every number and checks it against the text. No run.
+- Section 33: every R33 value comes from the two R33 session bundles, `kaggle/gn_r33/S1/` and `kaggle/gn_r33/S2/`
+  (`62845f16`; two Kaggle sessions on 2x T4, both at gsplat commit `1d7ec069`, the same restored wheel), unpacked
+  unchanged; the splits from E5's and E6's committed meta files; every P1 from section 28's computation as section 29
+  tabulates it. Registered by Amendment 21 (`c697bcd6`) before any R33 data. `bench/gn/check_s33.py` recomputes every
+  number, beside the pinned `kaggle/drafts/r33_cv_ratio.py` functions, and checks it against the text.
 - Section 12: every number comes from `kaggle/gn_e2c/gn2c/` (one Kaggle session on 2x T4, rows
   timestamped 2026-09-26T17:57 to 21:45, gsplat commit `7617468e` on `bench/gn-vq`, a restored wheel
   reused) and, for E2's comparator rows and E2's own BD values, from `kaggle/gn_e2/gn2/`. Every row
@@ -6299,3 +6308,84 @@ Spearman's rho of the ratio with each value, exact two-sided p over all n! order
   fine-tuning are ranked almost alike (rho +0.95, exact p 0.0011); after fine-tuning they are not.
 - **Not settled:** whether the ratio predicts P1 on unseen scenes, within either set, or for any cause. That would need a
   pre-registered test on scenes whose ratio and P1 are both unseen (`kaggle/drafts/E9_DL3DV_DRAFT.md` section 4).
+
+## 33. R33: a training-views-only transfer ratio against OGC's lead (Amendment 21; exploratory, report only) — r_s is uninformative by the registered rule, by 1.95e-05, so no correlation of r_s is computed; D_s is informative and its rho with P1 is -0.4061
+
+**Registration.** Amendment 21 (`c697bcd6`, 2026-11-25) registered R33 before any R33 code change or data: the ratio
+(d), the usefulness rule applied before any correlation (e), the secondary (f), what is computed (h) and the guard (i).
+This section computes exactly h, nothing added. **Not blind** (Amendment 21 b): every scene's P1, P2 and P_FT
+(section 29) and R29's result (section 32) were read before R33 was posed, and the scenes are selected (section 30).
+
+**What ran.** Session 1 (counter) and session 2 (treehill, flowers, drjohnson, playroom, truck, kitchen, room, bonsai,
+train), both at the pinned commit `1d7ec069`, the same wheel key restored in both, C3DGS `2a234af5` built in both, no
+counter re-run and no deferred scene. The mechanics hold on all ten scenes (HANDOFF "R33 ingest", `d43adec1`): each
+scene's training and test counts equal E5's or E6's split, no test image is in any fold, every r_f and D_f is finite,
+OGC ran 15 iterations on every fold, every log has the guard line and none has `Forbidden`. One log-only field bug: each
+fold's log line prints `ogc iters None` (`r33_cv_ratio.py` reads the wrong key); the records hold 15, and no value is
+affected.
+
+**A slip in this section's checker, disclosed.** A draft of `bench/gn/check_s33.py` gated Spearman(D_s, r_s), one of f's
+reads, on D_s's rule alone and printed it once. Amendment 21 e forbids any correlation of r_s when r_s is
+uninformative, so the checker now gates it on both rules; the value is not reported here or anywhere else.
+
+### Per scene (Amendment 21 h.1)
+
+Fold ratios r_f = gain_out / gain_in (folds 0-3), k_s, r_s (their mean), the ratio of the fold means, SE_naive and SE_s
+(Nadeau-Bengio, sd with k_s - 1, n_out/n_in = 1/3); D_s (the mean of D_f) and its SE_s; D_probe; n_train:
+
+| Scene | Set | n_train | r_f | k_s | r_s | Ratio of means | SE_naive | SE_s | D_s | SE_s (D) | D_probe |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| bonsai | gate | 255 | 0.8657, 1.0648, 0.9262, 1.0180 | 4 | 0.9687 | 0.9676 | 0.0448 | 0.0684 | 0.5017 | 0.0332 | 0.1913 |
+| counter | gate | 210 | 0.9500, 0.9987, 0.7797, 0.8864 | 4 | 0.9037 | 0.9031 | 0.0473 | 0.0722 | 0.6500 | 0.0256 | 0.2314 |
+| kitchen | gate | 244 | 0.9375, 0.9180, 1.0502, 0.9379 | 4 | 0.9609 | 0.9605 | 0.0301 | 0.0460 | 0.4990 | 0.0174 | 0.1925 |
+| room | gate | 272 | 0.9109, 0.7792, 1.0399, 0.8452 | 4 | 0.8938 | 0.8935 | 0.0556 | 0.0850 | 0.6002 | 0.0196 | 0.1908 |
+| truck | gate | 219 | 0.9809, 1.0186, 1.0401, 0.8847 | 4 | 0.9811 | 0.9802 | 0.0344 | 0.0525 | 0.6301 | 0.0375 | 0.1901 |
+| drjohnson | gate | 230 | 0.5183, 0.5343, 0.5926, 0.4538 | 4 | 0.5248 | 0.5245 | 0.0285 | 0.0436 | 1.3242 | 0.0251 | 0.3326 |
+| playroom | gate | 196 | 0.6875, 0.7216, 0.7161, 0.6885 | 4 | 0.7034 | 0.7032 | 0.0090 | 0.0137 | 1.1847 | 0.0724 | 0.2971 |
+| flowers | development | 151 | 0.7397, 0.8403, 0.7159, 0.8807 | 4 | 0.7942 | 0.7933 | 0.0395 | 0.0603 | 0.7798 | 0.0666 | 0.2299 |
+| treehill | development | 123 | 0.6792, 0.7604, 0.6705, 0.8681 | 4 | 0.7446 | 0.7429 | 0.0459 | 0.0701 | 0.8306 | 0.0159 | 0.2603 |
+| train | development | 263 | 1.0103, 0.9029, 0.8798, 0.8913 | 4 | 0.9211 | 0.9204 | 0.0301 | 0.0460 | 0.8512 | 0.0181 | 0.2567 |
+
+Every fold has gain_in > 0, so every scene has k_s = 4 and no undefined fold. Every r_s is below 1 (0.5248 to 0.9811).
+Every scene's D_s is at least 2.59 times its D_probe (the probe-noise floor of f).
+
+### Amendment 21 e's rule, applied first
+
+| Measure | Scenes with a value | S_between (1.4826 x MAD) | Median SE_s | 2 x median SE_s | SD (beside, not used) | Outcome |
+|---|---|---|---|---|---|---|
+| r_s | 10 | 0.112824 | 0.056422 | 0.112844 | 0.1468 | uninformative |
+| D_s | 10 | 0.186816 | 0.025355 | 0.050711 | 0.2780 | informative |
+
+- **r_s: uninformative.** Ten scenes have a ratio (at least 8 are needed), but S_between is below twice the median
+  SE_s by 1.95e-05, 0.017% of the threshold. The rule is applied as registered: **no correlation of r_s is computed**
+  (not with P1, P2 or P_FT, not with E2's ratio, not with D_s). The pinned `usefulness` and this checker's own
+  implementation agree.
+- **D_s: informative**, so f's read follows.
+
+### Amendment 21 f's read (D_s informative)
+
+Spearman's rho, exact p over all 10! = 3,628,800 orderings (no ties; P1's ranks are the same under the registered fit
+and PCHIP):
+
+| Pair | n | rho | One-sided p (negative) | Two-sided p |
+|---|---|---|---|---|
+| D_s with P1 (registered) | 10 | -0.4061 | 0.1237 (449,011 of 3,628,800) | 0.2475 |
+| D_s with P1 (PCHIP) | 10 | -0.4061 | 0.1237 (449,011 of 3,628,800) | 0.2475 |
+| D_s with n_train | 10 | -0.3818 | not declared | 0.2788 |
+
+- D_s with P1 is the declared read (one-sided negative: a less stable metric, a smaller lead). It is reported as a
+  number: report only, no criterion, no verdict, no multiplicity claim (h.4).
+- D_s with n_train is f's check that D_s does not just track the view count; f states no threshold for it.
+- Spearman(D_s, r_s), f's descriptive read, is not computed (r_s is uninformative; e).
+
+### The registered reading, and what section 33 does not settle
+
+- **Amendment 21 g's reading of a flat R33** (it names "uninformative by e" as flat): at training-level model fit,
+  OGC's Gram metric transfers about equally well across these scenes' views as far as R33 can resolve, so whatever makes
+  E2's ratio and P1 co-vary (section 32) is not shown to be metric transfer at fixed fit; what is left is the model's fit
+  to unseen views and set membership (section 30). By g, it does **not** mean that R29's correlation is an artefact,
+  that a model-unseen validation ratio would be flat, that the scenes' P1 differences are unpredictable, or that the
+  metric transfers to test views.
+- **Not settled:** any relation of r_s with P1, P2 or P_FT; whether the rule's outcome is stable under a rerun (C3DGS's
+  seeded runs are not bit-reproducible on the GPU, section 15, and the margin is 1.95e-05); anything about test views,
+  which R33 does not read.
