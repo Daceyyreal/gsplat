@@ -81,9 +81,24 @@ def ratios(txt):
     return out
 
 
-def gnvq_scenes():
+# frozen scope: E0-E4q as of dd997723 (the commit that added this checker; its `git ls-tree -d dd997723 kaggle/` lists
+# exactly these thirteen gn_e[0-4]* folders). The glob kaggle/gn_e[0-4]* it replaces also matched later folders whose
+# names start the same way (kaggle/gn_e10, E10's bundles, 2026-12-04).
+E0_E4Q_DIRS = ("gn_e0", "gn_e1", "gn_e2", "gn_e2b", "gn_e2c", "gn_e3p", "gn_e3q", "gn_e3r", "gn_e3r_memory",
+               "gn_e4_note_i", "gn_e4p", "gn_e4q", "gn_e4q_note_i")
+
+
+def scan_dirs(repo: str = REPO):
+    """The folders ``gnvq_scenes`` reads: exactly ``E0_E4Q_DIRS`` under ``<repo>/kaggle``, each asserted to exist."""
+    dirs = [os.path.join(repo, "kaggle", d) for d in E0_E4Q_DIRS]
+    for d in dirs:
+        assert os.path.isdir(d), f"an E0-E4q folder of the frozen scope is missing: {d}"
+    return dirs
+
+
+def gnvq_scenes(repo: str = REPO):
     """Scenes with a GN-VQ row, from the committed E0-E4q bundles' file names, and the CSVs naming Deep Blending."""
-    files = [p for d in glob.glob(os.path.join(REPO, "kaggle", "gn_e[0-4]*")) for p in glob.glob(os.path.join(d, "**", "*"), recursive=True)]
+    files = [p for d in scan_dirs(repo) for p in glob.glob(os.path.join(d, "**", "*"), recursive=True)]
     scenes = set()
     for p in files:
         m = re.search(r"gn_vq.*_([a-z]+)\.(?:json|csv)$", os.path.basename(p))

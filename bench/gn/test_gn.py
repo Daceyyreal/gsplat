@@ -3317,6 +3317,44 @@ def test_section_30_scene_selection():
     assert res["fails"] == [] and res["n_checked"] >= 40
 
 
+def test_check_s30_scan_scope_frozen_to_e0_e4q(tmp_path):
+    """check_s30's bundle scan (FINDINGS section 30) reads exactly the thirteen E0-E4q folders frozen at dd997723: later
+    folders that the old glob kaggle/gn_e[0-4]* also matched (gn_e10, gn_e11), each holding a Deep Blending CSV and a
+    GN-VQ-named file, are not read, the scan's check holds on the fixture, a missing frozen folder is an error, and the
+    real check passes on the repository."""
+    import glob
+
+    import check_s30 as c
+
+    assert len(c.E0_E4Q_DIRS) == 13 and len(set(c.E0_E4Q_DIRS)) == 13
+
+    def fixture(root, skip=()):
+        k = root / "kaggle"
+        for d in c.E0_E4Q_DIRS:
+            if d not in skip:
+                (k / d).mkdir(parents=True)
+        (k / "gn_e2" / "gn2_gn_vq_results_bonsai.csv").write_text("scene,config\nbonsai,gn_vq\n", encoding="utf-8")
+        for d in ("gn_e10", "gn_e11"):
+            (k / d / "S1").mkdir(parents=True)
+            (k / d / "S1" / "gn5_results_drjohnson.csv").write_text("scene,config\ndrjohnson,p0_c3dgs\n", encoding="utf-8")
+            (k / d / "S1" / "gn_vq_x_playroom.json").write_text("{}", encoding="utf-8")
+        return str(root)
+
+    root = fixture(tmp_path / "a")
+    old = {os.path.basename(p) for p in glob.glob(os.path.join(root, "kaggle", "gn_e[0-4]*"))}
+    assert {"gn_e10", "gn_e11"} <= old  # the old glob would have read them
+    dirs = c.scan_dirs(root)
+    assert [os.path.basename(d) for d in dirs] == list(c.E0_E4Q_DIRS)  # the scan set is exactly the thirteen
+    scenes, db_csv = c.gnvq_scenes(root)
+    assert scenes == {"bonsai"} and db_csv == [] and not ({"drjohnson", "playroom"} & scenes)
+    with pytest.raises(AssertionError, match="frozen scope is missing"):
+        c.scan_dirs(fixture(tmp_path / "b", skip=("gn_e4q_note_i",)))
+    scenes, db_csv = c.gnvq_scenes()  # the repository, whatever later gn_e* folders it holds
+    R = c.ratios(open(c.FINDINGS, encoding="utf-8").read().replace("\r\n", "\n"))
+    assert scenes == set(R) and not ({"drjohnson", "playroom"} & scenes) and db_csv == []
+    assert c.run()["fails"] == []
+
+
 def test_section_31_indoor_outdoor():
     """check_s31 (FINDINGS section 31, post hoc, report only): the indoor and outdoor means are section 28's values
     averaged, every indoor P1 is above every outdoor P1 under both fits, every scene has a QUOTES.md label row agreeing
