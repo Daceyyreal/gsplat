@@ -125,8 +125,10 @@ registered (pushed through `2dbc5a36`), E10 code and notebooks local (pin `0197b
 Kaggle run sheet and R33's notebook guards; R33 ran, ingested (`62845f16`) and analysed: FINDINGS section 33 (r_s
 uninformative as registered, S_between 0.112824 against the threshold 0.112844; GPU runs are not bit-reproducible, so a
 rerun could fall on either side; D_s informative, rho with P1 -0.4061) and its closing note (no rerun; R34 shelved);
-E9 draft v5; E10 S1 and S2 ran (bundles not yet ingested); fork `08989612`, 10 commits local; **next action: see "Wrap-up
-before /clear (2026-12-03)".**
+E9 draft v5; E10 S1 and S2 ran. **2026-12-04:** pushed through `4568e333`; check_s30's scope frozen (`5116ab8c`), E10
+ingested (`a1a4cc21`) and analysed: FINDINGS section 34 (`abf92ef1`: R39, labels and codeword rule co-adapted; R40, both
+drop rules drop), CLAIMS E27-E29; E9 v5's item c withdrawn (v5's Holm design kept), E9 v6; **next action: see "E10
+ingest and analysis (2026-12-04)".**
 
 ## Context and rules
 
@@ -7303,7 +7305,8 @@ No code, data or E9 draft changed in this wrap-up; HANDOFF only. Identity lists 
      `kaggle/drafts/r33_cv_ratio.py` (an R33 identity-list file, pin `1d7ec069`).
   2. **State that the D_s test's sign (< 0) is pilot-derived** from R33's -0.41 (FINDINGS section 33).
   3. **The primary alone at 0.05 one-sided; D_s a secondary with an exact p; no Holm** (v5's "Holm's 0.025" left the
-     primary's alpha unclear).
+     primary's alpha unclear). **Withdrawn 2026-12-04** (premise error: Holm is across the two co-primaries, not D_s;
+     v5's Holm design kept): see "E10 ingest and analysis (2026-12-04)".
   Also for v6, decided: **D_s's rule is at least n - 2 scenes with a value**, and the confound wording is
   **"between-dataset" only**. **Only n (lean 12) waits for E10's FINDINGS.**
 - **Bundle zips are evidence, not scratch (standing rule 12, 2026-12-04):** the R33 zips are archived, not deleted:
@@ -7314,8 +7317,106 @@ No code, data or E9 draft changed in this wrap-up; HANDOFF only. Identity lists 
   (this conversation's test and dry-run scratch, 7.3 MB) may be deleted; Claude Code's safety check refused the
   removal, so Dace deletes it.
 - **Pushed 2026-12-04** (no Kaggle session running): `08989612..ccf65394`, then this correction.
-- **Cold start, "Open":** E9 v6 takes items 1-3 and the n - 2 rule and wording regardless of E10; only n (lean 12) waits
+- **Cold start, "Open":** E9 v6 takes items 1-3 (item 3 withdrawn 2026-12-04) and the n - 2 rule and wording regardless of E10; only n (lean 12) waits
   for E10's FINDINGS; the R40 memory margin (15.35 of 15.64 GB on drjohnson).
+
+### E10 ingest and analysis (2026-12-04): bundles, check_s30's scope fix, FINDINGS section 34, CLAIMS E27-E29, E9 v5 item c withdrawn
+
+Dace's merged E10 prompt (preamble A-E, items 1-9) and two later decisions (item c withdrawn; the check_s30 fix with its
+audit). Local commits, nothing pushed yet (fork at `4568e333`); the push waits for Dace's "no Kaggle session running".
+Identity lists untouched (R33 `1d7ec069`, E10 `7a72fded`).
+
+- **This session's commits:** `5116ab8c` check_s30's scan scope frozen to the thirteen E0-E4q folders (alone, before
+  the ingest); `a1a4cc21` E10 bundles, data only (S1, S2, `manifest.json`); `bf693278` `bench/gn/e10.py` (Amendment 22's
+  declared analysis) and `bench/gn/e10_mechanics.py` (the smoke checklist scripted), with two tests, committed before
+  their first run; `abf92ef1` FINDINGS section 34, alone; `57e1844b` the two tools' output (`kaggle/gn_e10/analysis/`);
+  `c0e4dd6c` CLAIMS E27-E29; this entry; E9 v6 and the wrap-up follow.
+- **Bundles:** `F:\E10_bundle_S1.zip` (found by its hash, the only match among the zips under F:) sha256
+  `4007ab9a44685853ce0320e05f8e9ff44331e81983e24e7786f4b11934caeeb1`, 393,206 bytes, 18 files; `F:\E10_bundle_S2.zip`
+  sha256 `2e653c020ceca3dd0814de0863f13a48274e8f43b327460899872a9abaaf1ee2`, 553,981 bytes, 22 files: both equal Dace's.
+  Ingested byte-exact (every blob equal to its zip entry, checked before each gate). **Archived (standing rule 12):**
+  `F:\bundles_archive\E10_bundle_S1.zip` sha256 `4007ab9a44685853ce0320e05f8e9ff44331e81983e24e7786f4b11934caeeb1` and
+  `F:\bundles_archive\E10_bundle_S2.zip` sha256 `2e653c020ceca3dd0814de0863f13a48274e8f43b327460899872a9abaaf1ee2`,
+  re-hashed after the move: both equal the ingest's.
+- **Mechanics before the ingest (item 2):** every smoke-checklist item scripted on both extracted bundles; every claim
+  Dace listed confirmed, none refuted: the pins (gsplat `7a72fded`, C3DGS `2a234af5`, OGC `49ccae72` / tree `9feebced`,
+  source url), 4/4 processes settled per scene with no OOM, cut or deviation, 25/25 rows ok, exit 0 everywhere; S2's test
+  views 35/39/37/30 = ceil(n / 8) (kitchen, room, bonsai, counter); R40's overlap 0, probe-views 64 x n_train, model
+  unchanged, blocks finite and nonzero; the sanity verdict ok in all 16 S2 processes, max d_rel 0.030067 (oo against
+  `ogc_gram`) and 0.088803 (cc against `c3dgs`); `labels_survived` and `codebook_int8` empty on every row in S1 and S2
+  alike (filled for fine-tuned rows only, `kaggle/e4p_hooks.py:471`); the "(17 d)" messages from E5's summary code
+  (`kaggle/gn_e10_scene.py:792-793`, `bench/gn/e5.py:329-330`); no e-mail address, no OGC file. Two precisions: Dace's
+  "peak reserved max 10.08 GB (kitchen)" holds for R40's peak; S2's C3DGS runs reserved up to 10.70 GB (room). The C3DGS
+  build's first `diff-gaussian-rasterization` step returned 1, then the declared `<cstdint>` retry built it (Amendment
+  13 b). FINDINGS section 34 quotes these from `e10_mechanics.py`'s committed output.
+- **OGC's seed (item 3, FINDINGS section 34):** independent of the process seed, as in E5: `OGC_CALL` passes no seed
+  (`bench/gn/e4p.py:55`), so OGC's `gram_kmeans` runs at its default seed 0 with its own generator (OGC's `vq.py:17`,
+  `:21`, draws at `:33`, `:36`; reseeding a deterministic top-k, `:83`); the process seed (`kaggle/gn_e10_scene.py:564`)
+  seeds C3DGS's global generators (`kaggle/e3q_c3dgs_run.py:287`). The records agree: OGC's side equal across the j = 0
+  seed pair on all seven scenes, C3DGS's side not. Amendment 22 averages no BD over the pair (BDs are seed-0 curves; the
+  pair gives only each contrast's j = 0 SE_noise), but that SE_noise holds no OGC colour-VQ seed variation on
+  OGC-label contrasts, and E5's P1 SE_noise has the same structure. Reported, not changed (CLAIMS E29).
+- **The 02:07 gate failure (Dace's gate accounting):** the ingest's first gate run, 2026-12-04 02:07
+  (`F:/pytest_logs/gate_20261204_020741_e10_ingest.log`, scratch `F:/pytest_tmp/e10_ingest_20261204_020741`, kept by
+  `gated_commit.py` as the one failed run), failed `test_section_30_scene_selection`: `bench/gn/check_s30.py:86` globbed
+  `kaggle/gn_e[0-4]*`, which also matched `kaggle/gn_e10`, so E10's drjohnson and playroom CSVs tripped section 30's
+  "no Deep Blending CSV in E0-E4q". Deterministic, diagnosed and fixed (`5116ab8c`), so not a flake retry; no retry was
+  made. That failed gate also removed the older failed run `s20_wrapup_fix_20261204_005654`, as `gated_commit.py` does;
+  its copy (below) survives. No flake retry was used this session.
+- **The audit before the fix (Dace's step 2):** (1) **identity lists:** `check_s30.py` and `test_gn.py` are on neither
+  (R33: Amendment 21 k, `kaggle/PREREG_GN.md:4761-4763`; E10: this file's list in the Thirteenth session's entry, anchored at `7a72fded` in the
+  Fourteenth's, and the checklist's section 7), nor in either pin's import closure (55 files at `7a72fded`, 36 at `1d7ec069`, by a static
+  scan). (2a) **static table**, 328 rows (every glob/iglob/rglob/os.walk/listdir/scandir/fnmatch/Path.glob/iterdir call,
+  and every regex/startswith/endswith line touching gn_e, gn5_, gn_ or kaggle, in bench/, kaggle/, paper/, tests/): only
+  `check_s30.py:86` could match `kaggle/gn_e10/**`; the regression test reaches dummy gn_e10/gn_e11 folders on its tmp
+  fixture on purpose; everything else is a fixed folder, a command-line root, Kaggle-side code or a tmp root. Table:
+  `F:\e10_ingest_scratch\E10_ingest_audit_table.md` (outside the repository). (2b) **run twice:** every checker and
+  number generator (check_s11-s33, e5_verdict, e6 a and b, e7, bd_sensitivity, the eight estimate scripts, four
+  drafts generators, the paper's figure and table scripts, appendix_tables, check_figs, check_tex; 51 runs), in two
+  worktrees at `4568e333` with the fixed check_s30, without and with the ingest staged: every exit code, stdout,
+  stderr, `--out` file and all 1,846 worktree files byte-identical. So E5's P1 and P2 (e5_verdict, check_s19), E6's
+  P_FT (e6 b, check_s21), E7 (e7, check_s26) and R29 (check_s32) are unchanged. Hooks on every discovery call: three call
+  sites returned the name `kaggle/gn_e10`, all `import torch` lines, where torch's `_pytree.py:182` calls
+  `importlib.metadata.version("optree")`, which lists every `sys.path` folder (kaggle/ is on it) for `*.dist-info`; the
+  name is listed, never opened. Not repository code; reported to Dace with the outcome.
+- **The fix (`5116ab8c`):** `E0_E4Q_DIRS`, the thirteen folders `git ls-tree -d dd997723 kaggle/` lists (dd997723 added
+  the checker), with the comment "frozen scope: E0-E4q as of dd997723", each asserted to exist; non-semantic on the
+  pre-E10 tree (the checker's output, `gnvq_scenes()`'s return and the 506 scanned files byte-identical, old code against
+  new); regression test `test_check_s30_scan_scope_frozen_to_e0_e4q`.
+- **E10's analysis (FINDINGS section 34, `abf92ef1`; CLAIMS E27-E29):** no Amendment 22 checker predated the data, so
+  `bench/gn/e10.py` was written from Amendment 22 e, f and note 1, committed (`bf693278`) before its first run, and not
+  edited after; inputs by explicit path only, with asserts (experiment E10, gsplat `7a72fded` on every row, env and meta
+  session). One interpretation stated in the file: the residual row's "carries" is read as the interaction's (the
+  interval wholly outside +-0.07 dB), its one-sided reading beside. **R39:** Amendment 22 e's table row 4, labels and
+  rule co-adapted (interaction +0.2683 dB, 90% CI [+0.1870, +0.3497], 7 of 7; registered fit and PCHIP alike); OGC's
+  labels under C3DGS's rule +0.0255 dB, OGC's rule on C3DGS's labels +0.0526 dB, against P1* +0.3465 dB; the literal-row
+  residual does not carry. **R40:** both drop rules drop (mean g 0.1348 dB against 0.26 for B and 0.2034 for C; the
+  fixed 1e-3 ridge and the probe-consistent reading agree). The output reproduces byte for byte on a second run.
+- **Memory (FINDINGS section 34):** R40's reserved peak on drjohnson 15.35 of the T4's 15.64 GB (S1 only), above the
+  checklist's 14 GB bound and its 10-11 GB projection; playroom 13.88 and truck 12.75 GB also above the projection; S2's
+  peak 10.08 GB (kitchen). A scene as large as drjohnson needs lighter accumulators before another R40-style pass.
+- **E9 v5 review items, correction of `4568e333`:** **item c withdrawn 2026-12-04 (premise error: Holm is across the two
+  co-primaries, not D_s); v5 Holm design kept.** Items a, b, d, e, f stand and go into E9 v6 (the next commit). Primary
+  1's power at n = 12 is given in v6 as a range, one-sided alpha 0.025 (Holm's first step) to 0.05 (when Primary 2
+  rejects first): rho_s 0.7: 0.703 to 0.814; rho_s 0.5: 0.352 to 0.492. The 0.025 figures came from the existing
+  `kaggle/drafts/e9_spearman_power_draft.py` in its default mode, file unchanged, with `ALPHA` 0.025 and a new seed
+  `default_rng(20261204)` declared before the run and set from a one-line driver (the command is in v6); the 0.05
+  figures are v5's (seed 20261125).
+- **The flake folder (preamble D):** before any gate this session, `F:\pytest_tmp\s20_wrapup_fix_20261204_005654\` was
+  copied to `F:\pytest_tmp\flake_e3r_20261204\` (3,032 files, contents identical; the copy turned one symlink fixture,
+  `test_gated_commit_scratch_clea0/scratch/link_20250101_000000`, into a folder with the same contents). Its name is not
+  a run id, so `gated_commit.py` never removes it. Not diagnosed (Dace: preserve only).
+- **Events:** C: filled to 0 MB mid-session (not by this session: its temp files were about 27 MB); Dace freed it.
+- **Open:** n for E9 (lean 12), Dace decides after reading section 34 (pre-stated: at n = 12 a null cannot separate
+  rho_s 0.5 from 0); whether CLAIMS group A's common limits take a line on E29 (E5's P1 SE_noise holds no OGC colour-VQ
+  seed variation); the R40 memory margin for any further pass; the push (on "no Kaggle session running").
+- **For Dace to delete (nothing on F: deleted this session; all of these are this session's):** `F:\tmp_ziplist.txt`
+  and `F:\gc_e10_ingest.out` (stray scratch); `F:\e10_ingest_scratch\` (the extracted bundles, two copies of the
+  committed output, a hook test folder, the empty `aside\`, and the audit table: keep the table if wanted);
+  `F:\e10_audit\A` and `F:\e10_audit\B` (git worktrees: `git worktree remove --force F:/e10_audit/A`, the same for B,
+  then `git worktree prune`); `F:\pytest_tmp\s30fix_probe` and `F:\pytest_tmp\e10code_probe` (targeted pytest runs);
+  `F:\pytest_tmp\e10_ingest_20261204_020741` (the 02:07 failed gate's scratch; `gated_commit.py` removes it at the next
+  failed gate). Keep `F:\pytest_tmp\flake_e3r_20261204\`. `F:\tmp_gate\` from 2026-12-03 is still Dace's to delete.
 
 ### E7 blind dry run on the real bundles (2026-10-26; no code change, no commit of outputs)
 
@@ -7858,6 +7959,11 @@ Every commit gated (`.venv`, pipefail, kept log, `GN_OGC_SRC`), fast-forward pus
   11. **Push fast-forward only, after the ancestor check, never while a Kaggle session runs.**
   12. **Bundle zips are evidence, not scratch:** after ingest each zip moves to `F:\bundles_archive\`, is re-hashed there,
       and its sha256 is recorded next to the hash in HANDOFF and FINDINGS. Never delete one.
+  13. **Gate flakes (2026-12-04, Dace):** at most ONE retry per commit, logged in HANDOFF (test, timestamp, scratch
+      path); a second failure of any gate test, the same or a different one, means stop, don't commit, and report to
+      Dace with the scratch path. The case that set it: `test_e3r_hooks_observe_record` failed once on 2026-12-04 (the
+      stand-in subprocess exited with no output; it passed alone in 22 s and on the unchanged retry); its scratch is kept
+      at `F:\pytest_tmp\flake_e3r_20261204\`.
 - **Commits (from 2026-11-25): only through `kaggle/gated_commit.py`** (`.venv/Scripts/python.exe kaggle/gated_commit.py
   <label> -F <message file>`), HANDOFF-only commits included. It runs the gate with its temp files on F: (C: is full),
   refuses on any unstaged or untracked file (stash unrelated work first) and on any failed, errored or unlisted-skip log,
