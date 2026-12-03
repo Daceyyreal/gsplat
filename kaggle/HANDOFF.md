@@ -120,8 +120,13 @@ eighth session's wrap-up, R33's declaration draft v2 (R37a-e), E9 v3 (R38). **Te
 registered, coded and its notebooks pinned (`1d7ec069`), E9 v4 (design B); **Eleventh session (2026-11-27):** drafts only, not pushed: E10 (R39 rule
 cross, R40 Schur diagnostic), R41 in D2, B and C held; **Twelfth session (2026-11-29):** E10 draft v2 (R42-R44), not pushed;
 **Thirteenth session (2026-11-29):** Amendment 22 (E10) and note 1
-registered (pushed through `2dbc5a36`), E10 code and notebooks local (pin `0197b9b2`); **next action: see "Thirteenth
-session (2026-11-29)".**
+registered (pushed through `2dbc5a36`), E10 code and notebooks local (pin `0197b9b2`); **Sessions 14-19 (2026-11-29 to
+12-02):** E10's pin moved to `7a72fded` (smoke logging) and its smoke checklist; gated_commit's scratch cleanup; the
+Kaggle run sheet and R33's notebook guards; R33 ran, ingested (`62845f16`) and analysed: FINDINGS section 33 (r_s
+uninformative as registered, S_between 0.112824 against the threshold 0.112844; GPU runs are not bit-reproducible, so a
+rerun could fall on either side; D_s informative, rho with P1 -0.4061) and its closing note (no rerun; R34 shelved);
+E9 draft v5; E10 S1 and S2 ran (bundles not yet ingested); fork `08989612`, 10 commits local; **next action: see "Wrap-up
+before /clear (2026-12-03)".**
 
 ## Context and rules
 
@@ -7254,6 +7259,52 @@ E10 `7a72fded`).
 - pytest 272 passed, 0 skipped at each commit.
 - **Next action (Dace):** E9 item 6; E10 S1 and S2 per the run sheet (not started); a push window when Dace says
   "push: no session running" (`62845f16..` this checkpoint).
+
+### Wrap-up before /clear (2026-12-03): state, E10's bundles, the next session's order, open review items on E9 v5
+
+No code, data or E9 draft changed in this wrap-up; HANDOFF only. Identity lists untouched (R33 `1d7ec069`, E10
+`7a72fded`).
+
+- **State:** 10 local commits unpushed (`62845f16`..`bb6d11e3`), plus this entry's; **fork at `08989612`**. The push waits
+  for Dace's "no Kaggle session running" (fast-forward after the ancestor check).
+- **This conversation's commits (sessions 14-19, 2026-11-29 to 12-02), each detailed in its dated entry above:**
+  `7a72fded` E10 smoke logging (the pin), `36aab445` E10 notebooks re-pinned, `1ab8ce49` E10 smoke checklist, `6608ab49`
+  HANDOFF 14 (pushed `2dbc5a36..6608ab49`); `d81cf858` gated_commit scratch cleanup + 2 GB free check, `2176665e`
+  HANDOFF 15; `2e575746` Kaggle run sheet, `ac10df33` R33 notebook guards (same pin), `7e332ed2` run sheet update,
+  `08989612` HANDOFF 16-17 (pushed `6608ab49..08989612`); `62845f16` R33 bundles (data), `d43adec1` HANDOFF R33 ingest,
+  `3ed43e3f` FINDINGS s33 (alone), `663a8f87` check_s33 + test, `abc4228e` CLAIMS E25-E26, `848451ee` HANDOFF, `15f77de2`
+  s33 closing note (alone), `815a7106` CLAIMS reporting rule, `a4422d68` E9 v5 draft, `bb6d11e3` HANDOFF.
+- **E10 ran (Dace's report).** Bundles, as Dace gave them, **not yet hash-verified on F: and not ingested**:
+  - E10 S1 bundle: sha256 `4007ab9a44685853ce0320e05f8e9ff44331e81983e24e7786f4b11934caeeb1`;
+  - E10 S2 bundle: sha256 `2e653c020ceca3dd0814de0863f13a48274e8f43b327460899872a9abaaf1ee2`, 553,981 bytes.
+- **Flags from Dace's look at E10 (recorded, not yet checked by script):**
+  - **drjohnson's R40 peaked at 15.35 of the T4's 15.64 GB reserved** (S1 only), well above the smoke checklist's
+    10-11 GB projection (`kaggle/drafts/E10_SMOKE_CHECKLIST.md` section 4): it fit, with 0.29 GB to spare.
+  - **The diagonal cell `e10_cc` does not reproduce C3DGS's own codewords** (same labels, different codewords), so P1's
+    attribution to labels and rule comes **only from the 2 x 2 cell contrasts** (R39's BD_assign, BD_codeword and the
+    interaction), not from comparing a cell with the literal `c3dgs` row.
+- **Next session's work, in this order:**
+  1. verify both E10 bundles' sha256 (stop on a mismatch or a missing file);
+  2. the smoke checklist on S2 (as on S1's drjohnson);
+  3. confirm OGC's seed is independent of `process_seed` (as in E5);
+  4. ingest S1 and S2, data only, EOL-exact (`kaggle/gn_e10/S1/`, `S2/`);
+  5. the Amendment 22 checker: if none exists from before the data, commit its code **before** running it;
+  6. FINDINGS section, **alone**;
+  7. the checker's output (its commit);
+  8. CLAIMS;
+  9. HANDOFF;
+  10. E9 v6 (the review items below);
+  11. push (on Dace's "no Kaggle session running").
+- **Open review items on E9 v5 (Dace's push-back, unresolved; for v6):**
+  1. The planned `--d_only` flag inside `kaggle/drafts/r33_cv_ratio.py` would modify a file of R33's identity list (pin
+     `1d7ec069`); **prefer a new wrapper that imports the D_s function unchanged.**
+  2. The D_s test's sign (< 0) is **pilot-derived** from R33's -0.41 (FINDINGS section 33); the draft must say so.
+  3. v5's "Holm's 0.025" leaves the primary's alpha unclear: **Dace wants the primary alone at 0.05 one-sided, D_s a
+     secondary with an exact p, and no Holm.**
+  4. **D_s's rule: at least n - 2 scenes with a value**; the confound wording **"between-dataset" only**; **n left open
+     until after E10's FINDINGS (lean 12).**
+- **Scratch outside the repository** (Dace deletes, after the push): `F:\r33_s1_bundle.zip`, `F:\r33_s2_bundle.zip`
+  (ingested in `62845f16`), `F:\tmp_gate\` (this conversation's test and dry-run scratch).
 
 ### E7 blind dry run on the real bundles (2026-10-26; no code change, no commit of outputs)
 
