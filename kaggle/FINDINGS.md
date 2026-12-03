@@ -214,6 +214,10 @@ before computing these (`cf26643f`); no run, no verdict.**
 - r_s is uninformative by Amendment 21 e's rule (S_between 0.112824 against 2 x median SE_s 0.112844, short by 1.95e-05), so no correlation of r_s is computed. GPU runs are not bit-reproducible (section 15), so a rerun could fall on either side; the registered single run decides, and R33 is not rerun (closing note, 2026-12-02).
 - D_s (Gram stability) is informative (S_between 0.186816 against 0.050711); its rho with P1 is -0.4061 (one-sided exact p 0.1237); report only, no verdict.
 
+**E10, OGC's labels against its codeword rule and a Schur-complement diagnostic (section 34, branch `bench/gn-vq`): exploratory, report only, registered by Amendment 22 (`2dbc5a36`) and its note 1 (`f127acfc`) before any E10 code or data.**
+- R39: labels and codeword rule are co-adapted (Amendment 22 e's table, row 4; interaction +0.2683 dB, 90% CI [+0.1870, +0.3497], 7 of 7 scenes; PCHIP the same): OGC's labels under C3DGS's rule add +0.0255 dB and OGC's rule on C3DGS's labels +0.0526 dB, against P1* +0.3465 dB; the literal-row residual (+0.0090 dB) does not carry.
+- R40: both drop rules drop (mean GN-predicted training-view gain g 0.1348 dB, below 0.26 dB for idea B and 0.2034 dB for idea C; the fixed 1e-3 ridge and the probe-consistent reading agree); report only, no verdict on any registered hypothesis.
+
 ## Process notes
 
 - **2026-11-08, recorded after the fact: two commits put a write-up and its checker together.** `d84720a8` (section
@@ -378,6 +382,16 @@ before computing these (`cf26643f`); no run, no verdict.**
   unchanged; the splits from E5's and E6's committed meta files; every P1 from section 28's computation as section 29
   tabulates it. Registered by Amendment 21 (`c697bcd6`) before any R33 data. `bench/gn/check_s33.py` recomputes every
   number, beside the pinned `kaggle/drafts/r33_cv_ratio.py` functions, and checks it against the text.
+- Section 34: every E10 value comes from the two E10 session bundles, `kaggle/gn_e10/S1/` and `kaggle/gn_e10/S2/`
+  (`a1a4cc21`; two Kaggle sessions on 2x T4, both at gsplat commit `7a72fded`, the same restored wheel; bundle sha256
+  S1 `4007ab9a44685853ce0320e05f8e9ff44331e81983e24e7786f4b11934caeeb1`, S2
+  `2e653c020ceca3dd0814de0863f13a48274e8f43b327460899872a9abaaf1ee2`, their byte sizes in `kaggle/gn_e10/manifest.json`;
+  both zips archived at `F:\bundles_archive\` and re-hashed there, equal), unpacked unchanged, through
+  `bench/gn/e10.py` (Amendment 22 e, f and note 1; committed in `bf693278` before its first run) and
+  `bench/gn/e10_mechanics.py` (the smoke checklist scripted; same commit), whose outputs are committed in
+  `kaggle/gn_e10/analysis/` after this section; FT_gain's check reads E6's committed rows. Registered by Amendment 22
+  (`2dbc5a36`) and its note 1 (`f127acfc`) before any E10 code or data. Every number in the section is in the two
+  tools' output, except the bundles' byte sizes (the manifest).
 - Section 12: every number comes from `kaggle/gn_e2c/gn2c/` (one Kaggle session on 2x T4, rows
   timestamped 2026-09-26T17:57 to 21:45, gsplat commit `7617468e` on `bench/gn-vq`, a restored wheel
   reused) and, for E2's comparator rows and E2's own BD values, from `kaggle/gn_e2/gn2/`. Every row
@@ -6405,3 +6419,161 @@ and PCHIP):
 - **E9 (a draft, nothing registered):** its rationale takes R33's outcome as Amendment 21 g reads it (a training-only
   proxy is not usable; nothing against R29 or against E9's model-unseen validation ratio), rho_s = 0.7 stays its sizing
   case, and D_s becomes a declared secondary on its drawn scenes (`kaggle/drafts/E9_DL3DV_DRAFT.md` v5).
+
+## 34. E10: OGC's labels against its codeword rule (R39) and a Schur-complement diagnostic of per-splat compensation (R40) (Amendment 22; exploratory, report only) — R39: labels and rule are co-adapted (Amendment 22 e's table, row 4: interaction +0.2683 dB, 90% CI [+0.1870, +0.3497]); R40: both drop rules drop (mean g 0.1348 dB, below 0.26 dB for B and 0.2034 dB for C)
+
+**Registration.** Amendment 22 (`2dbc5a36`, 2026-11-29) and its note 1 (`f127acfc`) registered E10 before any E10 code or
+data: scenes and processes (c), R39's four rule cells (d), its contrasts, identity and outcomes (e), R40's diagnostic and
+its two drop rules (f), the guards and code identity (g). **Not blind** (b): every gate scene's P1, P2 and P_FT and
+E7's H1-H15 were read before E10 was posed, and the gate scenes are selected (section 30). Exploratory: no verdict on
+any registered hypothesis changes. No Amendment 22 checker existed before the data, so `bench/gn/e10.py` was written
+from Amendment 22 e, f and note 1 after the bundles were ingested and committed (`bf693278`) before its first run; it is
+not edited after that run. The mechanics come from `bench/gn/e10_mechanics.py` (the same commit; the smoke checklist,
+`kaggle/drafts/E10_SMOKE_CHECKLIST.md`, scripted). Every number below is in the two tools' output.
+
+**What ran.** Two Kaggle sessions on 2x T4, both at the pinned commit `7a72fded`, the cached cu130 wheel restored in
+both (key `33734f894b0a-95f8de51-torch2.11.0_cu130-sm7.5`), C3DGS `2a234af5` built in both (with the declared
+`<cstdint>` retry, Amendment 13 b), OGC's code from its URL at `49ccae72` (tree `9feebced`; the private dataset copy also
+verified): S1 drjohnson, playroom and truck, S2 kitchen, room, bonsai and counter, no scene carried. Each scene ran four
+processes (j = -1, 0, +1 at seed 0; j = 0 at seed 1), each settled on its first attempt with no out-of-memory event,
+deadline cut or deviation, 25 rows all `ok`, and R40 after the j = 0, seed 0 process; drjohnson's processes ran with
+its images on the CPU, as in E5. **Bundles:** `E10_bundle_S1.zip` sha256
+`4007ab9a44685853ce0320e05f8e9ff44331e81983e24e7786f4b11934caeeb1` (393,206 bytes, 18 files) and `E10_bundle_S2.zip` sha256
+`2e653c020ceca3dd0814de0863f13a48274e8f43b327460899872a9abaaf1ee2` (553,981 bytes, 22 files), ingested data only and
+byte-exact (`a1a4cc21`, `kaggle/gn_e10/S1/`, `S2/`, `manifest.json`); both zips archived at `F:\bundles_archive\` and
+re-hashed there, equal.
+
+**Mechanics** (`e10_mechanics.py`: every check holds on all seven scenes). Test views are ceil(n / 8) on every scene
+(drjohnson 33 of 263, playroom 29 of 225, truck 32 of 251, kitchen 35 of 279, room 39 of 311, bonsai 37 of 292, counter
+30 of 240). The sanity line is `ok` in all 28 processes: d_rel 0.010954 to 0.030067 for oo against `ogc_gram` and 0.060757
+to 0.088803 for cc against `c3dgs` (bound 0.5). R40: the training-view guard line on every scene and no `Forbidden`,
+train/test overlap 0, the model unchanged, 64 probes, every gradient norm positive with no absent probe-view, the blocks
+finite and nonzero, and the xyz set computed. Every row's `labels_survived` and `codebook_int8` are empty, in both sessions:
+they are filled for fine-tuned rows only (`kaggle/e4p_hooks.py:471`, `:83-99`), and E10 fine-tunes none. The bundles hold CSV and JSON only, no e-mail address and no OGC source marker.
+
+**Memory flag (S1).** R40's reserved peak on drjohnson was **15.35 GB of the T4's 15.64 GB** (allocated 12.43 GB): above
+the checklist's bound (about 14 GB) and its projection (about 10-11 GB, the checklist's section 4); playroom's 13.88 GB
+and truck's 12.75 GB were also above the projection. S2's peaks: kitchen 10.08, room 7.93, bonsai 6.38, counter 6.65 GB.
+Every pass finished. The C3DGS runs reserved up to 10.70 GB (room, j = 0, seed 1); drjohnson's, 6.12 to 6.75 GB. Host
+memory peaked at 17.32 GB of 33.66 GB (drjohnson). A future pass of this kind on a scene as large as drjohnson (2,841,542
+colour-quantized splats) needs lighter accumulators first.
+
+**OGC's seed is independent of the process seed (confirmed, as in E5).** OGC's VQ is called with `OGC_CALL`
+(`bench/gn/e4p.py:55`: metric, iterations and chunk, no seed) through `kaggle/e4p_ogc.py:405-433` (`ogc_codebook`,
+reached from `kaggle/e5_hooks.py:100`), so it runs at its function's default seed 0 with its own generator (OGC's
+`vq.py:17`, `:21` at `49ccae72`), which makes its only random draws (`vq.py:33`, `:36`); its empty-cluster reseeding is a
+deterministic top-k (`vq.py:83`). The process seed (`--seed`, `kaggle/gn_e10_scene.py:564`) seeds Python's, NumPy's and
+torch's global generators for C3DGS (`kaggle/e3q_c3dgs_run.py:287`, C3DGS's `safe_state`), which OGC's generator does not
+read. The records agree on all seven scenes: between the j = 0 processes seeded 0 and 1, the oo-against-`ogc_gram` sanity
+record and the `ogc_gram`, `e10_oo` and `e10_oc` rows' distinct indices, codebook entries and both entropies are equal;
+on C3DGS's side (`c3dgs`, `e10_cc`, `e10_co`, the cc-against-`c3dgs` record) they differ. **Consequence for Amendment
+22's replicate structure:** on the O-label cells the seed-1 process varies only what the process seed reaches (C3DGS's
+geometry VQ, and the GPU's non-determinism, section 15). Amendment 22 e takes every BD from the seed-0 curves and uses
+the seed-1 process only for each contrast's j = 0 `SE_noise`, so it averages no BD over the two processes; but the
+`SE_noise` of a contrast between O-label cells holds no OGC colour-VQ seed variation (BD_codeword | o, oo against oc:
+`SE_noise` 0.0003 dB), and that of a contrast across label sets holds C3DGS's only. E5's P1 `SE_noise` had the same
+structure (its `ogc_gram` rows also at seed 0 in both processes). Reported as registered, not changed.
+
+**The summaries' "row missing after rerun (17 d)" is not a missing row.** Each session's `gn5_summary_S#.json` gives P2
+and E5's two secondary pairs that message on every scene. The job's summary (`kaggle/gn_e10_scene.py:792-793`) runs E5's
+primary and secondary pairs (`bench/gn/e5.py:73`, `:220`: P2 is `ogc_gram` against `ogc_scalar`, the secondaries use
+`ogc_scalar` and `ogc_plain`) through `e5.pair_parts`, which gives that message to any pair whose curves have fewer than
+three points (`bench/gn/e5.py:329-330`); E10 writes no `ogc_scalar` or `ogc_plain` row (its rows are `c3dgs`, `ogc_gram`
+and the four cells, Amendment 22 c), and every one of its rows is present and `ok`. The summaries' per-scene P1 values
+are E5's P1 computation applied to E10's rows: E10's own values, not E5's, and not used here except through `e10.py`.
+
+### R39: the four rule cells (Amendment 22 e; registered fit, PCHIP beside)
+
+Each contrast over each scene's common rate range (the intersection of the four cells' byte ranges over j = -1, 0, +1,
+seed 0): the mean over the seven scenes, SE, the 90% t-interval (t 1.9432, 6 df), the scenes above 0, and the j = 0
+`SE_noise` from the seed pair:
+
+| Contrast | Mean (dB) | SE | 90% CI | Positive | `SE_noise` |
+|---|---|---|---|---|---|
+| BD_assign | +0.1597 | 0.0270 | [+0.1073, +0.2122] | 7 of 7 | 0.0033 |
+| BD_codeword | +0.1868 | 0.0259 | [+0.1365, +0.2371] | 7 of 7 | 0.0006 |
+| Interaction I | +0.2683 | 0.0419 | [+0.1870, +0.3497] | 7 of 7 | 0.0012 |
+| BD_assign &#124; c (OGC's labels, C3DGS's rule) | +0.0255 | 0.0347 | [-0.0419, +0.0930] | 4 of 7 | 0.0031 |
+| BD_assign &#124; o (OGC's labels, OGC's rule) | +0.2939 | 0.0336 | [+0.2286, +0.3592] | 7 of 7 | 0.0035 |
+| BD_codeword &#124; c (OGC's rule, C3DGS's labels) | +0.0526 | 0.0115 | [+0.0302, +0.0750] | 7 of 7 | 0.0011 |
+| BD_codeword &#124; o (OGC's rule, OGC's labels) | +0.3210 | 0.0456 | [+0.2323, +0.4096] | 7 of 7 | 0.0003 |
+| P1* = BD(oo against cc) | +0.3465 | 0.0417 | [+0.2655, +0.4276] | 7 of 7 | 0.0031 |
+| P1_common = BD(`ogc_gram` against `c3dgs`) | +0.3555 | 0.0443 | [+0.2693, +0.4416] | 7 of 7 | 0.0033 |
+| Literal-row residual P1_common - P1* | +0.0090 | 0.0044 | [+0.0004, +0.0175] | 5 of 7 | 0.0005 |
+
+PCHIP, beside: BD_assign +0.1648, BD_codeword +0.1891, I +0.2701 [+0.1878, +0.3523], BD_assign | c +0.0298
+[-0.0389, +0.0985], BD_assign | o +0.2998, BD_codeword | c +0.0540 [+0.0310, +0.0770], BD_codeword | o +0.3241, P1*
++0.3539, P1_common +0.3623, residual +0.0085 [+0.0004, +0.0165]; the same table row.
+
+Per scene (registered; BD_assign, BD_codeword, I, P1*): bonsai +0.1392, +0.3287, +0.5063, +0.4679; counter +0.1765,
++0.1517, +0.2355, +0.3283; kitchen +0.2197, +0.1845, +0.2635, +0.4041; room +0.2046, +0.1734, +0.2689, +0.3780; truck
++0.0398, +0.1105, +0.1864, +0.1503; drjohnson +0.0994, +0.1620, +0.2416, +0.2613; playroom +0.2389, +0.1967, +0.1762,
++0.4356. The identity P1* = BD_assign + BD_codeword, and I in both of its forms, hold on every scene under both fits.
+
+- **The table's outcome: row 4, "labels and rule are co-adapted"** (registered fit and PCHIP alike). The interaction's
+  90% interval lies wholly above delta = 0.07 dB (lower bound +0.1870), so by Amendment 22 e the main effects are not read
+  alone (both carry, with shares 0.4609 and 0.5391 of P1*, reported and not read), and the four simple effects are. OGC's
+  labels gain little under C3DGS's rule (BD_assign | c +0.0255 dB, interval [-0.0419, +0.0930], 4 of 7 scenes positive)
+  and much under OGC's rule (BD_assign | o +0.2939 dB, 7 of 7); OGC's rule gains little on C3DGS's labels (BD_codeword |
+  c +0.0526 dB, [+0.0302, +0.0750], 7 of 7) and much on OGC's labels (BD_codeword | o +0.3210 dB, 7 of 7). Each simple
+  effect on C3DGS's side is a small part of P1* (+0.3465 dB): the lead needs OGC's labels and OGC's codeword rule
+  together.
+- **The literal-row residual does not carry:** +0.0090 dB, interval [+0.0004, +0.0175], inside +-delta (5 of 7
+  positive), so how each method ends its iterations (C3DGS's EMA lag, OGC's final reassignment) adds no part of P1 at
+  E7's margin.
+- **Where the rows' curves end:** on bonsai, counter, room and playroom a literal row's curve ends inside the cells'
+  common range (`c3dgs`'s at the high end on all four, and on bonsai also `ogc_gram`'s at the low end), so P1_common
+  there extends that row's fit beyond its points; P1* and the cell contrasts do not (the range is the cells').
+- **Beside it, as Amendment 22 e asks:** E5's registered P1 computation on E10's own rows (each pair's own range):
+  bonsai +0.4822, counter +0.3206, kitchen +0.4108, room +0.3883, truck +0.1479, drjohnson +0.2752, playroom +0.4632,
+  mean +0.3555. These are E10's rows, not E5's (section 19's values are not used or pooled here).
+
+**The diagonal cells are not the literal rows (reported unjudged; Amendment 22 g).** PSNR(e10_cc) - PSNR(`c3dgs`) per
+process runs from -0.0074 dB (counter, j = 0, seed 0) to +0.0323 dB (playroom, j = 0, seed 1), and PSNR(e10_oo) -
+PSNR(`ogc_gram`) from -0.0030 dB (truck, j = +1) to +0.0018 dB (kitchen, j = +1). `e10_cc` keeps C3DGS's labels but not
+its codewords (the fixed point of C3DGS's update, not its EMA's output; d_rel 0.060757 to 0.088803 above), so P1's
+attribution to labels and rule comes only from the cell contrasts above, never from a cell against the literal `c3dgs`
+row.
+
+### R40: the Schur-complement diagnostic (Amendment 22 f, note 1; training views only)
+
+The declared reading (all 64 probes, the noise-scaled ridge), per scene: the GN-predicted training-view gain g, the
+recoverable fraction f, rho_e and rho_tr, the share of colour-quantized splats with a negative e^T S e (note 1 a), the
+share whose compensation exceeds half an int8 step in opacity or the scaling factor, and the probe-consistent rho_e and g
+(note 1 b):
+
+| Scene | g (dB) | f | rho_e | rho_tr | Negative e^T S e | Half-step share | Consistent rho_e | Consistent g |
+|---|---|---|---|---|---|---|---|---|
+| bonsai | 0.1199 | 0.2536 | 0.7464 | 0.8982 | 0.00859 | 0.8517 | 0.7170 | 0.1199 |
+| counter | 0.1098 | 0.2500 | 0.7500 | 0.9166 | 0.00940 | 0.8780 | 0.7174 | 0.1098 |
+| kitchen | 0.1089 | 0.2294 | 0.7706 | 0.9295 | 0.00589 | 0.9184 | 0.7516 | 0.1089 |
+| room | 0.0844 | 0.2797 | 0.7203 | 0.8801 | 0.01272 | 0.8286 | 0.6772 | 0.0844 |
+| truck | 0.1025 | 0.3327 | 0.6673 | 0.8772 | 0.00958 | 0.7716 | 0.6314 | 0.1025 |
+| drjohnson | 0.2095 | 0.2164 | 0.7836 | 0.9285 | 0.01545 | 0.8691 | 0.7451 | 0.2095 |
+| playroom | 0.2087 | 0.2121 | 0.7879 | 0.9220 | 0.01504 | 0.9161 | 0.7585 | 0.2087 |
+| **mean** | **0.1348** | **0.2534** | **0.7466** | **0.9074** | | | **0.7140** | **0.1348** |
+
+Means of g at the other readings: the fixed 1e-3 ridge 0.1394, the fixed 1e-2 ridge 0.1369, split halves A and B
+0.1358 and 0.1357 (noise-scaled ridge).
+
+- **The two drop rules (R42): both ideas are dropped.** B (a compensation-aware metric): the mean g, 0.1348 dB, is below
+  0.26 dB. C (training-free compensation): it is below T_C = 0.2034 dB. Neither is undecided: the fixed 1e-3 ridge (mean
+  g 0.1394) and the probe-consistent reading (0.1348) drop both as well. T_C's input checks: FT_gain recomputed from E6's
+  committed rows has mean +0.8136, equal to the declared table's to 5e-5 on every scene, every carried copy equal.
+- **Beside, not deciding:** every scene's g is at least 0.07 dB (share 1.0000); the {alpha, u, xyz} set's mean g, for C
+  only, is 0.0588 dB (it enters neither rule). The half-step shares (0.7716 to 0.9184) are reported as Amendment 22 f
+  lists them; their use is not declared, so any reading of them is post hoc and none is made here.
+- **How Amendment 22 f reads it (declared):** g is a training-view, GN-predicted upper bound (first order, no int8
+  rounding of the compensation, estimator noise biasing it up), and for B a proxy, not B's gain. Its declared reading of
+  a small g: per-splat, first-order compensation through opacity and the scaling factor cannot absorb the colour VQ's
+  error, so the shrink E7 measured (H5) must come through the parameters this diagnostic does not cover (the kept
+  splats' colours, the geometry codebook, second-order or cross-splat effects of opacity), not through the codewords
+  (H5). "Small" here is the rules' call at their thresholds, nothing more: on training views about a quarter of C3DGS's
+  colour error (mean f 0.2534) is first-order recoverable, worth a predicted 0.1348 dB on average.
+
+### What section 34 does not settle (Amendment 22 i)
+
+Whether a compensation-aware metric or closed-form compensation would help as a method: R40 bounds the per-splat
+first-order part only, on training views. Whether labels or rule carry the lead after fine-tuning: R39 is training-free;
+E7's K arm and E8 speak to that. Why labels and rule are co-adapted: R39 measures that they are, on seven selected
+scenes, not why. The literal-codebook variant (Amendment 22 d) was not run.
