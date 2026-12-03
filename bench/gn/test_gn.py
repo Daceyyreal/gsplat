@@ -9814,3 +9814,81 @@ def test_e10_notebooks_sessions_and_pin(tmp_path, monkeypatch):
                                                                 if c["cell_type"] == "code"))
             b.build(str(out), sess, pin)
             assert open(out, encoding="utf-8").read() == text, sess
+
+
+def test_e10_analysis_contrasts_table_and_rules():
+    """bench/gn/e10.py (Amendment 22 e, f, note 1) on synthetic inputs only (never the E10 bundles): the registered
+    average over a pair's own overlap equals g2.bd_psnr_scaled; R44's identity and its two forms of I; the table's rows
+    (interaction first); the drop rules with the ridge and probe-consistent disagreements."""
+    import random
+
+    import e10 as a
+    import g2
+
+    b1, p1 = [1.0e6, 2.0e6, 4.0e6], [28.0, 29.1, 30.0]
+    b2, p2 = [1.1e6, 2.1e6, 4.4e6], [28.3, 29.2, 30.2]
+    lo = max(math.log10(min(b1)), math.log10(min(b2)))
+    hi = min(math.log10(max(b1)), math.log10(max(b2)))
+    got = a.avg_registered(b2, p2, lo, hi) - a.avg_registered(b1, p1, lo, hi)
+    assert abs(got - g2.bd_psnr_scaled(b1, p1, b2, p2)) < 1e-10
+    assert abs(a.avg_pchip(b1, [29.0] * 3, lo, hi) - 29.0) < 1e-12
+
+    rng = random.Random(0)
+    for _ in range(20):
+        A = {r: 29.0 + rng.uniform(-0.5, 0.5) for r in a.ROWS}
+        C = a.contrasts(A)
+        assert abs(C["P1*"] - (C["BD_assign"] + C["BD_codeword"])) < 1e-12
+        assert abs(C["I"] - (C["BD_assign|o"] - C["BD_assign|c"])) < 1e-12
+        assert abs(C["I"] - (C["BD_codeword|o"] - C["BD_codeword|c"])) < 1e-12
+        assert abs(C["residual"] - ((A["ogc_gram"] - A["e10_oo"]) - (A["c3dgs"] - A["e10_cc"]))) < 1e-12
+
+    def S(mean, half):
+        return {"mean": mean, "ci90": [mean - half, mean + half]}
+
+    def table(assign, codeword, inter, res=S(0.0, 0.01)):
+        return a.r39_claim({"BD_assign": assign, "BD_codeword": codeword, "I": inter, "P1*": S(0.4, 0.01),
+                            "residual": res})
+
+    big, small = S(0.3, 0.05), S(0.0, 0.03)
+    assert table(big, small, small)["row"] == 1
+    assert table(small, big, small)["row"] == 2
+    assert table(big, big, small)["row"] == 3
+    assert table(big, big, S(-0.2, 0.05))["row"] == 4 and table(small, small, S(0.2, 0.05))["row"] == 4
+    assert table(S(0.1, 0.05), small, small)["row"] == 5  # BD_assign neither carries nor negligible
+    assert table(big, small, small, S(-0.2, 0.05))["residual_carries"]
+    assert not table(big, small, small, S(-0.2, 0.05))["residual_carries_one_sided"]
+    s7 = a.t_summary([1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0])
+    assert s7["df"] == 6 and abs(s7["t"] - 1.9431802803927816) < 1e-9 and s7["n_positive"] == 7
+
+    def r40_rec(g, g_fixed=None, g_cons=None):
+        def reading(gg, gc):
+            return {"rho_e": 0.8, "rho_tr": 0.9, "f": 0.2, "g_db": gg, "n_negative_eSe": 0, "share_negative_eSe": 0.0,
+                    "half_step": {"either": 0.5}, "consistent": {"rho_e": 0.7, "rho_tr": 0.9, "f": 0.3, "g_db": gc}}
+        rd = {"primary": reading(g, g if g_cons is None else g_cons),
+              "fixed_0.001": reading(g if g_fixed is None else g_fixed, g), "fixed_0.01": reading(g, g)}
+        return {"primary": rd, "half_A": rd, "half_B": rd, "xyz": {"computed": False}, "n_colour_quantized": 1,
+                "pass_time_s": 1.0, "cuda_peak_reserved": 1}
+
+    def rules(**kw):
+        q = a.r40({s: {"r40": r40_rec(**kw)} for s in a.SCENES})
+        return q["rule_B"]["outcome"], q["rule_C"]["outcome"]
+
+    assert rules(g=0.1) == ("dropped", "dropped")
+    assert rules(g=0.22) == ("dropped", "not ruled out (held)")
+    assert rules(g=0.3) == ("not ruled out (held)", "not ruled out (held)")
+    assert rules(g=0.22, g_fixed=0.27) == ("undecided (held)", "not ruled out (held)")
+    assert rules(g=0.1, g_cons=0.21) == ("dropped", "undecided (held)")
+
+
+def test_e10_mechanics_on_the_committed_bundles():
+    """bench/gn/e10_mechanics.py on the committed E10 bundles (kaggle/gn_e10/S1, S2; mechanics only, no analysis value):
+    every smoke-checklist check holds; OGC's side is equal between the j = 0 processes seeded 0 and 1 on every scene and
+    C3DGS's side is not; only drjohnson's R40 pass is above the checklist's 14 GB bound (a flag, not a failure)."""
+    import e10_mechanics as mm
+
+    r = mm.run()
+    assert r["fails"] == []
+    assert sorted(r["scenes"]) == sorted(sc for v in mm.SESSION_SCENES.values() for sc in v) and len(r["scenes"]) == 7
+    assert r["ogc_seed_identity"] == {"ogc_side_equal_on_every_scene": True, "c3dgs_side_differs_on_every_scene": True}
+    assert r["summary"]["r40_over_checklist_bound"] == ["drjohnson"]
+    assert all(s["labels_survived_codebook_int8_values"] == [""] for s in r["scenes"].values())
