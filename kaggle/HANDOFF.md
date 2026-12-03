@@ -7144,7 +7144,8 @@ Dace's report: both R33 sessions finished; mechanics pass by Dace's check; S2's 
 **LOCAL COMMITS ONLY, no push** until Dace says. Identity lists untouched (R33 `1d7ec069`, E10 `7a72fded`).
 
 - **The bundles:** found at `F:\r33_s1_bundle.zip` and `F:\r33_s2_bundle.zip` (not `F:\kaggle_out\`); sha256 both equal
-  Dace's (`22dfd264...45e43`, `29f91f3a...1cf56`). **`62845f16`** commits them as data only under `kaggle/gn_r33/S1/` (4
+  Dace's (`22dfd264...45e43`, `29f91f3a...1cf56`). **Archived 2026-12-04** at `F:\bundles_archive\r33_s1_bundle.zip` and
+  `F:\bundles_archive\r33_s2_bundle.zip`, re-hashed there: both equal these. **`62845f16`** commits them as data only under `kaggle/gn_r33/S1/` (4
   files) and `kaggle/gn_r33/S2/` (20 files); `kaggle/gn_*/** -text` already covers them; all 24 staged blobs byte-identical
   to their zip entries, the file sets equal.
 - **Mechanics, by script** (every row read from the committed bundles; E5's or E6's committed meta for the split; fold
@@ -7287,7 +7288,8 @@ No code, data or E9 draft changed in this wrap-up; HANDOFF only. Identity lists 
   1. verify both E10 bundles' sha256 (stop on a mismatch or a missing file);
   2. the smoke checklist on S2 (as on S1's drjohnson);
   3. confirm OGC's seed is independent of `process_seed` (as in E5);
-  4. ingest S1 and S2, data only, EOL-exact (`kaggle/gn_e10/S1/`, `S2/`);
+  4. ingest S1 and S2, data only, EOL-exact (`kaggle/gn_e10/S1/`, `S2/`); then move both zips to
+     `F:\bundles_archive\`, re-hash them there and record each sha256 next to the ingest's (standing rule 12);
   5. the Amendment 22 checker: if none exists from before the data, commit its code **before** running it;
   6. FINDINGS section, **alone**;
   7. the checker's output (its commit);
@@ -7295,16 +7297,25 @@ No code, data or E9 draft changed in this wrap-up; HANDOFF only. Identity lists 
   9. HANDOFF;
   10. E9 v6 (the review items below);
   11. push (on Dace's "no Kaggle session running").
-- **Open review items on E9 v5 (Dace's push-back, unresolved; for v6):**
-  1. The planned `--d_only` flag inside `kaggle/drafts/r33_cv_ratio.py` would modify a file of R33's identity list (pin
-     `1d7ec069`); **prefer a new wrapper that imports the D_s function unchanged.**
-  2. The D_s test's sign (< 0) is **pilot-derived** from R33's -0.41 (FINDINGS section 33); the draft must say so.
-  3. v5's "Holm's 0.025" leaves the primary's alpha unclear: **Dace wants the primary alone at 0.05 one-sided, D_s a
-     secondary with an exact p, and no Holm.**
-  4. **D_s's rule: at least n - 2 scenes with a value**; the confound wording **"between-dataset" only**; **n left open
-     until after E10's FINDINGS (lean 12).**
-- **Scratch outside the repository** (Dace deletes, after the push): `F:\r33_s1_bundle.zip`, `F:\r33_s2_bundle.zip`
-  (ingested in `62845f16`), `F:\tmp_gate\` (this conversation's test and dry-run scratch).
+- **Review items on E9 v5 (Dace's push-back; corrected 2026-12-04).** Items 1-3 are design and integrity fixes that go
+  into **E9 v6 regardless of E10's results**:
+  1. **A new wrapper that imports the D_s function unchanged**, instead of a `--d_only` flag inside
+     `kaggle/drafts/r33_cv_ratio.py` (an R33 identity-list file, pin `1d7ec069`).
+  2. **State that the D_s test's sign (< 0) is pilot-derived** from R33's -0.41 (FINDINGS section 33).
+  3. **The primary alone at 0.05 one-sided; D_s a secondary with an exact p; no Holm** (v5's "Holm's 0.025" left the
+     primary's alpha unclear).
+  Also for v6, decided: **D_s's rule is at least n - 2 scenes with a value**, and the confound wording is
+  **"between-dataset" only**. **Only n (lean 12) waits for E10's FINDINGS.**
+- **Bundle zips are evidence, not scratch (standing rule 12, 2026-12-04):** the R33 zips are archived, not deleted:
+  `F:\bundles_archive\r33_s1_bundle.zip` sha256 `22dfd26472288917b2a1f3472627648eb82c5853568601f180bc318009545e43`
+  (36,246 bytes) and `F:\bundles_archive\r33_s2_bundle.zip` sha256
+  `29f91f3ac84c6c016309dd6bfce2fa0643166412b1a01b7c8a35906b8541cf56` (285,227 bytes), re-hashed after the move: both equal
+  the hashes recorded at ingest ("R33 ingest", `62845f16`; FINDINGS section 33's sources). **Scratch:** `F:\tmp_gate\`
+  (this conversation's test and dry-run scratch, 7.3 MB) may be deleted; Claude Code's safety check refused the
+  removal, so Dace deletes it.
+- **Pushed 2026-12-04** (no Kaggle session running): `08989612..ccf65394`, then this correction.
+- **Cold start, "Open":** E9 v6 takes items 1-3 and the n - 2 rule and wording regardless of E10; only n (lean 12) waits
+  for E10's FINDINGS; the R40 memory margin (15.35 of 15.64 GB on drjohnson).
 
 ### E7 blind dry run on the real bundles (2026-10-26; no code change, no commit of outputs)
 
@@ -7831,6 +7842,22 @@ Every commit gated (`.venv`, pipefail, kept log, `GN_OGC_SRC`), fast-forward pus
 
 ## Conventions and gotchas
 
+- **Standing rules (consolidated 2026-12-04, Dace's list; each applies everywhere, every session):**
+  1. **Notes, declarations and amendments are committed ALONE, before their code** (and before any data they govern).
+  2. **Amendment numbers are assigned only at commit** into `kaggle/PREREG_GN.md` (details in the bullet below).
+  3. **No OGC files committed, pushed or bundled.**
+  4. **The OGC dataset stays private** (the Kaggle dataset "E5p OGC source 49ccae72").
+  5. **Never quote the OGC author's email**; paraphrase only (the research-use permission and the public licence).
+  6. **A `paper/QUOTES.md` row comes before any external claim in the paper** (check_tex rule 5).
+  7. **Values from a run are seen, not judged,** until its bundles are committed and the declared analysis runs through a
+     checker.
+  8. **Dace's readings go to Claude Code to confirm, never straight into docs.**
+  9. **Don't touch the identity-list files of R33 (pin `1d7ec069`) or E10 (pin `7a72fded`).**
+  10. **R33 is always stated with both numbers and the caveat:** S_between 0.112824 against the threshold 0.112844, and
+      GPU runs are not bit-reproducible (FINDINGS section 33 and its closing note), never "uninformative" alone.
+  11. **Push fast-forward only, after the ancestor check, never while a Kaggle session runs.**
+  12. **Bundle zips are evidence, not scratch:** after ingest each zip moves to `F:\bundles_archive\`, is re-hashed there,
+      and its sha256 is recorded next to the hash in HANDOFF and FINDINGS. Never delete one.
 - **Commits (from 2026-11-25): only through `kaggle/gated_commit.py`** (`.venv/Scripts/python.exe kaggle/gated_commit.py
   <label> -F <message file>`), HANDOFF-only commits included. It runs the gate with its temp files on F: (C: is full),
   refuses on any unstaged or untracked file (stash unrelated work first) and on any failed, errored or unlisted-skip log,
