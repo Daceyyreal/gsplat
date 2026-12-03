@@ -1,0 +1,54 @@
+E10 mechanics (bench/gn/e10_mechanics.py; kaggle/drafts/E10_SMOKE_CHECKLIST.md scripted). Report only.
+
+S1: GPU Tesla T4 x2 (15636037632 B); wheel 33734f894b0a-95f8de51-torch2.11.0_cu130-sm7.5 restored True; gsplat 7a72fded; OGC chain url; C3DGS build nonzero steps [('diff_gaussian_rasterization', 1)] (the declared <cstdint> retry); files ['.csv', '.json'], e-mail [], OGC markers []; timings {"ogc_preflight_s": 30.920970916748047, "restore_s": 2.3249740600585938, "install_s": 145.8751871585846, "c3dgs_build_s": 252.28047013282776, "gn_e10_drjohnson_s": 7635.205012798309, "gn_e10_playroom_s": 5985.160402536392, "gn_e10_truck_s": 5730.159616947174}
+S2: GPU Tesla T4 x2 (15636037632 B); wheel 33734f894b0a-95f8de51-torch2.11.0_cu130-sm7.5 restored True; gsplat 7a72fded; OGC chain url; C3DGS build nonzero steps [('diff_gaussian_rasterization', 1)] (the declared <cstdint> retry); files ['.csv', '.json'], e-mail [], OGC markers []; timings {"ogc_preflight_s": 35.19318103790283, "restore_s": 2.2039337158203125, "install_s": 130.6096830368042, "c3dgs_build_s": 239.72468972206116, "gn_e10_kitchen_s": 7485.169615268707, "gn_e10_room_s": 6900.160628795624, "gn_e10_bonsai_s": 6375.1639523506165, "gn_e10_counter_s": 5775.145469665527}
+
+drjohnson (S1): views 263, test 33, train 230; R40 reserved 15.35 GB of 15.64 GB (allocated 12.43; under 14 GB: False), pass 1886 s; host RSS peak 17.32 of 33.66 GB; job 7626 s
+   j0_p0: d_rel oo-vs-ogc_gram 0.013314, cc-vs-c3dgs 0.077226; C3DGS run reserved 6.24 GB, 907 s; device cpu, oom False
+   j0_p1: d_rel oo-vs-ogc_gram 0.013314, cc-vs-c3dgs 0.077224; C3DGS run reserved 6.75 GB, 891 s; device cpu, oom False
+   j-1_p0: d_rel oo-vs-ogc_gram 0.015026, cc-vs-c3dgs 0.070848; C3DGS run reserved 6.12 GB, 899 s; device cpu, oom False
+   j+1_p0: d_rel oo-vs-ogc_gram 0.012591, cc-vs-c3dgs 0.084062; C3DGS run reserved 6.27 GB, 897 s; device cpu, oom False
+   seed 0 vs 1 at j = 0 equal: oo-vs-ogc_gram record True, cc-vs-c3dgs record False; c3dgs False; ogc_gram True; e10_cc False; e10_co False; e10_oc True; e10_oo True; n_colour_quantized True; labels_survived/codebook_int8 values ['']
+playroom (S1): views 225, test 29, train 196; R40 reserved 13.88 GB of 15.64 GB (allocated 9.62; under 14 GB: True), pass 1268 s; host RSS peak 12.25 of 33.66 GB; job 5966 s
+   j0_p0: d_rel oo-vs-ogc_gram 0.011449, cc-vs-c3dgs 0.078905; C3DGS run reserved 8.32 GB, 758 s; device cuda, oom False
+   j0_p1: d_rel oo-vs-ogc_gram 0.011449, cc-vs-c3dgs 0.080246; C3DGS run reserved 8.28 GB, 763 s; device cuda, oom False
+   j-1_p0: d_rel oo-vs-ogc_gram 0.011639, cc-vs-c3dgs 0.077618; C3DGS run reserved 8.63 GB, 757 s; device cuda, oom False
+   j+1_p0: d_rel oo-vs-ogc_gram 0.010954, cc-vs-c3dgs 0.079436; C3DGS run reserved 8.35 GB, 759 s; device cuda, oom False
+   seed 0 vs 1 at j = 0 equal: oo-vs-ogc_gram record True, cc-vs-c3dgs record False; c3dgs False; ogc_gram True; e10_cc False; e10_co False; e10_oc True; e10_oo True; n_colour_quantized True; labels_survived/codebook_int8 values ['']
+truck (S1): views 251, test 32, train 219; R40 reserved 12.75 GB of 15.64 GB (allocated 8.59; under 14 GB: True), pass 1278 s; host RSS peak 11.10 of 33.66 GB; job 5721 s
+   j0_p0: d_rel oo-vs-ogc_gram 0.019195, cc-vs-c3dgs 0.066172; C3DGS run reserved 6.89 GB, 748 s; device cuda, oom False
+   j0_p1: d_rel oo-vs-ogc_gram 0.019195, cc-vs-c3dgs 0.063411; C3DGS run reserved 6.89 GB, 742 s; device cuda, oom False
+   j-1_p0: d_rel oo-vs-ogc_gram 0.017705, cc-vs-c3dgs 0.064228; C3DGS run reserved 6.78 GB, 726 s; device cuda, oom False
+   j+1_p0: d_rel oo-vs-ogc_gram 0.019271, cc-vs-c3dgs 0.069736; C3DGS run reserved 6.94 GB, 732 s; device cuda, oom False
+   seed 0 vs 1 at j = 0 equal: oo-vs-ogc_gram record True, cc-vs-c3dgs record False; c3dgs False; ogc_gram True; e10_cc False; e10_co False; e10_oc True; e10_oo True; n_colour_quantized True; labels_survived/codebook_int8 values ['']
+kitchen (S2): views 279, test 35, train 244; R40 reserved 10.08 GB of 15.64 GB (allocated 6.91; under 14 GB: True), pass 1760 s; host RSS peak 10.92 of 33.66 GB; job 7470 s
+   j0_p0: d_rel oo-vs-ogc_gram 0.026616, cc-vs-c3dgs 0.061570; C3DGS run reserved 10.50 GB, 896 s; device cuda, oom False
+   j0_p1: d_rel oo-vs-ogc_gram 0.026616, cc-vs-c3dgs 0.061505; C3DGS run reserved 10.21 GB, 871 s; device cuda, oom False
+   j-1_p0: d_rel oo-vs-ogc_gram 0.030067, cc-vs-c3dgs 0.060757; C3DGS run reserved 10.29 GB, 883 s; device cuda, oom False
+   j+1_p0: d_rel oo-vs-ogc_gram 0.021901, cc-vs-c3dgs 0.065502; C3DGS run reserved 10.55 GB, 831 s; device cuda, oom False
+   seed 0 vs 1 at j = 0 equal: oo-vs-ogc_gram record True, cc-vs-c3dgs record False; c3dgs False; ogc_gram True; e10_cc False; e10_co False; e10_oc True; e10_oo True; n_colour_quantized True; labels_survived/codebook_int8 values ['']
+room (S2): views 311, test 39, train 272; R40 reserved 7.93 GB of 15.64 GB (allocated 5.30; under 14 GB: True), pass 1323 s; host RSS peak 9.75 of 33.66 GB; job 6893 s
+   j0_p0: d_rel oo-vs-ogc_gram 0.019500, cc-vs-c3dgs 0.081160; C3DGS run reserved 10.58 GB, 856 s; device cuda, oom False
+   j0_p1: d_rel oo-vs-ogc_gram 0.019500, cc-vs-c3dgs 0.083966; C3DGS run reserved 10.70 GB, 838 s; device cuda, oom False
+   j-1_p0: d_rel oo-vs-ogc_gram 0.020701, cc-vs-c3dgs 0.079588; C3DGS run reserved 10.60 GB, 849 s; device cuda, oom False
+   j+1_p0: d_rel oo-vs-ogc_gram 0.016970, cc-vs-c3dgs 0.088803; C3DGS run reserved 10.58 GB, 837 s; device cuda, oom False
+   seed 0 vs 1 at j = 0 equal: oo-vs-ogc_gram record True, cc-vs-c3dgs record False; c3dgs False; ogc_gram True; e10_cc False; e10_co False; e10_oc True; e10_oo True; n_colour_quantized True; labels_survived/codebook_int8 values ['']
+bonsai (S2): views 292, test 37, train 255; R40 reserved 6.38 GB of 15.64 GB (allocated 4.29; under 14 GB: True), pass 1029 s; host RSS peak 9.15 of 33.66 GB; job 6369 s
+   j0_p0: d_rel oo-vs-ogc_gram 0.022265, cc-vs-c3dgs 0.068039; C3DGS run reserved 9.97 GB, 811 s; device cuda, oom False
+   j0_p1: d_rel oo-vs-ogc_gram 0.022265, cc-vs-c3dgs 0.066675; C3DGS run reserved 10.00 GB, 811 s; device cuda, oom False
+   j-1_p0: d_rel oo-vs-ogc_gram 0.024649, cc-vs-c3dgs 0.068065; C3DGS run reserved 9.97 GB, 860 s; device cuda, oom False
+   j+1_p0: d_rel oo-vs-ogc_gram 0.020350, cc-vs-c3dgs 0.066918; C3DGS run reserved 9.97 GB, 806 s; device cuda, oom False
+   seed 0 vs 1 at j = 0 equal: oo-vs-ogc_gram record True, cc-vs-c3dgs record False; c3dgs False; ogc_gram True; e10_cc False; e10_co False; e10_oc True; e10_oo True; n_colour_quantized True; labels_survived/codebook_int8 values ['']
+counter (S2): views 240, test 30, train 210; R40 reserved 6.65 GB of 15.64 GB (allocated 4.25; under 14 GB: True), pass 960 s; host RSS peak 8.66 of 33.66 GB; job 5767 s
+   j0_p0: d_rel oo-vs-ogc_gram 0.021055, cc-vs-c3dgs 0.066251; C3DGS run reserved 8.99 GB, 770 s; device cuda, oom False
+   j0_p1: d_rel oo-vs-ogc_gram 0.021055, cc-vs-c3dgs 0.064364; C3DGS run reserved 9.01 GB, 762 s; device cuda, oom False
+   j-1_p0: d_rel oo-vs-ogc_gram 0.020303, cc-vs-c3dgs 0.064024; C3DGS run reserved 9.05 GB, 769 s; device cuda, oom False
+   j+1_p0: d_rel oo-vs-ogc_gram 0.019981, cc-vs-c3dgs 0.068493; C3DGS run reserved 8.99 GB, 733 s; device cuda, oom False
+   seed 0 vs 1 at j = 0 equal: oo-vs-ogc_gram record True, cc-vs-c3dgs record False; c3dgs False; ogc_gram True; e10_cc False; e10_co False; e10_oc True; e10_oo True; n_colour_quantized True; labels_survived/codebook_int8 values ['']
+
+d_rel max: e10_oo_vs_ogc_gram 0.030067 (kitchen j-1_p0); e10_cc_vs_c3dgs 0.088803 (room j+1_p0)
+d_rel min: e10_oo_vs_ogc_gram 0.010954 (playroom j+1_p0); e10_cc_vs_c3dgs 0.060757 (kitchen j-1_p0)
+C3DGS runs' reserved max: 10.70 GB (room j0_p1)
+R40 reserved: drjohnson 15.35, playroom 13.88, truck 12.75, kitchen 10.08, room 7.93, bonsai 6.38, counter 6.65 GB; over the checklist's 14 GB bound: ['drjohnson']
+OGC-seed identity: OGC side equal between seeds 0 and 1 on every scene: True; C3DGS side differs on every scene: True
+checks failed: 0

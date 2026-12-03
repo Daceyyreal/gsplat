@@ -1,0 +1,64 @@
+E10 declared analysis (bench/gn/e10.py; PREREG_GN.md Amendment 22 e, f, note 1). Exploratory, report only.
+
+R39: scenes used ['bonsai', 'counter', 'kitchen', 'room', 'truck', 'drjohnson', 'playroom']; missing []
+-- R39 contrasts, registered fit: mean, SE, 90% CI (t 1.9432, 6 df), n positive; SE_noise (j = 0)
+   BD_assign      +0.1597  SE 0.0270  CI [+0.1073, +0.2122]  pos 7/7  SE_noise 0.0033
+   BD_codeword    +0.1868  SE 0.0259  CI [+0.1365, +0.2371]  pos 7/7  SE_noise 0.0006
+   I              +0.2683  SE 0.0419  CI [+0.1870, +0.3497]  pos 7/7  SE_noise 0.0012
+   BD_assign|c    +0.0255  SE 0.0347  CI [-0.0419, +0.0930]  pos 4/7  SE_noise 0.0031
+   BD_assign|o    +0.2939  SE 0.0336  CI [+0.2286, +0.3592]  pos 7/7  SE_noise 0.0035
+   BD_codeword|c  +0.0526  SE 0.0115  CI [+0.0302, +0.0750]  pos 7/7  SE_noise 0.0011
+   BD_codeword|o  +0.3210  SE 0.0456  CI [+0.2323, +0.4096]  pos 7/7  SE_noise 0.0003
+   P1*            +0.3465  SE 0.0417  CI [+0.2655, +0.4276]  pos 7/7  SE_noise 0.0031
+   P1_common      +0.3555  SE 0.0443  CI [+0.2693, +0.4416]  pos 7/7  SE_noise 0.0033
+   residual       +0.0090  SE 0.0044  CI [+0.0004, +0.0175]  pos 5/7  SE_noise 0.0005
+   table row 4: labels and rule are co-adapted: the main effects are not read alone, the four simple effects are
+   flags {"BD_assign": {"carries": true, "negligible": false}, "BD_codeword": {"carries": true, "negligible": false}, "I": {"carries_abs": true, "negligible": false}}; residual carries False (one-sided False); shares {"BD_assign/P1*": 0.4609, "BD_codeword/P1*": 0.5391}
+-- R39 contrasts, pchip fit (beside): mean, SE, 90% CI (t 1.9432, 6 df), n positive; SE_noise (j = 0)
+   BD_assign      +0.1648  SE 0.0273  CI [+0.1118, +0.2179]  pos 7/7  SE_noise 0.0033
+   BD_codeword    +0.1891  SE 0.0260  CI [+0.1385, +0.2396]  pos 7/7  SE_noise 0.0006
+   I              +0.2701  SE 0.0423  CI [+0.1878, +0.3523]  pos 7/7  SE_noise 0.0012
+   BD_assign|c    +0.0298  SE 0.0353  CI [-0.0389, +0.0985]  pos 4/7  SE_noise 0.0031
+   BD_assign|o    +0.2998  SE 0.0337  CI [+0.2343, +0.3654]  pos 7/7  SE_noise 0.0035
+   BD_codeword|c  +0.0540  SE 0.0118  CI [+0.0310, +0.0770]  pos 7/7  SE_noise 0.0011
+   BD_codeword|o  +0.3241  SE 0.0459  CI [+0.2348, +0.4134]  pos 7/7  SE_noise 0.0003
+   P1*            +0.3539  SE 0.0419  CI [+0.2724, +0.4354]  pos 7/7  SE_noise 0.0031
+   P1_common      +0.3623  SE 0.0446  CI [+0.2756, +0.4490]  pos 7/7  SE_noise 0.0033
+   residual       +0.0085  SE 0.0041  CI [+0.0004, +0.0165]  pos 5/7  SE_noise 0.0005
+   table row 4: labels and rule are co-adapted: the main effects are not read alone, the four simple effects are
+   flags {"BD_assign": {"carries": true, "negligible": false}, "BD_codeword": {"carries": true, "negligible": false}, "I": {"carries_abs": true, "negligible": false}}; residual carries False (one-sided False); shares {"BD_assign/P1*": 0.4657, "BD_codeword/P1*": 0.5343}
+-- per scene (registered): bonsai BD_assign +0.1392, BD_codeword +0.3287, I +0.5063, P1* +0.4679, P1_common +0.4822, residual +0.0142; counter BD_assign +0.1765, BD_codeword +0.1517, I +0.2355, P1* +0.3283, P1_common +0.3206, residual -0.0077; kitchen BD_assign +0.2197, BD_codeword +0.1845, I +0.2635, P1* +0.4041, P1_common +0.4108, residual +0.0067; room BD_assign +0.2046, BD_codeword +0.1734, I +0.2689, P1* +0.3780, P1_common +0.3883, residual +0.0103; truck BD_assign +0.0398, BD_codeword +0.1105, I +0.1864, P1* +0.1503, P1_common +0.1479, residual -0.0024; drjohnson BD_assign +0.0994, BD_codeword +0.1620, I +0.2416, P1* +0.2613, P1_common +0.2752, residual +0.0138; playroom BD_assign +0.2389, BD_codeword +0.1967, I +0.1762, P1* +0.4356, P1_common +0.4632, residual +0.0276
+-- per scene (PCHIP): bonsai BD_assign +0.1409, BD_codeword +0.3313, I +0.5098, P1* +0.4722, P1_common +0.4864, residual +0.0142; counter BD_assign +0.1783, BD_codeword +0.1529, I +0.2375, P1* +0.3312, P1_common +0.3237, residual -0.0075; kitchen BD_assign +0.2273, BD_codeword +0.1880, I +0.2694, P1* +0.4153, P1_common +0.4221, residual +0.0068; room BD_assign +0.2081, BD_codeword +0.1742, I +0.2692, P1* +0.3823, P1_common +0.3929, residual +0.0105; truck BD_assign +0.0422, BD_codeword +0.1116, I +0.1866, P1* +0.1538, P1_common +0.1517, residual -0.0021; drjohnson BD_assign +0.1101, BD_codeword +0.1656, I +0.2430, P1* +0.2756, P1_common +0.2870, residual +0.0113; playroom BD_assign +0.2469, BD_codeword +0.1998, I +0.1749, P1* +0.4467, P1_common +0.4726, residual +0.0259
+-- rows cover the common range (c3dgs, ogc_gram: [low end, high end]): bonsai {'c3dgs': [True, False], 'ogc_gram': [False, True]}; counter {'c3dgs': [True, False], 'ogc_gram': [True, True]}; kitchen {'c3dgs': [True, True], 'ogc_gram': [True, True]}; room {'c3dgs': [True, False], 'ogc_gram': [True, True]}; truck {'c3dgs': [True, True], 'ogc_gram': [True, True]}; drjohnson {'c3dgs': [True, True], 'ogc_gram': [True, True]}; playroom {'c3dgs': [True, False], 'ogc_gram': [True, True]}
+-- beside: E5's registered P1 method on E10's rows (own range): bonsai +0.4822, counter +0.3206, kitchen +0.4108, room +0.3883, truck +0.1479, drjohnson +0.2752, playroom +0.4632; mean +0.3555
+
+R40 (declared reading: all 64 probes, noise-scaled ridge), per scene g / f / rho_e / rho_tr; negative e^T S e share; half-step share (either):
+   bonsai    g 0.1199  f 0.2536  rho_e 0.7464  rho_tr 0.8982  neg 0.00859  half-step 0.8517  | consistent rho_e 0.7170 g 0.1199
+   counter   g 0.1098  f 0.2500  rho_e 0.7500  rho_tr 0.9166  neg 0.00940  half-step 0.8780  | consistent rho_e 0.7174 g 0.1098
+   kitchen   g 0.1089  f 0.2294  rho_e 0.7706  rho_tr 0.9295  neg 0.00589  half-step 0.9184  | consistent rho_e 0.7516 g 0.1089
+   room      g 0.0844  f 0.2797  rho_e 0.7203  rho_tr 0.8801  neg 0.01272  half-step 0.8286  | consistent rho_e 0.6772 g 0.0844
+   truck     g 0.1025  f 0.3327  rho_e 0.6673  rho_tr 0.8772  neg 0.00958  half-step 0.7716  | consistent rho_e 0.6314 g 0.1025
+   drjohnson g 0.2095  f 0.2164  rho_e 0.7836  rho_tr 0.9285  neg 0.01545  half-step 0.8691  | consistent rho_e 0.7451 g 0.2095
+   playroom  g 0.2087  f 0.2121  rho_e 0.7879  rho_tr 0.9220  neg 0.01504  half-step 0.9161  | consistent rho_e 0.7585 g 0.2087
+   mean primary/primary        g 0.1348  f 0.2534  rho_e 0.7466  rho_tr 0.9074  | consistent g 0.1348 rho_e 0.7140
+   mean primary/fixed_0.001    g 0.1394  f 0.2609  rho_e 0.7391  rho_tr 0.9043  | consistent g 0.1394 rho_e 0.7056
+   mean primary/fixed_0.01     g 0.1369  f 0.2565  rho_e 0.7435  rho_tr 0.9061  | consistent g 0.1369 rho_e 0.7105
+   mean half_A/primary         g 0.1358  f 0.2548  rho_e 0.7452  rho_tr 0.9059  | consistent g 0.1358 rho_e 0.7125
+   mean half_A/fixed_0.001     g 0.1405  f 0.2623  rho_e 0.7377  rho_tr 0.9027  | consistent g 0.1405 rho_e 0.7040
+   mean half_A/fixed_0.01      g 0.1380  f 0.2579  rho_e 0.7421  rho_tr 0.9045  | consistent g 0.1380 rho_e 0.7090
+   mean half_B/primary         g 0.1357  f 0.2547  rho_e 0.7453  rho_tr 0.9059  | consistent g 0.1357 rho_e 0.7126
+   mean half_B/fixed_0.001     g 0.1404  f 0.2622  rho_e 0.7378  rho_tr 0.9027  | consistent g 0.1404 rho_e 0.7040
+   mean half_B/fixed_0.01      g 0.1379  f 0.2578  rho_e 0.7422  rho_tr 0.9045  | consistent g 0.1379 rho_e 0.7090
+   rule_B: threshold 0.26 dB; mean g 0.1348 (fixed 1e-3 0.1394, consistent 0.1348) -> dropped
+   rule_C: threshold 0.2034 dB; mean g 0.1348 (fixed 1e-3 0.1394, consistent 0.1348) -> dropped
+   FT_gain check (E6 rows): mean +0.8136, agrees with the table True, copies agree True, T_C recomputed 0.2033964935350241
+   beside: share of scenes with g >= 0.07 dB 1.0000; xyz set mean g (C only) +0.0588; reported as declared (f); its use is not declared, so any reading of it is post hoc
+
+Native vs diagonal, unjudged (PSNR cc - c3dgs, oo - ogc_gram; dB):
+   bonsai: j0_p0 +0.0184 / +0.0009; j0_p1 +0.0186 / +0.0009; j-1_p0 +0.0077 / +0.0001; j+1_p0 +0.0243 / +0.0015
+   counter: j0_p0 -0.0074 / +0.0007; j0_p1 -0.0048 / +0.0007; j-1_p0 -0.0055 / +0.0002; j+1_p0 -0.0025 / +0.0015
+   kitchen: j0_p0 +0.0096 / +0.0006; j0_p1 +0.0081 / +0.0008; j-1_p0 +0.0039 / +0.0000; j+1_p0 +0.0164 / +0.0018
+   room: j0_p0 +0.0141 / +0.0004; j0_p1 +0.0164 / +0.0005; j-1_p0 +0.0052 / +0.0001; j+1_p0 +0.0262 / -0.0000
+   truck: j0_p0 -0.0016 / -0.0001; j0_p1 +0.0031 / -0.0001; j-1_p0 -0.0025 / +0.0001; j+1_p0 +0.0012 / -0.0030
+   drjohnson: j0_p0 +0.0158 / -0.0003; j0_p1 +0.0167 / -0.0003; j-1_p0 +0.0067 / +0.0003; j+1_p0 +0.0126 / +0.0013
+   playroom: j0_p0 +0.0289 / -0.0004; j0_p1 +0.0323 / -0.0005; j-1_p0 +0.0156 / -0.0004; j+1_p0 +0.0177 / -0.0004
