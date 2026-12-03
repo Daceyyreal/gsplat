@@ -1,6 +1,11 @@
-# DRAFT E9 v4 (R27 2026-11-24, R36 2026-11-25, R38 2026-11-25; design B 2026-11-25) — a held-out test on DL3DV benchmark scenes drawn by a pre-registered rule: does a model-unseen validation ratio predict OGC's lead, and does the lead hold
+# DRAFT E9 v6 (R27 2026-11-24, R36 2026-11-25, R38 2026-11-25; design B 2026-11-25; v5 2026-12-02; v6 2026-12-04) — a held-out test on DL3DV benchmark scenes drawn by a pre-registered rule: does a model-unseen validation ratio predict OGC's lead, and does the lead hold
 
-**Status: draft for Dace. Not in PREREG; nothing run; no data fetched.** **v5 (2026-12-02, after R33, FINDINGS section
+**Status: draft for Dace. Not in PREREG; nothing run; no data fetched.** **v6 (2026-12-04, after E10's FINDINGS
+section 34; drafts only):** D_s's code is a new wrapper that imports R33's functions unchanged (no flag inside an R33
+identity-list file), its sign stated as pilot-derived, its rule at least n - 2 scenes, the confound worded
+between-dataset only (section 2); Primary 1's power given as a range between Holm's two levels (section 3); v5's
+multiplicity design is kept unchanged (Dace, 2026-12-04: Holm over the two co-primaries); n stays open (section 7).
+**v5 (2026-12-02, after R33, FINDINGS section
 33):** R33's outcome in the rationale (section 1a); rho_s = 0.7 kept, with the rho_s = 0.5 case made explicit (n = 24
 for power 0.80, its cost; section 3); a new declared secondary, D_s (R33's Gram stability) on each drawn scene's
 standard model (section 2); the cost recomputed with D_s (section 5). **v4 (Dace's E9_DESIGN = B): every drawn
@@ -133,25 +138,36 @@ estimates for DL3DV.
     16 x 16 GN metric (in-fold: the other three folds; held-out: fold f) and Q_f the splats C3DGS's colour VQ quantizes
     after its sensitivity pass on the in-fold views (j = 0, K = 4,096, seed 0); D_s = the mean of the four D_f. Beside it,
     as in R33: D_probe (fold 0's views again with probe seed 100), n_train, and Spearman(D_s, n_train).
-  - **Which code: a later pin with identical D_s code.** `kaggle/drafts/r33_cv_ratio.py` as at R33's pin `1d7ec069`
-    plus one flag, `--d_only`, that skips OGC's VQ, the colour substitution and the two renders per fold; D_s reads none
-    of them. Every step D_s does read runs unchanged: the folds, the GN passes (`M_total`, each fold's recomputed `M_f`,
-    D_probe's pass), C3DGS's sensitivity and VQ (for Q_f), and `gram_stability`. To build: a test that diffs the file
-    against `1d7ec069` and allows only the flag's lines, and the dry run giving the same D_f with and without the flag.
-    **Not R33's file unchanged:** that would also compute r_s on every drawn scene, which E9 does not use (section 1a),
-    and costs OGC's VQ and the renders.
+  - **Which code (v6): a new wrapper that imports R33's D_s functions unchanged** (plan only; to build, e.g.
+    `kaggle/e9_ds.py`). `kaggle/drafts/r33_cv_ratio.py` is on R33's identity list (Amendment 21 k,
+    `kaggle/PREREG_GN.md:4761`) and is never edited, so v5's `--d_only` flag inside it is dropped. The wrapper imports
+    `folds`, `frob_packed`, `gram_stability`, `fold_se` and `usefulness` from it unchanged (`usefulness` takes the
+    scene floor as its own argument, `min_scenes`) and runs only the steps D_s reads: the folds, the GN passes
+    (`M_total`, each fold's recomputed `M_f`, D_probe's pass) and C3DGS's sensitivity and colour VQ for Q_f; no OGC VQ,
+    no colour substitution, no render. Those steps' orchestration is the wrapper's own code (`main()` in
+    `r33_cv_ratio.py` also runs OGC and the renders). **Its diff test** asserts that each imported function's source is
+    byte-identical to its source at `1d7ec069` (`git show 1d7ec069:kaggle/drafts/r33_cv_ratio.py`). **Its dry run**
+    reproduces one R33 scene's ingested D_s: on that scene that is a GPU re-run, which is not bit-reproducible
+    (FINDINGS section 15), so its tolerance is fixed in the registration; exact equality can be checked only on fixed
+    inputs (the CPU stand-in, the wrapper against `r33_cv_ratio.py`'s own path). **Not R33's file unchanged:** that would also compute r_s on every
+    drawn scene, which E9 does not use (section 1a), and costs OGC's VQ and the renders.
   - **Order:** on the standard model after training, **before any OGC or C3DGS test-view row**; committed with the
     validation ratios (both read training views only).
-  - **The rule first:** R33's `usefulness` as registered (Amendment 21 e: uninformative if fewer than 8 scenes have a D_s,
-    or if 1.4826 x MAD of the D_s < 2 x their median SE_s, SE_s Nadeau-Bengio over the four folds). If D_s is
-    uninformative, no correlation of D_s is computed. At n = 8 every drawn scene must have a D_s.
+  - **The rule first (v6: at least n - 2):** R33's `usefulness` with v_s's scene floor (section 1a): uninformative if
+    fewer than n - 2 drawn scenes have a D_s, or if 1.4826 x MAD of the D_s < 2 x their median SE_s (SE_s Nadeau-Bengio
+    over the four folds). If D_s is uninformative, no correlation of D_s is computed. Why n - 2: R33's fixed "at least 8"
+    was written for ten scenes, and at n = 8 it means every drawn scene.
   - **The test:** Spearman(D_s, P1), one-sided negative (a less stable metric, a smaller lead), exact permutation p (all
     n! orderings up to n = 10; above, 2,000,000 seeded orderings, stated as Monte Carlo). **Secondary only:** not in
-    Holm's family, no multiplicity claim.
+    Holm's family, no multiplicity claim. **The sign is pilot-derived (v6):** from R33's rho of D_s with P1, -0.4061
+    (one-sided exact p 0.1237, n = 10, confounded with dataset; FINDINGS section 33). Our notes state the direction only
+    as an expectation, "a less stable metric, a smaller lead" (Amendment 21 f, `kaggle/PREREG_GN.md:4699`;
+    `kaggle/drafts/R33_DECLARATION_DRAFT.md:103`), with no derivation; none is offered here.
   - **Confounded with dataset on R33's ten scenes:** there D_s is highest on Deep Blending's two scenes (drjohnson 1.3242,
     playroom 1.1847), lowest on Mip-NeRF 360's four indoor scenes and truck (0.4990-0.6500), with flowers, treehill and
     train between (0.7798-0.8512); its rho with P1 there, -0.4061 (one-sided exact p 0.1237), cannot be separated from
-    the dataset (FINDINGS section 33). DL3DV is one dataset, which removes the between-dataset part but nothing within it.
+    the dataset (FINDINGS section 33). A DL3DV-only draw removes the between-dataset confound on D_s; within-dataset
+    scene-type confounds remain. D_s stays a declared secondary.
 - **P_FT: estimation only,** a mean with a 95% CI (t, n - 1 df), no test.
 - **INRIA's bicycle, garden and stump: secondary, descriptive,** flagged as GN-VQ development scenes (Amendments 7, 10;
   FINDINGS section 30), not pooled with the draw.
@@ -185,6 +201,22 @@ n = 12: 0.5035, 0.0498, from 2,000,000 random orderings); 50,000 simulated sampl
   (S_between 0.112824 against 0.112844, short by 1.95e-05; GPU runs are not bit-reproducible, FINDINGS section 15, so the
   registered single run decides). **rho_s = 0.7 stays the sizing case (Dace, 2026-12-02)**; the 0.5 case is made
   explicit below.
+
+**Primary 1's power under Holm (v6), at n = 12, as a range:** one-sided alpha 0.025 (the floor, Holm's first step)
+to 0.05 (the ceiling, reached when Primary 2 rejects first): **rho_s = 0.7: 0.703 to 0.814; rho_s = 0.5: 0.352 to
+0.492.** The ceiling applies only if Primary 2 rejects at 0.025, which is not assured on DL3DV. Sources: at 0.05, the
+table above (`e9_spearman_power_draft.py`, its default mode, seed `default_rng(20261125)`; its `--rho05` mode, seed
+20261202, gives 0.494 at rho_s = 0.5, Monte Carlo noise); at 0.025, the same script in its default mode, file unchanged
+(blob `ce6dab24`), run on 2026-12-04 with `ALPHA` = 0.025 and a new seed `default_rng(20261204)`, declared before the run
+and set from a one-line driver because the file has no option for either (the old tables are unchanged):
+
+    .venv/Scripts/python.exe -c "import importlib.util as u, sys, numpy as np; s = u.spec_from_file_location('e9sp', 'kaggle/drafts/e9_spearman_power_draft.py'); m = u.module_from_spec(s); s.loader.exec_module(m); m.ALPHA = 0.025; m.RNG = np.random.default_rng(20261204); sys.argv = ['e9_spearman_power_draft.py']; sys.exit(m.main())"
+
+| n | critical rho (level) at 0.025 | rho_s = 0.5 | rho_s = 0.7 | rho_s = 0.9 |
+|---|---|---|---|---|
+| 8 | 0.7381 (0.0229, exact) | 0.205 | 0.438 | 0.844 |
+| 10 | 0.6485 (0.0245, exact) | 0.285 | 0.589 | 0.947 |
+| 12 | 0.5874 (0.0247, Monte Carlo null) | 0.352 | 0.703 | 0.982 |
 
 **The rho_s = 0.5 case, explicit (v5;** `e9_spearman_power_draft.py --rho05`: one-sided at 0.05, critical rho from
 2,000,000 seeded random orderings, 50,000 samples per n, seed 20261202, even n because the draw takes n/2 per stratum):
@@ -287,7 +319,7 @@ the primary and never to choose scenes:
 
 **v5 (design B with D_s), `kaggle/drafts/e9_v3_cost_draft.py`:** v4's counts plus **D_s on each drawn scene's
 standard model, 0.4-0.6 session-h per scene.** That is R33's measured per-scene compute without OGC's VQ, 0.34-0.41 h
-on INRIA's ten scenes (renders still included, so an upper bound for `--d_only`), plus scene load, 0.03-0.15 h, rounded
+on INRIA's ten scenes (renders still included, so an upper bound for the v6 wrapper), plus scene load, 0.03-0.15 h, rounded
 up (FINDINGS section 33's bundles: `seconds_total` less `ogc.time_s`, and each scene's wall time in `session_s2.json`).
 D_s needs more than a GN pass: Q_f comes from C3DGS's sensitivity pass and colour VQ on each fold's in-fold views. It is
 packed into the validation-ratio sessions, since both read training views only and come before any test-view row. Not
@@ -387,4 +419,6 @@ What this means for E9 (my reading, for Dace to confirm):
    **Decided (v4): design B** (each drawn scene trained twice; counter's same-model check).
 6. (v5) n: 8-12 sized for rho_s = 0.7 (kept, 2026-12-02), or 24 for rho_s = 0.5 (115-181 session-h). And D_s's rule:
    R33's as registered (at least 8 scenes with a value, whatever n) or v_s's form (at least n - 2), which is stricter
-   at n > 10.
+   at n > 10. **v6: D_s's rule decided, at least n - 2 (section 2). n stays open:** Dace's lean is 12, decided after
+   reading E10's FINDINGS section 34. Pre-stated caveat: at n = 12 a null Spearman result cannot separate rho_s = 0.5
+   from 0 (Primary 1's power at rho_s = 0.5 is 0.352 to 0.492 there, section 3).
