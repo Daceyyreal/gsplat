@@ -127,8 +127,9 @@ uninformative as registered, S_between 0.112824 against the threshold 0.112844; 
 rerun could fall on either side; D_s informative, rho with P1 -0.4061) and its closing note (no rerun; R34 shelved);
 E9 draft v5; E10 S1 and S2 ran. **2026-12-04:** pushed through `4568e333`; check_s30's scope frozen (`5116ab8c`), E10
 ingested (`a1a4cc21`) and analysed: FINDINGS section 34 (`abf92ef1`: R39, labels and codeword rule co-adapted; R40, both
-drop rules drop), CLAIMS E27-E29; E9 v5's item c withdrawn (v5's Holm design kept), E9 v6; **next action: see "E10
-ingest and analysis (2026-12-04)".**
+drop rules drop), CLAIMS E27-E29; E9 v5's item c withdrawn (v5's Holm design kept), E9 v6 (`81824242`); local through
+the wrap-up, the push waiting for Dace's "no Kaggle session running". **Next action: the push (fast-forward from
+`4568e333`), then Dace picks E9's n (lean 12) after reading section 34; see "E10 ingest and analysis (2026-12-04)".**
 
 ## Context and rules
 
@@ -7330,7 +7331,12 @@ Identity lists untouched (R33 `1d7ec069`, E10 `7a72fded`).
   the ingest); `a1a4cc21` E10 bundles, data only (S1, S2, `manifest.json`); `bf693278` `bench/gn/e10.py` (Amendment 22's
   declared analysis) and `bench/gn/e10_mechanics.py` (the smoke checklist scripted), with two tests, committed before
   their first run; `abf92ef1` FINDINGS section 34, alone; `57e1844b` the two tools' output (`kaggle/gn_e10/analysis/`);
-  `c0e4dd6c` CLAIMS E27-E29; this entry; E9 v6 and the wrap-up follow.
+  `c0e4dd6c` CLAIMS E27-E29; `63f8f9b2` this entry; `81824242` E9 v6 (items a, b, d, e, f and Primary 1's power
+  range; v5's Holm design kept); the wrap-up commit after it (the commit list, the top summary's next action).
+- **Session rules Dace set (preamble A-E, 2026-12-04):** the push covers this session's commits only, after the ancestor
+  check and Dace's answer that no Kaggle session runs; nothing on F: is deleted by Claude, only listed (the list below);
+  after the 02:07 failure, any further gate failure this session meant stop and report (none occurred: every later
+  gate passed, 273 then 275 tests).
 - **Bundles:** `F:\E10_bundle_S1.zip` (found by its hash, the only match among the zips under F:) sha256
   `4007ab9a44685853ce0320e05f8e9ff44331e81983e24e7786f4b11934caeeb1`, 393,206 bytes, 18 files; `F:\E10_bundle_S2.zip`
   sha256 `2e653c020ceca3dd0814de0863f13a48274e8f43b327460899872a9abaaf1ee2`, 553,981 bytes, 22 files: both equal Dace's.
