@@ -1,0 +1,782 @@
+{
+  "note": "per-scene parts only; E5's verdict is computed locally over every session's bundle (bench/gn/e5_verdict.py; Amendment 17 Note 2 C5)",
+  "scenes": {
+    "bonsai": {
+      "start_device": "cuda",
+      "scene_device": "cuda",
+      "dropped": null,
+      "stopped_17i": null,
+      "cfg_check": {
+        "sh_degree": 3,
+        "eval": true,
+        "white_background": false,
+        "drop_reason": null,
+        "flags": []
+      },
+      "loaded_size_check": {
+        "scene": "bonsai",
+        "image_set": "images_2",
+        "resolution": 1,
+        "covered_pixels": 1705600,
+        "covered_views": 292,
+        "first_image": "DSCF5565.JPG",
+        "first_image_size": [
+          1559,
+          1039
+        ],
+        "loaded_size": [
+          1559,
+          1039
+        ],
+        "pixels": 1619801,
+        "views": 292,
+        "ok": true,
+        "reason": null
+      },
+      "ogc_sources": [
+        {
+          "session": "S2",
+          "ogc_source": "url"
+        }
+      ],
+      "sessions": [
+        {
+          "session": "S2",
+          "image": "py3.13.16|torch2.11.0+cu130|cuda13.0|cudnn92700|driver580.178.04",
+          "started": "2026-12-02T16:30:06"
+        }
+      ],
+      "processes": {
+        "j0_p0": {
+          "settled": true,
+          "outcome": "done",
+          "deferred": null,
+          "attempts": [
+            {
+              "attempt": 0,
+              "device": "cuda",
+              "session": "S2",
+              "image": "py3.13.16|torch2.11.0+cu130|cuda13.0|cudnn92700|driver580.178.04",
+              "kind": "first",
+              "oom": false,
+              "results_exist": true,
+              "primary_missing": false,
+              "after_results": false,
+              "deadline_cut": null,
+              "n_measured": null
+            }
+          ]
+        },
+        "j0_p1": {
+          "settled": true,
+          "outcome": "done",
+          "deferred": null,
+          "attempts": [
+            {
+              "attempt": 0,
+              "device": "cuda",
+              "session": "S2",
+              "image": "py3.13.16|torch2.11.0+cu130|cuda13.0|cudnn92700|driver580.178.04",
+              "kind": "first",
+              "oom": false,
+              "results_exist": true,
+              "primary_missing": false,
+              "after_results": false,
+              "deadline_cut": null,
+              "n_measured": null
+            }
+          ]
+        },
+        "j-1_p0": {
+          "settled": true,
+          "outcome": "done",
+          "deferred": null,
+          "attempts": [
+            {
+              "attempt": 0,
+              "device": "cuda",
+              "session": "S2",
+              "image": "py3.13.16|torch2.11.0+cu130|cuda13.0|cudnn92700|driver580.178.04",
+              "kind": "first",
+              "oom": false,
+              "results_exist": true,
+              "primary_missing": false,
+              "after_results": false,
+              "deadline_cut": null,
+              "n_measured": null
+            }
+          ]
+        },
+        "j+1_p0": {
+          "settled": true,
+          "outcome": "done",
+          "deferred": null,
+          "attempts": [
+            {
+              "attempt": 0,
+              "device": "cuda",
+              "session": "S2",
+              "image": "py3.13.16|torch2.11.0+cu130|cuda13.0|cudnn92700|driver580.178.04",
+              "kind": "first",
+              "oom": false,
+              "results_exist": true,
+              "primary_missing": false,
+              "after_results": false,
+              "deadline_cut": null,
+              "n_measured": null
+            }
+          ]
+        }
+      },
+      "deadline_cuts": [],
+      "rows_ok": [
+        "j+1_p0_c3dgs",
+        "j+1_p0_e10_cc",
+        "j+1_p0_e10_co",
+        "j+1_p0_e10_oc",
+        "j+1_p0_e10_oo",
+        "j+1_p0_ogc_gram",
+        "j-1_p0_c3dgs",
+        "j-1_p0_e10_cc",
+        "j-1_p0_e10_co",
+        "j-1_p0_e10_oc",
+        "j-1_p0_e10_oo",
+        "j-1_p0_ogc_gram",
+        "p0_c3dgs",
+        "p0_e10_cc",
+        "p0_e10_co",
+        "p0_e10_oc",
+        "p0_e10_oo",
+        "p0_ogc_gram",
+        "p1_c3dgs",
+        "p1_e10_cc",
+        "p1_e10_co",
+        "p1_e10_oc",
+        "p1_e10_oo",
+        "p1_ogc_gram",
+        "uncompressed"
+      ],
+      "missing_or_failed": [],
+      "unsettled_processes": [],
+      "deviations": [],
+      "per_scene_parts": {
+        "P1": {
+          "P": 0.482185475995828,
+          "P_missing_reason": null,
+          "D_sp": [
+            0.656551206434095,
+            0.6636167474695149
+          ]
+        },
+        "P2": {
+          "P": null,
+          "P_missing_reason": "row missing after rerun (17 d)",
+          "D_sp": [
+            null,
+            null
+          ]
+        },
+        "ogc_scalar_vs_ogc_plain": {
+          "P": null,
+          "P_missing_reason": "row missing after rerun (17 d)",
+          "D_sp": [
+            null,
+            null
+          ]
+        },
+        "ogc_plain_vs_c3dgs": {
+          "P": null,
+          "P_missing_reason": "row missing after rerun (17 d)",
+          "D_sp": [
+            null,
+            null
+          ]
+        }
+      },
+      "failed_steps": []
+    },
+    "counter": {
+      "start_device": "cuda",
+      "scene_device": "cuda",
+      "dropped": null,
+      "stopped_17i": null,
+      "cfg_check": {
+        "sh_degree": 3,
+        "eval": true,
+        "white_background": false,
+        "drop_reason": null,
+        "flags": []
+      },
+      "loaded_size_check": {
+        "scene": "counter",
+        "image_set": "images_2",
+        "resolution": 1,
+        "covered_pixels": 1705600,
+        "covered_views": 240,
+        "first_image": "DSCF5857.JPG",
+        "first_image_size": [
+          1558,
+          1038
+        ],
+        "loaded_size": [
+          1558,
+          1038
+        ],
+        "pixels": 1617204,
+        "views": 240,
+        "ok": true,
+        "reason": null
+      },
+      "ogc_sources": [
+        {
+          "session": "S2",
+          "ogc_source": "url"
+        }
+      ],
+      "sessions": [
+        {
+          "session": "S2",
+          "image": "py3.13.16|torch2.11.0+cu130|cuda13.0|cudnn92700|driver580.178.04",
+          "started": "2026-12-02T18:16:22"
+        }
+      ],
+      "processes": {
+        "j0_p0": {
+          "settled": true,
+          "outcome": "done",
+          "deferred": null,
+          "attempts": [
+            {
+              "attempt": 0,
+              "device": "cuda",
+              "session": "S2",
+              "image": "py3.13.16|torch2.11.0+cu130|cuda13.0|cudnn92700|driver580.178.04",
+              "kind": "first",
+              "oom": false,
+              "results_exist": true,
+              "primary_missing": false,
+              "after_results": false,
+              "deadline_cut": null,
+              "n_measured": null
+            }
+          ]
+        },
+        "j0_p1": {
+          "settled": true,
+          "outcome": "done",
+          "deferred": null,
+          "attempts": [
+            {
+              "attempt": 0,
+              "device": "cuda",
+              "session": "S2",
+              "image": "py3.13.16|torch2.11.0+cu130|cuda13.0|cudnn92700|driver580.178.04",
+              "kind": "first",
+              "oom": false,
+              "results_exist": true,
+              "primary_missing": false,
+              "after_results": false,
+              "deadline_cut": null,
+              "n_measured": null
+            }
+          ]
+        },
+        "j-1_p0": {
+          "settled": true,
+          "outcome": "done",
+          "deferred": null,
+          "attempts": [
+            {
+              "attempt": 0,
+              "device": "cuda",
+              "session": "S2",
+              "image": "py3.13.16|torch2.11.0+cu130|cuda13.0|cudnn92700|driver580.178.04",
+              "kind": "first",
+              "oom": false,
+              "results_exist": true,
+              "primary_missing": false,
+              "after_results": false,
+              "deadline_cut": null,
+              "n_measured": null
+            }
+          ]
+        },
+        "j+1_p0": {
+          "settled": true,
+          "outcome": "done",
+          "deferred": null,
+          "attempts": [
+            {
+              "attempt": 0,
+              "device": "cuda",
+              "session": "S2",
+              "image": "py3.13.16|torch2.11.0+cu130|cuda13.0|cudnn92700|driver580.178.04",
+              "kind": "first",
+              "oom": false,
+              "results_exist": true,
+              "primary_missing": false,
+              "after_results": false,
+              "deadline_cut": null,
+              "n_measured": null
+            }
+          ]
+        }
+      },
+      "deadline_cuts": [],
+      "rows_ok": [
+        "j+1_p0_c3dgs",
+        "j+1_p0_e10_cc",
+        "j+1_p0_e10_co",
+        "j+1_p0_e10_oc",
+        "j+1_p0_e10_oo",
+        "j+1_p0_ogc_gram",
+        "j-1_p0_c3dgs",
+        "j-1_p0_e10_cc",
+        "j-1_p0_e10_co",
+        "j-1_p0_e10_oc",
+        "j-1_p0_e10_oo",
+        "j-1_p0_ogc_gram",
+        "p0_c3dgs",
+        "p0_e10_cc",
+        "p0_e10_co",
+        "p0_e10_oc",
+        "p0_e10_oo",
+        "p0_ogc_gram",
+        "p1_c3dgs",
+        "p1_e10_cc",
+        "p1_e10_co",
+        "p1_e10_oc",
+        "p1_e10_oo",
+        "p1_ogc_gram",
+        "uncompressed"
+      ],
+      "missing_or_failed": [],
+      "unsettled_processes": [],
+      "deviations": [],
+      "per_scene_parts": {
+        "P1": {
+          "P": 0.3205973588890149,
+          "P_missing_reason": null,
+          "D_sp": [
+            0.44198926289876184,
+            0.4565842946370431
+          ]
+        },
+        "P2": {
+          "P": null,
+          "P_missing_reason": "row missing after rerun (17 d)",
+          "D_sp": [
+            null,
+            null
+          ]
+        },
+        "ogc_scalar_vs_ogc_plain": {
+          "P": null,
+          "P_missing_reason": "row missing after rerun (17 d)",
+          "D_sp": [
+            null,
+            null
+          ]
+        },
+        "ogc_plain_vs_c3dgs": {
+          "P": null,
+          "P_missing_reason": "row missing after rerun (17 d)",
+          "D_sp": [
+            null,
+            null
+          ]
+        }
+      },
+      "failed_steps": []
+    },
+    "kitchen": {
+      "start_device": "cuda",
+      "scene_device": "cuda",
+      "dropped": null,
+      "stopped_17i": null,
+      "cfg_check": {
+        "sh_degree": 3,
+        "eval": true,
+        "white_background": false,
+        "drop_reason": null,
+        "flags": []
+      },
+      "loaded_size_check": {
+        "scene": "kitchen",
+        "image_set": "images_2",
+        "resolution": 1,
+        "covered_pixels": 1707200,
+        "covered_views": 279,
+        "first_image": "DSCF0656.JPG",
+        "first_image_size": [
+          1558,
+          1039
+        ],
+        "loaded_size": [
+          1558,
+          1039
+        ],
+        "pixels": 1618762,
+        "views": 279,
+        "ok": true,
+        "reason": null
+      },
+      "ogc_sources": [
+        {
+          "session": "S2",
+          "ogc_source": "url"
+        }
+      ],
+      "sessions": [
+        {
+          "session": "S2",
+          "image": "py3.13.16|torch2.11.0+cu130|cuda13.0|cudnn92700|driver580.178.04",
+          "started": "2026-12-02T12:30:21"
+        }
+      ],
+      "processes": {
+        "j0_p0": {
+          "settled": true,
+          "outcome": "done",
+          "deferred": null,
+          "attempts": [
+            {
+              "attempt": 0,
+              "device": "cuda",
+              "session": "S2",
+              "image": "py3.13.16|torch2.11.0+cu130|cuda13.0|cudnn92700|driver580.178.04",
+              "kind": "first",
+              "oom": false,
+              "results_exist": true,
+              "primary_missing": false,
+              "after_results": false,
+              "deadline_cut": null,
+              "n_measured": null
+            }
+          ]
+        },
+        "j0_p1": {
+          "settled": true,
+          "outcome": "done",
+          "deferred": null,
+          "attempts": [
+            {
+              "attempt": 0,
+              "device": "cuda",
+              "session": "S2",
+              "image": "py3.13.16|torch2.11.0+cu130|cuda13.0|cudnn92700|driver580.178.04",
+              "kind": "first",
+              "oom": false,
+              "results_exist": true,
+              "primary_missing": false,
+              "after_results": false,
+              "deadline_cut": null,
+              "n_measured": null
+            }
+          ]
+        },
+        "j-1_p0": {
+          "settled": true,
+          "outcome": "done",
+          "deferred": null,
+          "attempts": [
+            {
+              "attempt": 0,
+              "device": "cuda",
+              "session": "S2",
+              "image": "py3.13.16|torch2.11.0+cu130|cuda13.0|cudnn92700|driver580.178.04",
+              "kind": "first",
+              "oom": false,
+              "results_exist": true,
+              "primary_missing": false,
+              "after_results": false,
+              "deadline_cut": null,
+              "n_measured": null
+            }
+          ]
+        },
+        "j+1_p0": {
+          "settled": true,
+          "outcome": "done",
+          "deferred": null,
+          "attempts": [
+            {
+              "attempt": 0,
+              "device": "cuda",
+              "session": "S2",
+              "image": "py3.13.16|torch2.11.0+cu130|cuda13.0|cudnn92700|driver580.178.04",
+              "kind": "first",
+              "oom": false,
+              "results_exist": true,
+              "primary_missing": false,
+              "after_results": false,
+              "deadline_cut": null,
+              "n_measured": null
+            }
+          ]
+        }
+      },
+      "deadline_cuts": [],
+      "rows_ok": [
+        "j+1_p0_c3dgs",
+        "j+1_p0_e10_cc",
+        "j+1_p0_e10_co",
+        "j+1_p0_e10_oc",
+        "j+1_p0_e10_oo",
+        "j+1_p0_ogc_gram",
+        "j-1_p0_c3dgs",
+        "j-1_p0_e10_cc",
+        "j-1_p0_e10_co",
+        "j-1_p0_e10_oc",
+        "j-1_p0_e10_oo",
+        "j-1_p0_ogc_gram",
+        "p0_c3dgs",
+        "p0_e10_cc",
+        "p0_e10_co",
+        "p0_e10_oc",
+        "p0_e10_oo",
+        "p0_ogc_gram",
+        "p1_c3dgs",
+        "p1_e10_cc",
+        "p1_e10_co",
+        "p1_e10_oc",
+        "p1_e10_oo",
+        "p1_ogc_gram",
+        "uncompressed"
+      ],
+      "missing_or_failed": [],
+      "unsettled_processes": [],
+      "deviations": [],
+      "per_scene_parts": {
+        "P1": {
+          "P": 0.4108099111344523,
+          "P_missing_reason": null,
+          "D_sp": [
+            0.6160405840192524,
+            0.6485857827322832
+          ]
+        },
+        "P2": {
+          "P": null,
+          "P_missing_reason": "row missing after rerun (17 d)",
+          "D_sp": [
+            null,
+            null
+          ]
+        },
+        "ogc_scalar_vs_ogc_plain": {
+          "P": null,
+          "P_missing_reason": "row missing after rerun (17 d)",
+          "D_sp": [
+            null,
+            null
+          ]
+        },
+        "ogc_plain_vs_c3dgs": {
+          "P": null,
+          "P_missing_reason": "row missing after rerun (17 d)",
+          "D_sp": [
+            null,
+            null
+          ]
+        }
+      },
+      "failed_steps": []
+    },
+    "room": {
+      "start_device": "cuda",
+      "scene_device": "cuda",
+      "dropped": null,
+      "stopped_17i": null,
+      "cfg_check": {
+        "sh_degree": 3,
+        "eval": true,
+        "white_background": false,
+        "drop_reason": null,
+        "flags": []
+      },
+      "loaded_size_check": {
+        "scene": "room",
+        "image_set": "images_2",
+        "resolution": 1,
+        "covered_pixels": 1705600,
+        "covered_views": 311,
+        "first_image": "DSCF4667.JPG",
+        "first_image_size": [
+          1557,
+          1038
+        ],
+        "loaded_size": [
+          1557,
+          1038
+        ],
+        "pixels": 1616166,
+        "views": 311,
+        "ok": true,
+        "reason": null
+      },
+      "ogc_sources": [
+        {
+          "session": "S2",
+          "ogc_source": "url"
+        }
+      ],
+      "sessions": [
+        {
+          "session": "S2",
+          "image": "py3.13.16|torch2.11.0+cu130|cuda13.0|cudnn92700|driver580.178.04",
+          "started": "2026-12-02T14:35:06"
+        }
+      ],
+      "processes": {
+        "j0_p0": {
+          "settled": true,
+          "outcome": "done",
+          "deferred": null,
+          "attempts": [
+            {
+              "attempt": 0,
+              "device": "cuda",
+              "session": "S2",
+              "image": "py3.13.16|torch2.11.0+cu130|cuda13.0|cudnn92700|driver580.178.04",
+              "kind": "first",
+              "oom": false,
+              "results_exist": true,
+              "primary_missing": false,
+              "after_results": false,
+              "deadline_cut": null,
+              "n_measured": null
+            }
+          ]
+        },
+        "j0_p1": {
+          "settled": true,
+          "outcome": "done",
+          "deferred": null,
+          "attempts": [
+            {
+              "attempt": 0,
+              "device": "cuda",
+              "session": "S2",
+              "image": "py3.13.16|torch2.11.0+cu130|cuda13.0|cudnn92700|driver580.178.04",
+              "kind": "first",
+              "oom": false,
+              "results_exist": true,
+              "primary_missing": false,
+              "after_results": false,
+              "deadline_cut": null,
+              "n_measured": null
+            }
+          ]
+        },
+        "j-1_p0": {
+          "settled": true,
+          "outcome": "done",
+          "deferred": null,
+          "attempts": [
+            {
+              "attempt": 0,
+              "device": "cuda",
+              "session": "S2",
+              "image": "py3.13.16|torch2.11.0+cu130|cuda13.0|cudnn92700|driver580.178.04",
+              "kind": "first",
+              "oom": false,
+              "results_exist": true,
+              "primary_missing": false,
+              "after_results": false,
+              "deadline_cut": null,
+              "n_measured": null
+            }
+          ]
+        },
+        "j+1_p0": {
+          "settled": true,
+          "outcome": "done",
+          "deferred": null,
+          "attempts": [
+            {
+              "attempt": 0,
+              "device": "cuda",
+              "session": "S2",
+              "image": "py3.13.16|torch2.11.0+cu130|cuda13.0|cudnn92700|driver580.178.04",
+              "kind": "first",
+              "oom": false,
+              "results_exist": true,
+              "primary_missing": false,
+              "after_results": false,
+              "deadline_cut": null,
+              "n_measured": null
+            }
+          ]
+        }
+      },
+      "deadline_cuts": [],
+      "rows_ok": [
+        "j+1_p0_c3dgs",
+        "j+1_p0_e10_cc",
+        "j+1_p0_e10_co",
+        "j+1_p0_e10_oc",
+        "j+1_p0_e10_oo",
+        "j+1_p0_ogc_gram",
+        "j-1_p0_c3dgs",
+        "j-1_p0_e10_cc",
+        "j-1_p0_e10_co",
+        "j-1_p0_e10_oc",
+        "j-1_p0_e10_oo",
+        "j-1_p0_ogc_gram",
+        "p0_c3dgs",
+        "p0_e10_cc",
+        "p0_e10_co",
+        "p0_e10_oc",
+        "p0_e10_oo",
+        "p0_ogc_gram",
+        "p1_c3dgs",
+        "p1_e10_cc",
+        "p1_e10_co",
+        "p1_e10_oc",
+        "p1_e10_oo",
+        "p1_ogc_gram",
+        "uncompressed"
+      ],
+      "missing_or_failed": [],
+      "unsettled_processes": [],
+      "deviations": [],
+      "per_scene_parts": {
+        "P1": {
+          "P": 0.3883489812698771,
+          "P_missing_reason": null,
+          "D_sp": [
+            0.5379669971955146,
+            0.5492944961939088
+          ]
+        },
+        "P2": {
+          "P": null,
+          "P_missing_reason": "row missing after rerun (17 d)",
+          "D_sp": [
+            null,
+            null
+          ]
+        },
+        "ogc_scalar_vs_ogc_plain": {
+          "P": null,
+          "P_missing_reason": "row missing after rerun (17 d)",
+          "D_sp": [
+            null,
+            null
+          ]
+        },
+        "ogc_plain_vs_c3dgs": {
+          "P": null,
+          "P_missing_reason": "row missing after rerun (17 d)",
+          "D_sp": [
+            null,
+            null
+          ]
+        }
+      },
+      "failed_steps": []
+    }
+  },
+  "session": "S2"
+}

@@ -1,0 +1,180 @@
+{
+ "note": "E10 bundles (PREREG_GN.md Amendment 22), stored byte for byte from the zip entries (kaggle/gn_*/** -text); data only. bundle_sha256 is the zip's sha256 as found at F:\\ before the ingest.",
+ "pin": "7a72fded73fdd339c61bcee7d48e9cd444afd157",
+ "bundles": {
+  "S1": {
+   "zip_name": "E10_bundle_S1.zip",
+   "bundle_sha256": "4007ab9a44685853ce0320e05f8e9ff44331e81983e24e7786f4b11934caeeb1",
+   "bundle_bytes": 393206,
+   "files": {
+    "gn10/gn10_r40_drjohnson.json": {
+     "bytes": 13091,
+     "sha256": "5a1bdbd98f54e9de5f704c8382a6769fd85a40f8aa7a6f1c94b887897fe7ba1b"
+    },
+    "gn10/gn10_r40_playroom.json": {
+     "bytes": 13106,
+     "sha256": "324ef3498e20ac223869f339d731100b6735b6e3351fabd0bfea5fbb28cfbd98"
+    },
+    "gn10/gn10_r40_truck.json": {
+     "bytes": 13112,
+     "sha256": "8a501d2d141bec22691ebba6a93ad856586ae777ca429e9f50584517656884f4"
+    },
+    "gn10/gn5_attempt.json": {
+     "bytes": 96,
+     "sha256": "6bd30f294f6898710fe5c33ffd58fb6440b6fa685f287c264fe22f40bc145921"
+    },
+    "gn10/gn5_c3dgs_build.json": {
+     "bytes": 30291,
+     "sha256": "4a53ebd14cfce8e7fdf9340fc3ed57b4a66832d60f37164ec0db055a730801f2"
+    },
+    "gn10/gn5_env_S1.json": {
+     "bytes": 739,
+     "sha256": "7324075443742ec5908867285b6d7fa38426506db05538d64b41c13a0184da63"
+    },
+    "gn10/gn5_meta_drjohnson.json": {
+     "bytes": 672406,
+     "sha256": "8e023622ac33af0d1b7313c24d84a224a7090a9628be56a4046efe4da05cac4e"
+    },
+    "gn10/gn5_meta_playroom.json": {
+     "bytes": 640068,
+     "sha256": "0311a2bb26ef63f75fb2f8ad8e0ba12f6211598be1fb8072b41e018ca4079774"
+    },
+    "gn10/gn5_meta_truck.json": {
+     "bytes": 663905,
+     "sha256": "13d7fe52bae806f9f83dc5a5cfe4bcbb9e2de002e530c320bf3398c6fc78b8d6"
+    },
+    "gn10/gn5_ogc_preflight.json": {
+     "bytes": 1595,
+     "sha256": "7c265de53d3a690335c3615840c341ef080f44deb9fd59bb006e6c7be9e9e0a9"
+    },
+    "gn10/gn5_results_drjohnson.csv": {
+     "bytes": 118062,
+     "sha256": "014fe9c6da2efed33192aea9c38ccc6ad399a7c3032a1d144638196597a4d9fa"
+    },
+    "gn10/gn5_results_playroom.csv": {
+     "bytes": 116445,
+     "sha256": "a7e541a3d71c10743d21c92d01a454d06666910fce81dea504f3ab88930b8caa"
+    },
+    "gn10/gn5_results_truck.csv": {
+     "bytes": 117626,
+     "sha256": "26cbfa817eeaad4fea1132cef39e38cd1ff01693d74c18ff5429ff31a183d9f8"
+    },
+    "gn10/gn5_summary_S1.json": {
+     "bytes": 15342,
+     "sha256": "a874aa70097ad8bfff5119a5bda705c14739703e997cf163bf81cb7ce6946f2e"
+    },
+    "gn10/gn_e10_drjohnson_log_tail.json": {
+     "bytes": 7473,
+     "sha256": "b6334b3c79b2e1c65fcd960c7180aee45264403df212961c7951d925dfe255e0"
+    },
+    "gn10/gn_e10_playroom_log_tail.json": {
+     "bytes": 4926,
+     "sha256": "26974d4fd61603ff90cadd663fc351e4f6d7f88710c757ecec84051bfbfa47be"
+    },
+    "gn10/gn_e10_truck_log_tail.json": {
+     "bytes": 4938,
+     "sha256": "a9272ff76c85bf657d4cbf434481a64c2049b1e35bfb3fbc00549e738deed300"
+    },
+    "gn10/timings_S1.json": {
+     "bytes": 275,
+     "sha256": "8fafa19732612ca9c9f0266f2a9607060000a91e11d8532c508e360c3d140131"
+    }
+   }
+  },
+  "S2": {
+   "zip_name": "E10_bundle_S2.zip",
+   "bundle_sha256": "2e653c020ceca3dd0814de0863f13a48274e8f43b327460899872a9abaaf1ee2",
+   "bundle_bytes": 553981,
+   "files": {
+    "gn10/gn10_r40_bonsai.json": {
+     "bytes": 13060,
+     "sha256": "a36207d3fc5a9d137b66badfade491009767337ee51e584e26cd431ac220ead9"
+    },
+    "gn10/gn10_r40_counter.json": {
+     "bytes": 13093,
+     "sha256": "dc25b50240677a0572640148ec061dc28f5e5a69855f9ae9acdac01fb707596c"
+    },
+    "gn10/gn10_r40_kitchen.json": {
+     "bytes": 13090,
+     "sha256": "cfbbbe3f9d1081b591d40152d11cadcef9aba11c39c33778d28a9302ebe0e24a"
+    },
+    "gn10/gn10_r40_room.json": {
+     "bytes": 13090,
+     "sha256": "e59544374c3a5d98702b4abe4003af56b13daf023fb70d60428af9771883f191"
+    },
+    "gn10/gn5_attempt.json": {
+     "bytes": 96,
+     "sha256": "25c446799be6b8ac1f56bf2be86f20fc36dea66f94efb770adfc22e7679671a0"
+    },
+    "gn10/gn5_c3dgs_build.json": {
+     "bytes": 30291,
+     "sha256": "c6401d2913fe4d25e11426403dc1b8fe56bb39bee5f5349bd113857e4ae8543f"
+    },
+    "gn10/gn5_env_S2.json": {
+     "bytes": 739,
+     "sha256": "b1fb6a1e405ede222010dbfc675f036809ef369be0ab4f9616f6247940feb963"
+    },
+    "gn10/gn5_meta_bonsai.json": {
+     "bytes": 704277,
+     "sha256": "4822ae846495d301addac4b629ee5bad556e6398bdd36c894d0ffa8a0b19c0e5"
+    },
+    "gn10/gn5_meta_counter.json": {
+     "bytes": 647754,
+     "sha256": "066ae4344ae5e81a04c1bc4ce0af54b6411251d4de61bb8db9a310e4d97735b9"
+    },
+    "gn10/gn5_meta_kitchen.json": {
+     "bytes": 688353,
+     "sha256": "68d3bd04fb4619c0abc02422048a318e5b344a931c09dcfa0cdb2df2cc4b074f"
+    },
+    "gn10/gn5_meta_room.json": {
+     "bytes": 720442,
+     "sha256": "76ae5681d4cc55111e3c7d83a8408cec2142710df6e34f660ef70cde4a9ddea8"
+    },
+    "gn10/gn5_ogc_preflight.json": {
+     "bytes": 1595,
+     "sha256": "9805b7c29a93e9c68656e51acc2b999ec5a1f7aed98d9c7bfe2263f18b5c470c"
+    },
+    "gn10/gn5_results_bonsai.csv": {
+     "bytes": 120128,
+     "sha256": "714e2226573ce08bac1c78b5f3f6d0aad522dc4f256f0ece8301fc048997c5ed"
+    },
+    "gn10/gn5_results_counter.csv": {
+     "bytes": 116742,
+     "sha256": "be1a4a01a89a0b61f603c1888a8abcc2bdc6987d33d0d9973a07e180c4650c46"
+    },
+    "gn10/gn5_results_kitchen.csv": {
+     "bytes": 119351,
+     "sha256": "76c326801751224273548b963701bcba21981fd2faee15a75b4aac7f72aa5559"
+    },
+    "gn10/gn5_results_room.csv": {
+     "bytes": 121021,
+     "sha256": "6f6ab0d0c69cf0d3de2dd1f7b27bb6bb5ad8d6110376b26c81957f9449df1fa5"
+    },
+    "gn10/gn5_summary_S2.json": {
+     "bytes": 20415,
+     "sha256": "ee414bc7cdfedb62bb85d81f9ba4312f513fb175e2043102b372bc83c582d7e0"
+    },
+    "gn10/gn_e10_bonsai_log_tail.json": {
+     "bytes": 16814,
+     "sha256": "c90ca7fb49b8f01d8e49b469df2e4558772b0d95495fea56639f68ffac7499b7"
+    },
+    "gn10/gn_e10_counter_log_tail.json": {
+     "bytes": 16852,
+     "sha256": "f2083fa1586f54a4d827fd93b7162131300449628098614f99e1983974ec2cd3"
+    },
+    "gn10/gn_e10_kitchen_log_tail.json": {
+     "bytes": 16595,
+     "sha256": "d8273c72734f28694669c0f3ed9a212c019aaa0b80111f3ce3ddec794071e4ff"
+    },
+    "gn10/gn_e10_room_log_tail.json": {
+     "bytes": 16679,
+     "sha256": "1f85ab0e39095a1a01ffe7747ebe1127197e770ea7057743dcb3b923ac4db1aa"
+    },
+    "gn10/timings_S2.json": {
+     "bytes": 311,
+     "sha256": "1ce0c08656fc4714a466b54e16731aa970cb6441a49182c4e2856ab851e57da6"
+    }
+   }
+  }
+ }
+}
