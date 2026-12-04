@@ -6649,3 +6649,114 @@ Committed alone, after this section (`abf92ef1`) and its tools' output (`57e1844
   intervals anti-conservative. What stays conditional on OGC's seed 0: each scene's value, and so the counts of
   positive scenes (7 of 7, 4 of 7, 5 of 7), which no rule uses; and the `SE_noise` column beside the table, which
   holds no OGC colour-VQ seed variation on contrasts among O-label cells (E29).
+
+## 35. E29's break-even: how large OGC's colour-VQ seed noise would have to be to change each decision that uses the seed pair's noise (post hoc, report only, declared before computing these) — declared 2026-12-05; no value below is computed yet
+
+**Declaration (2026-12-05), committed alone, before any value below is computed.** A **post hoc sensitivity, report
+only**, from committed bundles on the CPU: no run, no new BD value, and no registered verdict, test of record or claim's
+status can change through it. It replaces the OGC-seed check as scoped on 2026-12-04 (OGC's colour VQ at seeds 1-4 on the
+unfine-tuned rows only; HANDOFF "Section 34 review, E29 and E9 v7"), because the decisions E29 leaves closest to their
+bars are E6's and E7's, which are on fine-tuned rows (Dace's instruction, 2026-12-04).
+
+**Why.** E29 (`paper/CLAIMS.md`; section 34): OGC's colour VQ ran at its own default seed 0 in every process, so every
+noise measured from the j = 0 seed pair holds no OGC colour-VQ seed variation. Call that variation's SD, in protocol ii's
+PSNR at one point of one OGC row, sigma_O. This section asks, for each decision that uses such noise, how large sigma_O
+would have to be to change it (its break-even), and sets that beside a proxy for sigma_O measured on the same pipeline.
+
+**What has already been seen (disclosure).** This is not a blind analysis.
+- Every input of the break-even values is printed: `P_bar`, `SD_pool` and n of E5's P1 and P2 and E6's P_FT (sections 19,
+  21 and 25), the leave-one-out cases (section 22 a), and E7's `Δ_bar`, `SD_pool`, `SD_BD`, the exploratory sensitivity's
+  `SD_pool` and the replicate's across-scene SD (section 26). While drafting this note Claude checked the break-even
+  algebra by hand on section 25's printed inputs for P1, P2 and P_FT; no other break-even value was computed.
+- Each scene's P and Δ is printed (sections 19, 21 and 26), so the count distances below were computable by hand; none was
+  computed.
+- The proxy's inputs, the single rows' protocol ii PSNR in both j = 0 processes, are not printed in FINDINGS (a search for
+  the seed-1 processes finds only bytes and timings) and have not been tabulated; no proxy value has been computed.
+- Section 34 and E29's row state one fact the proxy rests on: in E10, OGC's side is equal between the j = 0 processes
+  seeded 0 and 1 on all seven scenes.
+- The question and the decision rule below were set by Dace after reading E29's margins (`paper/CLAIMS.md`, `76b22016`).
+
+**The decisions.** Every decision E29 classes as using within-scene seed-pair noise (HANDOFF "Section 34 review, E29 and
+E9 v7"; CLAIMS' E29 lines), each with its registered standard error and, where it differs, the standard error in the
+form that matches one seed-0 curve per scene, `SD_pool` / sqrt(n) (section 25):
+1. **E5's P1, criterion 3** (`kaggle/PREREG_GN.md:2629`): r(`P_bar`) > 2 x r(`SE_noise`), `SE_noise` = `SD_pool` /
+   sqrt(2 n); also with `SD_pool` / sqrt(n).
+2. **E5's P2, criterion 3:** the same.
+3. **E6's P_FT, criterion 3** (`kaggle/PREREG_GN.md:3533`): the same, on the fine-tuned rows.
+4. **E6's leave-one-out** (section 22 a, descriptive): criterion 3 with each scene left out in turn (n = 6, that case's own
+   `SD_pool`), both forms.
+5. **E7's tests of record** (`kaggle/PREREG_GN.md:4045`-`4073`): both primaries' superiority and equivalence families with
+   `SE` = `SD_pool` / sqrt(n) (one form only); the decision is the pair of outcomes, each "equivalent; not superior".
+   Reported beside it, as a component that cannot change an outcome by itself because Δ_refit's count fails: Δ_refit's
+   superiority criterion 3 (3.612 against 2.841, section 26).
+6. **E7's robustness reading** (`kaggle/PREREG_GN.md:4091`): the same tests with `SE_BD` = sqrt(2) x `SD_BD` / sqrt(n); the
+   decision is the pair of outcomes, and with 5 the fragile flag.
+7. **E7's exploratory sensitivity** (declared at `c95c369f`; section 26): drjohnson's j = 0 pair out of the noise pooling,
+   6 degrees of freedom.
+8. **E7's replicate reading** (section 26, "Post-hoc observations"): `SE` = the replicate pair's across-scene SD / sqrt(n),
+   n - 1 degrees of freedom.
+
+Not included: R33's `SE_s` (classed mixed in E29), the scene-spread readings (between-scene), and the report-only
+replications (E6's P1 replicated, E7's g.4), which decide nothing.
+
+**How sigma_O enters.** As an extra per-measurement variance (Dace's default): wherever a decision's standard error is
+built from a per-measurement SD (`SD_pool`, `SD_BD` or the replicate's SD), it is built instead from sqrt(SD^2 + k x
+sigma_O^2), with the same divisor and every other input as registered (`P_bar`, `Δ_bar`, each scene's value, the counts,
+the critical values, Holm's orders and the rounding to 9 decimals where the registered rule rounds):
+- **k = 1** where the paired difference holds one OGC row: P1 (`ogc_gram` - `c3dgs`), P_FT and its leave-one-out cases
+  (`ogc_gram_ft` - `c3dgs_ft`).
+- **k = 2** where it holds two: P2 (`ogc_gram` - `ogc_scalar`), and E7's primaries ((`ogc_gram_ft_g` - `c3dgs_ft_g`) -
+  (`ogc_gram_ft` - `c3dgs_ft`), Δ_cb the same with CG and G), in readings 5, 7 and 8. **Assumption, named:** k = 2 treats
+  the two OGC rows' seed effects as independent. They are not: P2's two rows run OGC's Lloyd from the same seed on the same
+  splats, and E7's arms fine-tune the same OGC codebook (CLAIMS group H's E29 line). A positive correlation lowers the
+  extra variance, so k = 2 gives the smaller, more cautious break-even.
+- **`SE_BD`:** `SD_BD` is one arm's BD noise and each arm's BD holds one OGC row, so `SE_BD` becomes sqrt(2) x sqrt(`SD_BD`^2
+  + sigma_O^2) / sqrt(n). **Assumption, named:** a j = 0 point's sigma_O stands for the BD's, Amendment 17 d's reading for
+  `SE_noise`.
+
+**The break-even.** For each decision and standard-error form, sigma_O* is the smallest sigma_O >= 0 at which the decision
+differs from its value at sigma_O = 0. For a criterion r(bar) > c x r(SE) with SE = sqrt(SD^2 + k x sigma_O^2) / sqrt(a x
+n) (a = 2 for sqrt(2 n), 1 for sqrt(n)), sigma_O* = sqrt((a x n x (bar / c)^2 - SD^2) / k), the rounding aside; the script
+checks it against a bisection on the registered, rounded comparison. For E7's Holm families it is found numerically, by
+bisection on the registered outcome functions with the inflated standard error, each family's order recomputed at every
+sigma_O. A decision that no sigma_O can change (more noise cannot pass a failed criterion) has no
+break-even, and is reported so. At sigma_O = 0 the script must reproduce every registered value it uses (`P_bar`, `Δ_bar`,
+`SD_pool`, `SD_BD`, the standard errors, the statistics and the outcomes) from the bundles, or it stops.
+
+**The proxy for sigma_O.** C3DGS's own colour-VQ seed SD from the j = 0 seed pair, measured on the matching pipeline: the
+C3DGS row varies with C3DGS's VQ seed and the geometry (and the fine-tuning), the OGC row with the geometry (and the
+fine-tuning) only. Per scene, with x_p a row's protocol ii PSNR in the j = 0 process seeded p, a row's pair variance is
+(x_0 - x_1)^2 / 2, and proxy^2 = the C3DGS row's pair variance minus the OGC row's. Pooled: the mean over the scenes of
+the C3DGS row's pair variance minus the same mean for the OGC row. The proxy is sqrt(proxy^2), reported as 0, flagged,
+where proxy^2 <= 0 (each scene has one degree of freedom, so a negative value can occur by chance).
+- **Unfine-tuned:** rows `c3dgs` and `ogc_gram`, in E5 (`kaggle/gn_e5/S1/gn5/`, `S2/gn5/`, `S3/gn5/`) and in E10
+  (`kaggle/gn_e10/S1/gn10/`, `S2/gn10/`): per scene and pooled for each, and pooled over both (14 scene pairs), the
+  matching proxy for E5's decisions.
+- **Fine-tuned:** rows `c3dgs_ft` and `ogc_gram_ft` in E6 part (b) (`kaggle/gn_e6/S1/gn6/`, `S2/gn6/`, `S3/gn6/`): per
+  scene and pooled, the matching proxy for E6's and E7's decisions.
+- **Assumptions, named:** the geometry's (and the fine-tuning's) noise is similar in the two rows, so the difference
+  isolates the VQ seed's share; C3DGS's colour-VQ seed SD stands for OGC's, though the two VQs differ (C3DGS's
+  importance-weighted k-means, OGC's Gram-metric Lloyd); E5 and E10 ran at different commits and Kaggle images (section
+  34) and are pooled because both are unfine-tuned.
+
+**The counts (descriptive, no probability model).** For each count criterion, each scene's value in units of its
+decision's pooled per-measurement SD (`SD_pool`), and in units of sqrt(`SD_pool`^2 + k x proxy^2) with the matching
+pooled proxy: E5's P1 and P2 (7 of 7, 5 needed); E6's P_FT (6 of 7, 5 needed) and each leave-one-out case (5 needed of 6,
+with that case's own `SD_pool`); E7's Δ_refit superiority count (3 of 7 with `Δ_bar`'s sign, 5 needed; k = 2).
+
+**The decision rule (Dace's, stated before any value).** A targeted fine-tuned OGC-seed check is drafted only if the
+smallest break-even sigma_O is below 2 x its matching pooled proxy; otherwise no run, disclosure only. Applied as: the
+smallest sigma_O* over every decision above and both standard-error forms, against 2 x the pooled proxy that matches its
+decision (unfine-tuned for E5's, fine-tuned for E6's and E7's). Also reported: each decision's sigma_O* over its matching
+proxy, and whether the outcome would differ under the registered forms only, or with the smallest ratio in place of the
+smallest sigma_O*. If these readings disagree, all are reported and Dace decides. Either way no check is declared or
+drafted here: Dace reads the result first.
+
+**How it is read.** Post hoc and report only. A break-even is a property of the registered computation, not an estimate of
+sigma_O; the proxy is an indirect stand-in, with the assumptions above. Nothing here changes a registered verdict, a test
+of record or a claim's status.
+
+**Script:** `bench/gn/e29_breakeven.py` reads the committed bundles by explicit paths only (E5 S1-S3, E6 S1-S3, E7 S1-S11,
+E10 S1-S2), through the registered code (`e5`, `e5_verdict`, `e6`, `e7` and `e10`, and `check_s26`'s tests with their own
+degrees of freedom) with only the bundle folders made explicit, and writes its output to `kaggle/e29_breakeven/`. A test
+on synthetic inputs checks the break-even algebra, the bisection and the proxy.
