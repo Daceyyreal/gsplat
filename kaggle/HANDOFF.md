@@ -131,8 +131,9 @@ drop rules drop), CLAIMS E27-E29; E9 v5's item c withdrawn (v5's Holm design kep
 `4568e333..8bae0443`, then "Wrap-up after the push (2026-12-04)". The E10 audit table and its records are in the
 repository (`audits/e10_ingest_20261204/`, `35be98b8`, stored byte for byte under `0eebf1e3`), so `F:\e10_ingest_scratch\`
 can be deleted. **Later on 2026-12-04 Dace's five review items closed** ("Section 34 review, E29 and E9 v7 (2026-12-04, later)"):
-section 34's dated note (`e61bf4b1`), E29's scope in CLAIMS with the QUOTES row (`76b22016`), E9 v7 (`ac6448b9`, n = 12). **Next
-action: the push (on Dace's "no Kaggle session running"); then Dace decides whether the OGC-seed check runs.**
+section 34's dated note (`e61bf4b1`), E29's scope in CLAIMS with the QUOTES row (`76b22016`), E9 v7 (`ac6448b9`, n = 12);
+pushed `dd46f179..7835377a`, then its wrap-up. **Next action: Dace decides whether the OGC-seed check runs (the margins
+and its cost are in that entry); E9's open decisions are its draft's section 7.**
 
 ## Context and rules
 
@@ -7546,8 +7547,17 @@ unconfirmed (the note's statement in a is recorded as Dace's, as given).
   Earlier items stand (`F:\tmp_ziplist.txt`, `F:\gc_e10_ingest.out`, the probes, `F:\tmp_gate\`); keep
   `F:\pytest_tmp\flake_e3r_20261204\`.
 - **Open:** whether the OGC-seed check runs (Dace, after reading the classification's margins and the cost above).
-- **Push:** this session's commits after the ancestor check (fork `dd46f179` an ancestor of HEAD), fast-forward, on
-  Dace's "no Kaggle session running"; check with `git ls-remote fork bench/gn-vq`.
+- **Pushed:** `dd46f179..7835377a` to the fork's `bench/gn-vq`, fast-forward, after the ancestor check (`dd46f179` an
+  ancestor of HEAD), on Dace's "No Kaggle session is running"; the fork's head read back as `7835377a`. This wrap-up's
+  commit follows, pushed the same way (check: `git ls-remote fork bench/gn-vq`).
+- **Wrap-up checks (2026-12-04):** every gate collected 275 tests, 0 skipped, from `dd46f179` through `7835377a`, so
+  `35be98b8` changed no count: pytest collected nothing from `audits/`. The scratch folder against HEAD (sha256 of each
+  file against `git show HEAD:<path>`): all 15 files of the table and `audit_records/` equal their committed blobs; of
+  the rest, 48 files (the extracted bundles and the two copies of the analysis output) equal committed blobs and two
+  2-byte hook-test stand-ins (`hooktest/kaggle/gn_e10_scene.py`, `hooktest/kaggle/gn_e10/S1/a.csv`) have no
+  counterpart and hold nothing; the three references to the records (the top summary, "E10 ingest and analysis
+  (2026-12-04)" and the wrap-up's item 3) point at `audits/e10_ingest_20261204/`. **`F:\e10_ingest_scratch\` is safe to
+  delete** (Dace's to do).
 
 ### E7 blind dry run on the real bundles (2026-10-26; no code change, no commit of outputs)
 
