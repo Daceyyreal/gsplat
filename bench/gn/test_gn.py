@@ -9892,3 +9892,81 @@ def test_e10_mechanics_on_the_committed_bundles():
     assert r["ogc_seed_identity"] == {"ogc_side_equal_on_every_scene": True, "c3dgs_side_differs_on_every_scene": True}
     assert r["summary"]["r40_over_checklist_bound"] == ["drjohnson"]
     assert all(s["labels_survived_codebook_int8_values"] == [""] for s in r["scenes"].values())
+
+
+def test_e29_breakeven_algebra_bisection_proxy_and_counts_on_synthetic_inputs(tmp_path):
+    """bench/gn/e29_breakeven.py (FINDINGS section 35) on synthetic inputs only: criterion 3's closed-form break-even
+    equals the bisection on E5's registered, rounded rule in both standard-error forms and for k = 1 and 2, and a
+    criterion that fails already has none; a two-primary E7 record's first outcome change is the analytic TOST crossing
+    of the first primary in Holm's order; the proxy is the C3DGS row's pair variance minus the OGC row's, flagged when not
+    positive, a scene with a missing row left out, pooled as a difference of means; the distances; the explicit bundle
+    folders, and each loader's own ``bundle_dirs`` restored after."""
+    import e29_breakeven as eb
+    import e7
+
+    # criterion 3: closed form against the bisection on e5.criteria (rounded, strict)
+    P = {"a": 0.05, "b": 0.03, "c": 0.045, "d": -0.01, "e": 0.06, "f": 0.04, "g": 0.02}
+    n, p_bar = len(P), sum(P.values()) / len(P)
+    for sd in (0.01, 0.03):
+        for a in (2, 1):
+            for k in (1, 2):
+                decide = eb.crit3_decider(P, sd, k, math.sqrt(a * n))
+                closed, bis = eb.crit3_closed(p_bar, sd, n, a, k), eb.first_change(decide)
+                assert closed is not None and bis is not None and abs(closed - bis) < 1e-7, (sd, a, k, closed, bis)
+                assert decide(closed * (1 - 1e-6)) and not decide(closed * (1 + 1e-6))
+    assert eb.crit3_closed(0.001, 0.05, 7, 2, 1) is None
+    assert eb.first_change(eb.crit3_decider({"a": 0.001, "b": 0.0}, 0.05, 1, 2.0)) is None
+
+    # E7: equal SDs keep Holm's equivalence order (cb first, its m larger); the first change is cb's crossing at c_eq,1
+    refit = [-0.15, 0.01, 0.01, 0.005, 0.005, -0.01, -0.01]  # mean -0.02, 3 of 7 negative: not superior
+    cb = [0.05, 0.06, -0.03, 0.11, -0.05, 0.01, -0.094]  # mean 0.008
+    sd = 0.015
+
+    def part(vals):
+        return {"delta_bar": sum(vals) / len(vals), "per_scene": {f"s{i}": {"delta": v} for i, v in enumerate(vals)},
+                "noise": {"SD_pool": sd}}
+
+    V7 = {"primaries": {"refit": part(refit), "cb": part(cb)}, "n": 7, "incomplete_reasons": {"refit": [], "cb": []}}
+    dec = eb.e7_decider(V7, lambda kk, s: eb.inflate(sd, 2, s) / math.sqrt(7))
+    assert dec(0.0) == ("equivalent; not superior", "equivalent; not superior")
+    c1, c2 = e7.t_quantile(1 - e7.FAMILY_ALPHA / 2, 7), e7.t_quantile(1 - e7.FAMILY_ALPHA, 7)
+
+    def cross(bar, c):
+        return math.sqrt((((e7.DELTA - abs(bar)) * math.sqrt(7) / c) ** 2 - sd ** 2) / 2)
+
+    want = min(cross(sum(cb) / 7, c1), cross(sum(refit) / 7, c2))
+    got = eb.first_change(dec)
+    assert got is not None and abs(got - want) < 1e-7, (got, want)
+    assert dec(got * 1.000001) != dec(0.0)
+
+    # the proxy: per scene and pooled, a non-positive scene flagged, a scene with a missing row left out
+    ps = {"x": {(0, 0, "c3dgs"): 30.0, (0, 1, "c3dgs"): 30.2, (0, 0, "ogc_gram"): 31.0, (0, 1, "ogc_gram"): 31.1},
+          "y": {(0, 0, "c3dgs"): 28.0, (0, 1, "c3dgs"): 28.02, (0, 0, "ogc_gram"): 29.0, (0, 1, "ogc_gram"): 29.1},
+          "z": {(0, 0, "c3dgs"): 27.0, (0, 0, "ogc_gram"): 27.5}}
+    t = eb.proxy_table(ps, "c3dgs", "ogc_gram")
+    assert t["z"] is None
+    assert abs(t["x"]["c_pair_var"] - 0.02) < 1e-12 and abs(t["x"]["o_pair_var"] - 0.005) < 1e-12
+    assert abs(t["x"]["proxy"] - math.sqrt(0.015)) < 1e-9 and not t["x"]["nonpositive"]
+    assert abs(t["y"]["proxy2"] - (0.0002 - 0.005)) < 1e-12 and t["y"]["proxy"] == 0.0 and t["y"]["nonpositive"]
+    pl = eb.pooled(t)
+    assert pl["n_pairs"] == 2 and abs(pl["proxy2"] - (0.0101 - 0.005)) < 1e-12
+    assert abs(eb.pooled(t, {"w": t["x"]})["proxy2"] - ((0.02 + 0.0002 + 0.02) / 3 - 0.005)) < 1e-12
+
+    # the distances
+    d = eb.distances({"a": 0.03, "b": -0.01}, 0.01, 2, 0.005)
+    assert abs(d["a"]["in_SD_pool"] - 3.0) < 1e-12 and abs(d["b"]["in_SD_pool"] + 1.0) < 1e-12
+    assert abs(d["a"]["in_SD_pool_with_proxy"] - 0.03 / math.sqrt(0.0001 + 2 * 0.000025)) < 1e-12
+
+    # the explicit folders, and each loader's own bundle_dirs restored
+    rel = [[os.path.relpath(x, eb.REPO).replace(os.sep, "/") for x in dirs]
+           for dirs in (eb.E5_DIRS, eb.E6_DIRS, eb.E7_DIRS)]
+    assert rel == [[f"kaggle/gn_e5/S{i}/gn5" for i in (1, 2, 3)], [f"kaggle/gn_e6/S{i}/gn6" for i in (1, 2, 3)],
+                   [f"kaggle/gn_e7/S{i}/gn7" for i in range(1, 12)]]
+    old = e7.bundle_dirs
+    with eb.explicit_dirs(e7, [str(tmp_path)]):
+        assert e7.bundle_dirs("anything") == [str(tmp_path)]
+    assert e7.bundle_dirs is old
+    with pytest.raises(FileNotFoundError):
+        with eb.explicit_dirs(e7, [str(tmp_path / "missing")]):
+            pass
+    assert e7.bundle_dirs is old
