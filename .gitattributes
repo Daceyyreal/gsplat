@@ -5,3 +5,6 @@ kaggle/gn_*/** -text
 kaggle/*.ipynb text eol=lf
 # the local gate script: LF on every checkout (Git Bash runs it)
 kaggle/gate.sh text eol=lf
+# local audit records (scripts, reports, run summaries): stored byte for byte (no EOL conversion), as they were written
+# on Windows (some LF, some CRLF), so every clone holds the files the audit produced (audits/*/README.md)
+audits/** -text
