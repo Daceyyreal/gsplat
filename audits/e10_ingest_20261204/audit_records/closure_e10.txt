@@ -1,0 +1,106 @@
+closure at 7a72fded from ['kaggle/gn_e10_scene.py', 'kaggle/e10_run.py', 'kaggle/e10_cells.py', 'kaggle/e10_schur.py']: 55 files
+   bench/gn/batched.py
+   bench/gn/diagnostics.py
+   bench/gn/e2b.py
+   bench/gn/e2c.py
+   bench/gn/e3r.py
+   bench/gn/e4p.py
+   bench/gn/e4q.py
+   bench/gn/e5.py
+   bench/gn/e5_estimate.py
+   bench/gn/e5_verdict.py
+   bench/gn/e7.py
+   bench/gn/g1.py
+   bench/gn/g2.py
+   bench/gn/gn_metric.py
+   bench/gn/gn_vq.py
+   bench/gn/metric_store.py
+   bench/gn/ogc_derived.py
+   bench/gn/sh_basis.py
+   gsplat/__init__.py
+   kaggle/e10_cells.py
+   kaggle/e10_run.py
+   kaggle/e10_schur.py
+   kaggle/e3p_inria.py
+   kaggle/e3q_c3dgs.py
+   kaggle/e3q_c3dgs_run.py
+   kaggle/e3r_hooks.py
+   kaggle/e4p_hooks.py
+   kaggle/e4p_ogc.py
+   kaggle/e4q_hooks.py
+   kaggle/e5_data.py
+   kaggle/e5_hooks.py
+   kaggle/e5_scenes.py
+   kaggle/e7_hooks.py
+   kaggle/e7_scenes.py
+   kaggle/gn_e0_scene.py
+   kaggle/gn_e10_scene.py
+   kaggle/gn_e1_scene.py
+   kaggle/gn_e2_scene.py
+   kaggle/gn_e2b_scene.py
+   kaggle/gn_e2c_scene.py
+   kaggle/gn_e3p_scene.py
+   kaggle/gn_e3q_scene.py
+   kaggle/gn_e3r_scene.py
+   kaggle/gn_e4p_scene.py
+   kaggle/gn_e5p_scene.py
+   kaggle/tilequant_analysis.py
+   kaggle/tilequant_run3.py
+   kaggle/tilequant_run3_analysis.py
+   kaggle/tilequant_run4.py
+   kaggle/tilequant_run4_analysis.py
+   kaggle/tilequant_run5.py
+   kaggle/tilequant_run5_analysis.py
+   kaggle/tilequant_shn.py
+   kaggle/tilequant_shn_analysis.py
+   kaggle/tilequant_sweep.py
+dynamic-import / .py-naming sites:
+   ('kaggle/tilequant_sweep.py', 5, 'python kaggle/tilequant_sweep.py --scene garden \\')
+   ('kaggle/tilequant_sweep.py', 396, '"""Size of ``zip -r`` of the directory, as in benchmarks/compression/summarize_stats.py."""')
+   ('kaggle/e3r_hooks.py', 18, 'Patching ``compression.vq.compress_gaussians`` reaches ``compress.py``, which imports it by name when ``runpy``')
+   ('kaggle/e4p_ogc.py', 8, "- ``ensure_clone`` / ``load_vq``: the clone and its ``vq.py``, imported from the clone's path under the name")
+   ('kaggle/e4p_ogc.py', 13, '(``hosts/c3dgs_run.py:50-62``) on our unpacked 16 x 16 metric.')
+   ('kaggle/e4p_ogc.py', 19, "``gram.py``, ``shfit.py`` and ``run_exps.py --stage core`` with their evaluation, against Table 19's train row.")
+   ('kaggle/e4p_ogc.py', 24, 'python kaggle/e4p_ogc.py exact_gram --clone /tmp/ogc --ply P --sparse S --image_dir I --out A.pt --device cuda')
+   ('kaggle/e4p_ogc.py', 28, 'import importlib.util')
+   ('kaggle/e4p_ogc.py', 53, 'METRICS = ("gram", "scalar", "plain")  # their modes (vq.py:11, 22-29 at 49ccae72); "plain" is their identity')
+   ('kaggle/e4p_ogc.py', 61, '# third-party modules their gram.py / shfit.py / run_exps.py / evaluate.py / plugin.py import, and their pip names')
+   ('kaggle/e4p_ogc.py', 213, 'one, ``vq.py``: verified by its files\' tree)."""')
+   ('kaggle/e4p_ogc.py', 225, 'if not top and name.startswith("ogc-3dgs") and (".git" in dirnames or "vq.py" in filenames):')
+   ('kaggle/e4p_ogc.py', 235, '"""The extracted copy\'s root: the directory holding ``.git`` (or ``vq.py``), at most two levels down."""')
+   ('kaggle/e4p_ogc.py', 237, 'if ".git" in dirnames or "vq.py" in filenames:')
+   ('kaggle/e4p_ogc.py', 359, "``clone`` None: the caller computes OGC's rows with ``bench/gn/ogc_derived.py`` (e). Every attempt's outcome,")
+   ('kaggle/e4p_ogc.py', 397, '"""Their ``vq.py`` from the clone, as module ``ogc_vq`` (it imports only time, numpy and torch)."""')
+   ('kaggle/e4p_ogc.py', 398, 'path = os.path.join(clone, "vq.py")')
+   ('kaggle/e4p_ogc.py', 399, 'spec = importlib.util.spec_from_file_location("ogc_vq", path)')
+   ('kaggle/e4p_ogc.py', 400, 'mod = importlib.util.module_from_spec(spec)')
+   ('kaggle/e4p_ogc.py', 401, 'spec.loader.exec_module(mod)')
+   ('kaggle/e4p_ogc.py', 412, 'replaces ``"gram"`` with ``"scalar"`` or ``"plain"``, their other two modes (``vq.py:22-29``); None keeps it."""')
+   ('kaggle/e4p_ogc.py', 429, 'init = ("their own (points sampled in proportion to tr(G_i), vq.py:31-33)" if metric is None else')
+   ('kaggle/e4p_ogc.py', 430, '"their own (points sampled in proportion to the trace of the row\'s metric, vq.py:30-33)")')
+   ('kaggle/e4p_ogc.py', 434, 'if metric is not None:  # Amendment 17 h: "scalar" and "plain" build a second [n, 16, 16] float32 copy (vq.py:29)')
+   ('kaggle/e4p_ogc.py', 452, 'code = ("import importlib.util, json; print(\'OGC_MODS \' + json.dumps({m: importlib.util.find_spec(m) is not None "')
+   ('kaggle/e4p_ogc.py', 458, 'code = ("import json, importlib.metadata as md\\n"')
+   ('kaggle/e4p_ogc.py', 548, '"""Their released commands for Table 19\'s rows, as their README runs them: ``gram.py`` (statistics), ``shfit.py')
+   ('kaggle/e4p_ogc.py', 549, '--weighting S2 --lams 1e-3`` (the projection), ``run_exps.py --stage core`` (their evaluation). Then their')
+   ('kaggle/e4p_ogc.py', 552, 'for cmd in (f"{py} gram.py {scene} --device {device}",')
+   ('kaggle/e4p_ogc.py', 553, 'f"{py} shfit.py {scene} --weighting S2 --lams 1e-3 --device {device}",')
+   ('kaggle/e4p_ogc.py', 554, 'f"{py} run_exps.py {scene} --stage core --device {device}"):')
+   ('kaggle/e3q_c3dgs.py', 11, "- ``run_compress``: C3DGS's ``compress.py``, unchanged, through ``e3q_c3dgs_run.py`` (which records the process's")
+   ('kaggle/e3q_c3dgs.py', 15, "- ``npz_to_ply``: C3DGS's ``npz2ply.py``, which writes INRIA's 62-property layout that ``e3p_inria`` reads.")
+   ('kaggle/e3q_c3dgs.py', 93, '"import importlib, json\\n"')
+   ('kaggle/e3q_c3dgs.py', 97, '"        mod = importlib.import_module(m)\\n"')
+   ('kaggle/e3q_c3dgs.py', 166, 'built = "Building wheel for torch-scatter" in res["_text"] or "Running setup.py install for torch-scatter" in res["_text"]')
+   ('kaggle/e3q_c3dgs.py', 219, '"""One run of C3DGS\'s ``compress.py`` through ``wrapper``: its outputs and timings, the npz\'s size in bytes,')
+   ('kaggle/e3q_c3dgs.py', 221, 'E3r (Amendment 14) adds ``extra_args`` for ``compress.py`` (``--color_codebook_size``, ...), ``wrapper_args``')
+   ('kaggle/e3q_c3dgs.py', 252, '"""C3DGS\'s ``npz2ply.py``: the decoded model in INRIA\'s .ply layout."""')
+   ('kaggle/e3q_c3dgs.py', 253, 'res = run_command(f"{py} npz2ply.py {shlex.quote(npz)} --ply_file {shlex.quote(ply)}", cwd=c3dgs_dir,')
+   ('kaggle/e3q_c3dgs_run.py', 6, 'It executes ``compress.py`` with ``runpy`` as ``__main__``, exactly as ``python compress.py <arguments>`` would,')
+   ('kaggle/e3q_c3dgs_run.py', 40, 'import runpy')
+   ('kaggle/e3q_c3dgs_run.py', 302, 'runpy.run_path("compress.py", run_name="__main__")')
+   ('kaggle/tilequant_run4.py', 4, 'python kaggle/tilequant_run4.py --scene bonsai --mcmc_sh examples/benchmarks/compression/mcmc.sh \\')
+   ('kaggle/gn_e3p_scene.py', 4, 'python kaggle/gn_e3p_scene.py --scene bicycle --benchmark_sh examples/benchmarks/compression/mcmc.sh \\')
+   ('kaggle/gn_e3p_scene.py', 27, "protocol ii. The metric lives in ``bench/gn/metric_store.py``'s layout: one GPU copy (Amendment 12 a).")
+   ('kaggle/gn_e3p_scene.py', 233, 'import importlib.metadata as md')
+   ('kaggle/gn_e3p_scene.py', 385, '"metric_layout": "one device copy (bench/gn/metric_store.py)"})')
+   ('kaggle/tilequant_run5.py', 3, 'python kaggle/tilequant_run5.py --dataset mipnerf360 --scene bonsai \\')

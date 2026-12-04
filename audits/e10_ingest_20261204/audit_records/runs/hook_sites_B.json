@@ -1,0 +1,485 @@
+{
+ "paper/figs/appendix_tables.py:108": {
+  "calls": 76,
+  "hits": 0,
+  "runs": [
+   "appendix_tables"
+  ],
+  "examples": [],
+  "kinds": [
+   "fnmatch.filter",
+   "glob.glob",
+   "glob.iglob",
+   "os.scandir"
+  ]
+ },
+ "paper/figs/appendix_tables.py:130": {
+  "calls": 4,
+  "hits": 0,
+  "runs": [
+   "appendix_tables"
+  ],
+  "examples": [],
+  "kinds": [
+   "fnmatch.filter",
+   "glob.glob",
+   "glob.iglob",
+   "os.scandir"
+  ]
+ },
+ "paper/figs/appendix_tables.py:133": {
+  "calls": 4,
+  "hits": 0,
+  "runs": [
+   "appendix_tables"
+  ],
+  "examples": [],
+  "kinds": [
+   "fnmatch.filter",
+   "glob.glob",
+   "glob.iglob",
+   "os.scandir"
+  ]
+ },
+ "bench/gn/e4q.py:21": {
+  "calls": 307,
+  "hits": 16,
+  "runs": [
+   "appendix_tables",
+   "check_s20",
+   "check_s21",
+   "check_s23",
+   "check_s26",
+   "check_s27",
+   "check_s28",
+   "check_s29",
+   "check_s31",
+   "check_s32",
+   "check_s33",
+   "e5_verdict",
+   "e6_a",
+   "e6_b",
+   "e7",
+   "e7_make_all"
+  ],
+  "examples": [
+   "F:\\e10_audit\\B\\kaggle/gn_e10",
+   "F:\\e10_audit\\B\\kaggle/gn_e10",
+   "F:\\e10_audit\\B\\kaggle/gn_e10",
+   "F:\\e10_audit\\B\\kaggle/gn_e10",
+   "F:\\e10_audit\\B\\kaggle/gn_e10",
+   "F:\\e10_audit\\B\\kaggle/gn_e10",
+   "F:\\e10_audit\\B\\kaggle/gn_e10",
+   "F:\\e10_audit\\B\\kaggle/gn_e10",
+   "F:\\e10_audit\\B\\kaggle/gn_e10",
+   "F:\\e10_audit\\B\\kaggle/gn_e10",
+   "F:\\e10_audit\\B\\kaggle/gn_e10",
+   "F:\\e10_audit\\B\\kaggle/gn_e10",
+   "F:\\e10_audit\\B\\kaggle/gn_e10",
+   "F:\\e10_audit\\B\\kaggle/gn_e10",
+   "F:\\e10_audit\\B\\kaggle/gn_e10",
+   "F:\\e10_audit\\B\\kaggle/gn_e10"
+  ],
+  "kinds": [
+   "fnmatch.filter",
+   "glob.glob",
+   "glob.iglob",
+   "os.listdir",
+   "os.scandir"
+  ]
+ },
+ "bench/gn/check_s26.py:121": {
+  "calls": 12,
+  "hits": 0,
+  "runs": [
+   "appendix_tables",
+   "check_figs",
+   "check_s25",
+   "check_s26",
+   "check_s27",
+   "check_s28",
+   "check_s29",
+   "check_s31",
+   "check_s32",
+   "check_s33"
+  ],
+  "examples": [],
+  "kinds": [
+   "os.listdir"
+  ]
+ },
+ "bench/gn/check_s26.py:132": {
+  "calls": 110,
+  "hits": 0,
+  "runs": [
+   "appendix_tables",
+   "check_figs",
+   "check_s25",
+   "check_s26",
+   "check_s27",
+   "check_s28",
+   "check_s29",
+   "check_s31",
+   "check_s32",
+   "check_s33"
+  ],
+  "examples": [],
+  "kinds": [
+   "os.listdir"
+  ]
+ },
+ "bench/gn/bd_sensitivity.py:182": {
+  "calls": 8,
+  "hits": 0,
+  "runs": [
+   "bd_sensitivity"
+  ],
+  "examples": [],
+  "kinds": [
+   "os.listdir"
+  ]
+ },
+ "bench/gn/check_s26.py:203": {
+  "calls": 9,
+  "hits": 0,
+  "runs": [
+   "check_figs"
+  ],
+  "examples": [],
+  "kinds": [
+   "os.listdir"
+  ]
+ },
+ "bench/gn/check_s11.py:249": {
+  "calls": 4,
+  "hits": 0,
+  "runs": [
+   "check_s11"
+  ],
+  "examples": [],
+  "kinds": [
+   "fnmatch.filter",
+   "glob.glob",
+   "glob.iglob",
+   "os.scandir"
+  ]
+ },
+ "bench/gn/check_s12.py:218": {
+  "calls": 4,
+  "hits": 0,
+  "runs": [
+   "check_s12"
+  ],
+  "examples": [],
+  "kinds": [
+   "fnmatch.filter",
+   "glob.glob",
+   "glob.iglob",
+   "os.scandir"
+  ]
+ },
+ "bench/gn/check_s15.py:107": {
+  "calls": 4,
+  "hits": 0,
+  "runs": [
+   "check_s15"
+  ],
+  "examples": [],
+  "kinds": [
+   "fnmatch.filter",
+   "glob.glob",
+   "glob.iglob",
+   "os.scandir"
+  ]
+ },
+ "bench/gn/check_s15.py:297": {
+  "calls": 4,
+  "hits": 0,
+  "runs": [
+   "check_s15"
+  ],
+  "examples": [],
+  "kinds": [
+   "fnmatch.filter",
+   "glob.glob",
+   "glob.iglob",
+   "os.scandir"
+  ]
+ },
+ "bench/gn/e3r_memory.py:32": {
+  "calls": 57,
+  "hits": 3,
+  "runs": [
+   "check_s19",
+   "e5_feasibility",
+   "e6_feasibility"
+  ],
+  "examples": [
+   "F:\\e10_audit\\B\\kaggle/gn_e10",
+   "F:\\e10_audit\\B\\kaggle/gn_e10",
+   "F:\\e10_audit\\B\\kaggle/gn_e10"
+  ],
+  "kinds": [
+   "fnmatch.filter",
+   "glob.glob",
+   "glob.iglob",
+   "os.listdir",
+   "os.scandir"
+  ]
+ },
+ "bench/gn/e5_verdict.py:51": {
+  "calls": 7,
+  "hits": 0,
+  "runs": [
+   "check_s19",
+   "check_s20",
+   "check_s27",
+   "e5_verdict"
+  ],
+  "examples": [],
+  "kinds": [
+   "os.listdir"
+  ]
+ },
+ "bench/gn/e5_verdict.py:67": {
+  "calls": 21,
+  "hits": 0,
+  "runs": [
+   "check_s19",
+   "check_s20",
+   "check_s27",
+   "e5_verdict"
+  ],
+  "examples": [],
+  "kinds": [
+   "os.listdir"
+  ]
+ },
+ "bench/gn/e6.py:123": {
+  "calls": 4,
+  "hits": 0,
+  "runs": [
+   "check_s21",
+   "check_s23",
+   "e6_a",
+   "e6_b"
+  ],
+  "examples": [],
+  "kinds": [
+   "os.listdir"
+  ]
+ },
+ "bench/gn/e6.py:139": {
+  "calls": 20,
+  "hits": 0,
+  "runs": [
+   "check_s21",
+   "check_s23",
+   "e6_a",
+   "e6_b"
+  ],
+  "examples": [],
+  "kinds": [
+   "os.listdir"
+  ]
+ },
+ "bench/gn/check_s21.py:128": {
+  "calls": 2,
+  "hits": 0,
+  "runs": [
+   "check_s21"
+  ],
+  "examples": [],
+  "kinds": [
+   "os.scandir",
+   "os.walk"
+  ]
+ },
+ "bench/gn/check_s23.py:123": {
+  "calls": 2,
+  "hits": 0,
+  "runs": [
+   "check_s23"
+  ],
+  "examples": [],
+  "kinds": [
+   "os.scandir",
+   "os.walk"
+  ]
+ },
+ "bench/gn/check_s23.py:298": {
+  "calls": 2,
+  "hits": 0,
+  "runs": [
+   "check_s23"
+  ],
+  "examples": [],
+  "kinds": [
+   "os.listdir"
+  ]
+ },
+ "bench/gn/e7.py:389": {
+  "calls": 6,
+  "hits": 0,
+  "runs": [
+   "check_s26",
+   "e7",
+   "e7_make_all"
+  ],
+  "examples": [],
+  "kinds": [
+   "os.listdir"
+  ]
+ },
+ "bench/gn/e7.py:411": {
+  "calls": 66,
+  "hits": 0,
+  "runs": [
+   "check_s26",
+   "e7",
+   "e7_make_all"
+  ],
+  "examples": [],
+  "kinds": [
+   "os.listdir"
+  ]
+ },
+ "bench/gn/check_s26.py:565": {
+  "calls": 2,
+  "hits": 0,
+  "runs": [
+   "check_s26"
+  ],
+  "examples": [],
+  "kinds": [
+   "os.scandir",
+   "os.walk"
+  ]
+ },
+ "bench/gn/check_s29.py:70": {
+  "calls": 40,
+  "hits": 0,
+  "runs": [
+   "check_s29",
+   "check_s31",
+   "check_s32",
+   "check_s33"
+  ],
+  "examples": [],
+  "kinds": [
+   "fnmatch.filter",
+   "glob.glob",
+   "glob.iglob",
+   "os.scandir"
+  ]
+ },
+ "bench/gn/check_s29.py:71": {
+  "calls": 16,
+  "hits": 0,
+  "runs": [
+   "check_s29",
+   "check_s31",
+   "check_s32",
+   "check_s33"
+  ],
+  "examples": [],
+  "kinds": [
+   "fnmatch.filter",
+   "glob.glob",
+   "glob.iglob",
+   "os.scandir"
+  ]
+ },
+ "bench/gn/check_s29.py:72": {
+  "calls": 16,
+  "hits": 0,
+  "runs": [
+   "check_s29",
+   "check_s31",
+   "check_s32",
+   "check_s33"
+  ],
+  "examples": [],
+  "kinds": [
+   "fnmatch.filter",
+   "glob.glob",
+   "glob.iglob",
+   "os.scandir"
+  ]
+ },
+ "bench/gn/check_s30.py:101": {
+  "calls": 104,
+  "hits": 0,
+  "runs": [
+   "check_s30"
+  ],
+  "examples": [],
+  "kinds": [
+   "fnmatch.filter",
+   "glob.glob",
+   "glob.iglob",
+   "os.scandir"
+  ]
+ },
+ "paper/tex/check_tex.py:249": {
+  "calls": 4,
+  "hits": 0,
+  "runs": [
+   "check_tex"
+  ],
+  "examples": [],
+  "kinds": [
+   "fnmatch.filter",
+   "glob.glob",
+   "glob.iglob",
+   "os.scandir"
+  ]
+ },
+ "kaggle/e3p_inria.py:38": {
+  "calls": 58,
+  "hits": 3,
+  "runs": [
+   "e6_estimate",
+   "e7_estimate",
+   "e8_estimate_draft"
+  ],
+  "examples": [
+   "F:\\e10_audit\\B\\kaggle/gn_e10",
+   "F:\\e10_audit\\B\\kaggle/gn_e10",
+   "F:\\e10_audit\\B\\kaggle/gn_e10"
+  ],
+  "kinds": [
+   "fnmatch.filter",
+   "glob.glob",
+   "glob.iglob",
+   "os.listdir",
+   "os.scandir"
+  ]
+ },
+ "paper/figs/figdata.py:159": {
+  "calls": 10,
+  "hits": 0,
+  "runs": [
+   "e7_make_all",
+   "f1_rd_curves",
+   "f2_p1_decomposition",
+   "f4_ac_refit",
+   "f5_codewords"
+  ],
+  "examples": [],
+  "kinds": [
+   "Path.glob"
+  ]
+ },
+ "kaggle/drafts/e9_dl3dv_power_draft.py:23": {
+  "calls": 8,
+  "hits": 0,
+  "runs": [
+   "e9_dl3dv_power_draft"
+  ],
+  "examples": [],
+  "kinds": [
+   "os.listdir"
+  ]
+ }
+}

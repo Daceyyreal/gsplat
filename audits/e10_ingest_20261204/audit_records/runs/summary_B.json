@@ -1,0 +1,426 @@
+[
+ {
+  "name": "check_s11",
+  "argv": [
+   "bench/gn/check_s11.py"
+  ],
+  "rc": 0,
+  "seconds": 0.2
+ },
+ {
+  "name": "check_s12",
+  "argv": [
+   "bench/gn/check_s12.py"
+  ],
+  "rc": 0,
+  "seconds": 0.4
+ },
+ {
+  "name": "check_s13",
+  "argv": [
+   "bench/gn/check_s13.py"
+  ],
+  "rc": 0,
+  "seconds": 0.4
+ },
+ {
+  "name": "check_s14",
+  "argv": [
+   "bench/gn/check_s14.py"
+  ],
+  "rc": 0,
+  "seconds": 0.2
+ },
+ {
+  "name": "check_s15",
+  "argv": [
+   "bench/gn/check_s15.py"
+  ],
+  "rc": 0,
+  "seconds": 0.5
+ },
+ {
+  "name": "check_s16",
+  "argv": [
+   "bench/gn/check_s16.py"
+  ],
+  "rc": 0,
+  "seconds": 0.5
+ },
+ {
+  "name": "check_s17",
+  "argv": [
+   "bench/gn/check_s17.py"
+  ],
+  "rc": 0,
+  "seconds": 0.6
+ },
+ {
+  "name": "check_s18",
+  "argv": [
+   "bench/gn/check_s18.py"
+  ],
+  "rc": 0,
+  "seconds": 0.2
+ },
+ {
+  "name": "check_s19",
+  "argv": [
+   "bench/gn/check_s19.py"
+  ],
+  "rc": 0,
+  "seconds": 4.6
+ },
+ {
+  "name": "check_s20",
+  "argv": [
+   "bench/gn/check_s20.py"
+  ],
+  "rc": 0,
+  "seconds": 3.2
+ },
+ {
+  "name": "check_s21",
+  "argv": [
+   "bench/gn/check_s21.py"
+  ],
+  "rc": 0,
+  "seconds": 2.6
+ },
+ {
+  "name": "check_s22",
+  "argv": [
+   "bench/gn/check_s22.py"
+  ],
+  "rc": 0,
+  "seconds": 0.3
+ },
+ {
+  "name": "check_s23",
+  "argv": [
+   "bench/gn/check_s23.py"
+  ],
+  "rc": 0,
+  "seconds": 2.4
+ },
+ {
+  "name": "check_s24",
+  "argv": [
+   "bench/gn/check_s24.py"
+  ],
+  "rc": 0,
+  "seconds": 0.3
+ },
+ {
+  "name": "check_s25",
+  "argv": [
+   "bench/gn/check_s25.py"
+  ],
+  "rc": 0,
+  "seconds": 2.0
+ },
+ {
+  "name": "check_s26",
+  "argv": [
+   "bench/gn/check_s26.py"
+  ],
+  "rc": 0,
+  "seconds": 12.2
+ },
+ {
+  "name": "check_s27",
+  "argv": [
+   "bench/gn/check_s27.py"
+  ],
+  "rc": 0,
+  "seconds": 4.7
+ },
+ {
+  "name": "check_s28",
+  "argv": [
+   "bench/gn/check_s28.py"
+  ],
+  "rc": 0,
+  "seconds": 4.4
+ },
+ {
+  "name": "check_s29",
+  "argv": [
+   "bench/gn/check_s29.py"
+  ],
+  "rc": 0,
+  "seconds": 5.3
+ },
+ {
+  "name": "check_s30",
+  "argv": [
+   "bench/gn/check_s30.py"
+  ],
+  "rc": 0,
+  "seconds": 0.7
+ },
+ {
+  "name": "check_s31",
+  "argv": [
+   "bench/gn/check_s31.py"
+  ],
+  "rc": 0,
+  "seconds": 5.0
+ },
+ {
+  "name": "check_s32",
+  "argv": [
+   "bench/gn/check_s32.py"
+  ],
+  "rc": 0,
+  "seconds": 6.7
+ },
+ {
+  "name": "check_s33",
+  "argv": [
+   "bench/gn/check_s33.py"
+  ],
+  "rc": 0,
+  "seconds": 6.1
+ },
+ {
+  "name": "e5_verdict",
+  "argv": [
+   "bench/gn/e5_verdict.py",
+   "kaggle/gn_e5",
+   "--out",
+   "C:/Users/Dace/AppData/Local/Temp/claude/s/680029319314/scratchpad/audit_runs\\B\\out/gn5_verdict.json"
+  ],
+  "rc": 0,
+  "seconds": 3.2
+ },
+ {
+  "name": "e6_b",
+  "argv": [
+   "bench/gn/e6.py",
+   "b",
+   "kaggle/gn_e6",
+   "--out",
+   "C:/Users/Dace/AppData/Local/Temp/claude/s/680029319314/scratchpad/audit_runs\\B\\out/gn6_verdict_b.json"
+  ],
+  "rc": 0,
+  "seconds": 2.3
+ },
+ {
+  "name": "e6_a",
+  "argv": [
+   "bench/gn/e6.py",
+   "a",
+   "kaggle/gn_e6",
+   "--out",
+   "C:/Users/Dace/AppData/Local/Temp/claude/s/680029319314/scratchpad/audit_runs\\B\\out/gn6_reader_a.json"
+  ],
+  "rc": 0,
+  "seconds": 2.3
+ },
+ {
+  "name": "e7",
+  "argv": [
+   "bench/gn/e7.py",
+   "kaggle/gn_e7",
+   "--out",
+   "C:/Users/Dace/AppData/Local/Temp/claude/s/680029319314/scratchpad/audit_runs\\B\\out/gn7_verdict.json"
+  ],
+  "rc": 0,
+  "seconds": 4.3
+ },
+ {
+  "name": "bd_sensitivity",
+  "argv": [
+   "bench/gn/bd_sensitivity.py",
+   "--out",
+   "C:/Users/Dace/AppData/Local/Temp/claude/s/680029319314/scratchpad/audit_runs\\B\\out/bd_sensitivity.json"
+  ],
+  "rc": 0,
+  "seconds": 1.0
+ },
+ {
+  "name": "e3p_estimate",
+  "argv": [
+   "bench/gn/e3p_estimate.py"
+  ],
+  "rc": 0,
+  "seconds": 0.1
+ },
+ {
+  "name": "e3r_estimate",
+  "argv": [
+   "bench/gn/e3r_estimate.py"
+  ],
+  "rc": 0,
+  "seconds": 0.1
+ },
+ {
+  "name": "e4q_estimate",
+  "argv": [
+   "bench/gn/e4q_estimate.py"
+  ],
+  "rc": 0,
+  "seconds": 0.1
+ },
+ {
+  "name": "e5_estimate",
+  "argv": [
+   "bench/gn/e5_estimate.py"
+  ],
+  "rc": 0,
+  "seconds": 0.2
+ },
+ {
+  "name": "e5_feasibility",
+  "argv": [
+   "bench/gn/e5_feasibility.py"
+  ],
+  "rc": 0,
+  "seconds": 2.5
+ },
+ {
+  "name": "e6_estimate",
+  "argv": [
+   "bench/gn/e6_estimate.py"
+  ],
+  "rc": 0,
+  "seconds": 2.2
+ },
+ {
+  "name": "e6_feasibility",
+  "argv": [
+   "bench/gn/e6_feasibility.py"
+  ],
+  "rc": 0,
+  "seconds": 2.7
+ },
+ {
+  "name": "e7_estimate",
+  "argv": [
+   "bench/gn/e7_estimate.py"
+  ],
+  "rc": 0,
+  "seconds": 2.3
+ },
+ {
+  "name": "e8_estimate_draft",
+  "argv": [
+   "kaggle/drafts/e8_estimate_draft.py"
+  ],
+  "rc": 0,
+  "seconds": 2.4
+ },
+ {
+  "name": "e9_dl3dv_power_draft",
+  "argv": [
+   "kaggle/drafts/e9_dl3dv_power_draft.py"
+  ],
+  "rc": 0,
+  "seconds": 2.3
+ },
+ {
+  "name": "e9_v3_cost_draft",
+  "argv": [
+   "kaggle/drafts/e9_v3_cost_draft.py"
+  ],
+  "rc": 0,
+  "seconds": 0.1
+ },
+ {
+  "name": "e9_spearman_power_draft",
+  "argv": [
+   "kaggle/drafts/e9_spearman_power_draft.py"
+  ],
+  "rc": 0,
+  "seconds": 20.2
+ },
+ {
+  "name": "f1_rd_curves",
+  "argv": [
+   "paper/figs/f1_rd_curves.py"
+  ],
+  "rc": 0,
+  "seconds": 5.8
+ },
+ {
+  "name": "f2_p1_decomposition",
+  "argv": [
+   "paper/figs/f2_p1_decomposition.py"
+  ],
+  "rc": 0,
+  "seconds": 1.1
+ },
+ {
+  "name": "f4_ac_refit",
+  "argv": [
+   "paper/figs/f4_ac_refit.py"
+  ],
+  "rc": 0,
+  "seconds": 1.2
+ },
+ {
+  "name": "f5_codewords",
+  "argv": [
+   "paper/figs/f5_codewords.py"
+  ],
+  "rc": 0,
+  "seconds": 1.2
+ },
+ {
+  "name": "t1_e5_primaries",
+  "argv": [
+   "paper/figs/t1_e5_primaries.py"
+  ],
+  "rc": 0,
+  "seconds": 0.2
+ },
+ {
+  "name": "t2_e6_pft",
+  "argv": [
+   "paper/figs/t2_e6_pft.py"
+  ],
+  "rc": 0,
+  "seconds": 0.2
+ },
+ {
+  "name": "t3_e6_part_a",
+  "argv": [
+   "paper/figs/t3_e6_part_a.py"
+  ],
+  "rc": 0,
+  "seconds": 0.2
+ },
+ {
+  "name": "e7_make_all",
+  "argv": [
+   "paper/figs/e7_make_all.py"
+  ],
+  "rc": 0,
+  "seconds": 9.4
+ },
+ {
+  "name": "appendix_tables",
+  "argv": [
+   "paper/figs/appendix_tables.py"
+  ],
+  "rc": 0,
+  "seconds": 6.9
+ },
+ {
+  "name": "check_figs",
+  "argv": [
+   "paper/figs/check_figs.py"
+  ],
+  "rc": 0,
+  "seconds": 2.3
+ },
+ {
+  "name": "check_tex",
+  "argv": [
+   "paper/tex/check_tex.py"
+  ],
+  "rc": 0,
+  "seconds": 9.4
+ }
+]
