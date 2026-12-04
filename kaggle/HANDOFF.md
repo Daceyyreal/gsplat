@@ -130,8 +130,9 @@ ingested (`a1a4cc21`) and analysed: FINDINGS section 34 (`abf92ef1`: R39, labels
 drop rules drop), CLAIMS E27-E29; E9 v5's item c withdrawn (v5's Holm design kept), E9 v6 (`81824242`); pushed
 `4568e333..8bae0443`, then "Wrap-up after the push (2026-12-04)". The E10 audit table and its records are in the
 repository (`audits/e10_ingest_20261204/`, `35be98b8`, stored byte for byte under `0eebf1e3`), so `F:\e10_ingest_scratch\`
-can be deleted. **Next action: Dace's review of section 34 (a dated note, E29's scope) and E9 v7 (n = 12); see
-"Wrap-up after the push (2026-12-04)".**
+can be deleted. **Later on 2026-12-04 Dace's five review items closed** ("Section 34 review, E29 and E9 v7 (2026-12-04, later)"):
+section 34's dated note (`e61bf4b1`), E29's scope in CLAIMS with the QUOTES row (`76b22016`), E9 v7 (`ac6448b9`, n = 12). **Next
+action: the push (on Dace's "no Kaggle session running"); then Dace decides whether the OGC-seed check runs.**
 
 ## Context and rules
 
@@ -7476,6 +7477,77 @@ change.
 - **Cold start:** `bench/gn-vq`, local and fork equal at this entry's commit once it is pushed; E10 analysed and written
   up (section 34, CLAIMS E27-E29), E9 at v6; item 3 done (`35be98b8`); then items 1 and 2 (each note alone, before
   what it governs) and E9 v7 at Dace's prompt. Standing rules most in play: 1, 3, 6, 8, 11 and 13.
+- **Closed 2026-12-04 (later):** item 1 `76b22016`, item 2 `e61bf4b1`, item 3 `35be98b8`, item 4 `ac6448b9`, item 5 (the list in
+  the next entry); see "Section 34 review, E29 and E9 v7 (2026-12-04, later)".
+
+### Section 34 review, E29 and E9 v7 (2026-12-04, later): Dace's five review items closed
+
+Dace's prompt "Section 34 review + E29 + E9 v7" (steps 1-7). Started from fork == local == `dd46f179`. Identity lists
+untouched (R33 `1d7ec069`, E10 `7a72fded`); no OGC file committed; no value from Dace's readings entered a document
+unconfirmed (the note's statement in a is recorded as Dace's, as given).
+
+- **This session's commits:** `0eebf1e3` `.gitattributes` `audits/** -text` (alone, before the records: six of the
+  fifteen record files hold CRLF as written on Windows); `35be98b8` the audit table and its records with a README
+  (`audits/e10_ingest_20261204/`); `723df00f` HANDOFF's references repointed (alone); `e61bf4b1` FINDINGS section 34's
+  dated note (alone, no new value); `76b22016` CLAIMS' E29 lines and the QUOTES row; `ac6448b9` E9 draft v7; this entry.
+  Every gate passed on its first run (275 tests each); no retry was used.
+- **Item 3, the audit records (closed, `35be98b8`):** the table and `audit_records/` (14 files) committed together,
+  every blob equal to its source file's bytes, plus a README (records of the completed audit; the scripts ran before
+  `5116ab8c`; not checkers, not maintained). **The path, `audits/e10_ingest_20261204/`, was checked against all 328
+  sites of the static scan** by resolving each site's root: the 250 discovery calls list fixed folders under bench/,
+  kaggle/, paper/, tests/ or gsplat/, command-line folders (defaults under kaggle/gn_e5, gn_e6, gn_e7), tmp or test
+  roots, the gate's scratch root, OGC clones or stand-ins, or Kaggle runtime paths; none lists the repository root or
+  above it, and no statement names any part of the new path; the 78 name filters see only names from those listings,
+  CSV and JSON fields or code strings; the three git listings are scoped to kaggle/gn_e7, kaggle/ at dd997723 and
+  paper/. Not among the 328: torch's `importlib.metadata` lookup lists sys.path folders by name only. **pytest:** the
+  gate collects `bench/gn/test_gn.py` only, `pytest.ini`'s testpaths is tests, and the folder has no test_*.py,
+  *_test.py or conftest.py: no exclusion was needed. **Content:** no e-mail address, no Kaggle credential, token or key,
+  no OGC source line (4,673 lines of OGC's checkout at `49ccae72` of at least 25 characters, searched verbatim: none;
+  at 12 characters only generic Python lines); one "@", a decorator. **`F:\e10_ingest_scratch\` is safe to delete.**
+  The audit worktrees `F:\e10_audit\A` and `B` were already gone (Dace); the earlier session's scratchpad
+  (`C:\Users\Dace\AppData\Local\Temp\claude\s\680029319314\scratchpad\audit_runs`) still exists and is not needed.
+- **Item 2, the dated note (closed, `e61bf4b1`):** what could be seen before `e10.py` first ran (checked on the bundles: the
+  summaries hold only E5's pairs, P1 alone valued; no log tail prints a BD; each log tail prints its scene's R40 line),
+  with Dace's statement recorded as given; the residual row under each level and side (carries under none; row 4 rests
+  on the interaction); R40's choices against Amendment 22 (one undeclared: which probe-consistent reading enters note
+  1 b's check; all nine readings drop both ideas); the scope of "co-adapted" (confirmed before it entered FINDINGS:
+  matched label-rule pairs beat crossed ones by construction, so a positive interaction is partly expected); E29 and
+  R39 (between-scene intervals, not biased; per-scene values and counts conditional on OGC's seed 0).
+- **Item 1, E29's scope (closed, `76b22016`):** every claim with a noise, interval or count criterion classified; the
+  table is in this session's report and its result is in CLAIMS: within-scene seed-pair noise (E5's criterion 3, E6's
+  P_FT criterion 3 and leave-one-out, E7's `SE`, `SE_BD`, the replicate's SE, R33's `SE_s` as the mixed case) lacks
+  OGC's colour-VQ seed variation and so is anti-conservative by an unmeasured amount; statistics across scenes (A3, A4,
+  A5's intervals, F5's SD, E7's scene-spread SE, R39's intervals, E9's primaries) carry one OGC draw per scene and are
+  not biased; counts and per-scene values are conditional on OGC's seed 0, and no count criterion uses `SE_noise`.
+  Margins (existing output): E5 P1 109.83 and P2 1117.42 x `SE_noise` against 2 (77.66 and 790.14 corrected); **E6
+  P_FT 4.88 (3.45 corrected), the nearest gate, with its count at one scene of slack** (kitchen 0.012493186, truck
+  0.017281080); F5's leave-one-out down to 3.88 (2.75); E7's TOST m 8.975 against 2.365 and 5.529 against 1.895
+  (`SE_BD`: 4.755 against 2.365, 3.855 against 1.895); Delta_refit's "not superior" rests on its count alone (3 of 7, 5
+  needed), conditional on OGC's seed 0. QUOTES row `pietroszek2026ogccode` (`vq.py:17`, `:21` at `49ccae72`). E27 and
+  E28 checked against the note: E27 gains the note's scope and E29 line, E28 its one undeclared choice; no other
+  overreach found.
+- **The non-default-seed search (report only):** every OGC VQ call record in the committed bundles (JSON under
+  kaggle/gn_*: E4p 6, E4q 12, E5p 16, E5 240, E6 140, E7 225, E10 28, R33 40; carried copies counted each time)
+  records seed 0, released and derived code alike; none lacks the field; no CSV has an OGC seed column. Our code's
+  calls pass no seed (`bench/gn/e4p.py:55`, `ogc_derived.gram_kmeans_ours`), and so do OGC's own scripts.
+- **The seed check's cost (estimate only, no declaration):** OGC's colour VQ at seeds 1-4, j = 0, geometry fixed,
+  the seven gate scenes, costed from E10's recorded j = 0, seed 0 processes (one process per scene, six rows: c3dgs
+  and ogc_gram at seeds 0-4): per scene setup 281-490 s + the process 751-913 s + four OGC VQ calls at 27.0-89.7 s +
+  six rows' post-processing at 42.3-66.3 s each = 1,567-2,033 s; **seven scenes 3.45 h of jobs** plus about 7 min of
+  session setup (E10's: OGC preflight, restore, install, C3DGS build): one session. It reads the unfine-tuned rows only;
+  P_FT's exposure would need each seed's row fine-tuned (E6's j = 0 processes took 1,251-2,180 s against E10's
+  751-913 s). Dace decides whether it runs.
+- **Item 4, E9 v7 (closed, `ac6448b9`):** n = 12 (Dace's decision); memory sized from R33's measured peaks (5.62-10.47 GB
+  reserved, 4.39-8.69 GB allocated, host 7.24-23.91 GB, at 1.03-3.78 M splats) with a memory probe on the largest drawn
+  scene before the first full session, no projection deciding; one line: E9's primaries are between-scene, so E29 does
+  not bias them.
+- **Item 5, scratch (Dace's to delete; nothing on F: deleted this session):** `F:\e10_ingest_scratch\` (safe now);
+  `F:\pytest_tmp\precheck_d_20261204\` and `F:\pytest_tmp\precheck_e_20261204\` (this session's targeted pre-checks).
+  Earlier items stand (`F:\tmp_ziplist.txt`, `F:\gc_e10_ingest.out`, the probes, `F:\tmp_gate\`); keep
+  `F:\pytest_tmp\flake_e3r_20261204\`.
+- **Open:** whether the OGC-seed check runs (Dace, after reading the classification's margins and the cost above).
+- **Push:** this session's commits after the ancestor check (fork `dd46f179` an ancestor of HEAD), fast-forward, on
+  Dace's "no Kaggle session running"; check with `git ls-remote fork bench/gn-vq`.
 
 ### E7 blind dry run on the real bundles (2026-10-26; no code change, no commit of outputs)
 
