@@ -5,7 +5,8 @@ checks a prose number on a line whose trailing comment has a `quoted <bibkey>` i
 for that key, exactly as printed; the key must also be a `references.bib` entry. Each row says where the number is in
 the source and when and in which version it was read. A quoted line says in its text that the numbers are quoted. From 2026-11-14 the table also holds per-scene labels (indoor or
 outdoor) that a paper gives a scene; a label row's Number cell holds the label and no number, so it verifies
-no number.
+no number. From 2026-12-04 it also holds one code fact from OGC's public repository: its VQ function's default
+seed, the Number cell holding the seed.
 
 | Key | Number | Where in the source | Read |
 |---|---|---|---|
@@ -28,3 +29,4 @@ no number.
 | knapitsch2017tanks | no per-scene label | Sec. 1 (p. 2): the intermediate group has "outside-looking-in camera trajectories"; Sec. 5.1 (p. 8): "Train. The train was imaged on a sunny day."; Truck is not described (training scenes, Sec. 5.3, are not named) | 2026-11-14, author PDF (vladlen.info) |
 | hanson2025speedy | outdoor: train, truck | Sec. 5.1, "Datasets" (arXiv 2412.00578v1 PDF p. 7): "We also include the outdoor train and truck scenes from the Tanks & Temples dataset" | 2026-11-24, arXiv 2412.00578v1 PDF |
 | hanson2025speedy | indoor: drjohnson, playroom | Sec. 5.1, "Datasets" (arXiv 2412.00578v1 PDF p. 7): "the indoor drjohnson and playroom scenes from the Deep Blending dataset" | 2026-11-24, arXiv 2412.00578v1 PDF |
+| pietroszek2026ogccode | 0 | `vq.py:17` at commit 49ccae72 (github.com/moholo-founder/ogc-3dgs, public): `gram_kmeans`'s signature has `seed=0`, and `:21` makes the function's own generator from it, `torch.Generator().manual_seed(seed)`; this project's call passes no seed (`bench/gn/e4p.py:55`), so every OGC row ran at seed 0 (FINDINGS section 34; CLAIMS E29) | 2026-12-04, a local clone of the public repository at 49ccae72 (`git rev-parse HEAD`) |
