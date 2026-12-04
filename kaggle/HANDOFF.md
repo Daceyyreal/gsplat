@@ -125,11 +125,13 @@ registered (pushed through `2dbc5a36`), E10 code and notebooks local (pin `0197b
 Kaggle run sheet and R33's notebook guards; R33 ran, ingested (`62845f16`) and analysed: FINDINGS section 33 (r_s
 uninformative as registered, S_between 0.112824 against the threshold 0.112844; GPU runs are not bit-reproducible, so a
 rerun could fall on either side; D_s informative, rho with P1 -0.4061) and its closing note (no rerun; R34 shelved);
-E9 draft v5; E10 S1 and S2 ran. **2026-12-04:** pushed through `4568e333`; check_s30's scope frozen (`5116ab8c`), E10
+E9 draft v5; E10 S1 and S2 ran. **2026-12-04:** check_s30's scope frozen (`5116ab8c`), E10
 ingested (`a1a4cc21`) and analysed: FINDINGS section 34 (`abf92ef1`: R39, labels and codeword rule co-adapted; R40, both
-drop rules drop), CLAIMS E27-E29; E9 v5's item c withdrawn (v5's Holm design kept), E9 v6 (`81824242`); local through
-the wrap-up, the push waiting for Dace's "no Kaggle session running". **Next action: the push (fast-forward from
-`4568e333`), then Dace picks E9's n (lean 12) after reading section 34; see "E10 ingest and analysis (2026-12-04)".**
+drop rules drop), CLAIMS E27-E29; E9 v5's item c withdrawn (v5's Holm design kept), E9 v6 (`81824242`); pushed
+`4568e333..8bae0443`, then "Wrap-up after the push (2026-12-04)". **Next action: first commit the E10 audit table
+(`F:\e10_ingest_scratch\E10_ingest_audit_table.md`) into the repository and repoint its references, before Dace deletes
+that folder; then Dace's review of section 34 (a dated note, E29's scope) and E9 v7 at Dace's prompt (n, lean 12); see
+"Wrap-up after the push (2026-12-04)".**
 
 ## Context and rules
 
@@ -7415,14 +7417,67 @@ Identity lists untouched (R33 `1d7ec069`, E10 `7a72fded`).
 - **Events:** C: filled to 0 MB mid-session (not by this session: its temp files were about 27 MB); Dace freed it.
 - **Open:** n for E9 (lean 12), Dace decides after reading section 34 (pre-stated: at n = 12 a null cannot separate
   rho_s 0.5 from 0); whether CLAIMS group A's common limits take a line on E29 (E5's P1 SE_noise holds no OGC colour-VQ
-  seed variation); the R40 memory margin for any further pass; the push (on "no Kaggle session running").
+  seed variation); the R40 memory margin for any further pass; the push (on "no Kaggle session running"). **Update
+  (2026-12-04, after the push):** pushed; E29's lines decided (a group A line and per-claim lines, after a
+  classification); n at Dace's next prompt: see "Wrap-up after the push (2026-12-04)".
 - **For Dace to delete (nothing on F: deleted this session; all of these are this session's):** `F:\tmp_ziplist.txt`
   and `F:\gc_e10_ingest.out` (stray scratch); `F:\e10_ingest_scratch\` (the extracted bundles, two copies of the
-  committed output, a hook test folder, the empty `aside\`, and the audit table: keep the table if wanted);
+  committed output, a hook test folder, the empty `aside\`, and the audit table, **held until the table is
+  committed into the repository (Dace, 2026-12-04; see "Wrap-up after the push (2026-12-04)")**);
   `F:\e10_audit\A` and `F:\e10_audit\B` (git worktrees: `git worktree remove --force F:/e10_audit/A`, the same for B,
   then `git worktree prune`); `F:\pytest_tmp\s30fix_probe` and `F:\pytest_tmp\e10code_probe` (targeted pytest runs);
   `F:\pytest_tmp\e10_ingest_20261204_020741` (the 02:07 failed gate's scratch; `gated_commit.py` removes it at the next
   failed gate). Keep `F:\pytest_tmp\flake_e3r_20261204\`. `F:\tmp_gate\` from 2026-12-03 is still Dace's to delete.
+
+### Wrap-up after the push (2026-12-04): pushed through `8bae0443`; Dace's review of section 34, open for the next session
+
+Incremental to `8bae0443`. No code, data, FINDINGS, CLAIMS or E9 draft changed; this entry and its pointers are the only
+change.
+
+- **Pushed:** `4568e333..8bae0443` (the nine commits listed in "E10 ingest and analysis (2026-12-04)") to the fork's
+  `bench/gn-vq`, fast-forward only, after the ancestor check, on Dace's "No Kaggle session is running"; the fork's head
+  read back as `8bae0443`. This entry's commit follows, pushed the same way (check: `git ls-remote fork bench/gn-vq`).
+- **Dace's review of FINDINGS section 34 (2026-12-04), open for the next session.** Recorded qualitatively, with no
+  value from Dace's readings; by standing rule 8 each item is confirmed before it goes into FINDINGS, CLAIMS or the
+  paper.
+  1. **E29's scope.** Classify each claim's error term as within-scene seed pair, between-scene, or mixed. Dace expects
+     the exposure where effects sit near the noise (E6 part (b)'s P_FT, E7's equivalence margin, the development-scene
+     numbers), not in E5's P1 or E10's interaction: to be checked claim by claim, not assumed. Then, in CLAIMS, a line
+     in group A's common limits and per-claim lines, and a `paper/QUOTES.md` row for OGC's default-seed code fact
+     (`gram_kmeans`'s default `seed=0`, OGC's `vq.py:17` at `49ccae72`) before any paper mention (standing rule 6). A
+     seed check (OGC's colour VQ at other seeds): a cost estimate only; Dace decides whether it runs. Starting points:
+     the rows that cite SE_noise (by grep: A1, A2, B1, B3, D5, E27, E29, F1, F5) and section 25's SE-convention caveat
+     (A1, A2, B1, F1, F5, as CLAIMS' header records).
+  2. **A dated note to section 34, committed alone (standing rule 1):** (a) the residual row's reading (its "carries"
+     read two-sided, as for the interaction; `bench/gn/e10.py`'s docstring) was fixed after the bundles were extracted
+     and before any computation; (b) the residual row under the alternative levels and sidedness, from the committed
+     output (`kaggle/gn_e10/analysis/`); (c) the scope of "co-adapted": a swap without re-fit, at fixed points, with
+     the claims the 2 x 2 supports set apart from those it does not; (d) E10's intervals carry E29. **Checked against
+     this session's record:** for (a), `e10.py` with the reading was written after the mechanics checks on the
+     extracted bundles and committed (`bf693278`) before its first run, and no cell contrast existed before that run:
+     on all seven scenes the job's summaries hold only E5's pairs, of which P1 (`ogc_gram` against `c3dgs`) alone has
+     a value, and the log tails print no BD. What could be seen before it, for the note to list: the mechanics records,
+     R40's records (the smoke checklist expects g, f and rho to be seen), the summaries' P1 lines, and one R40 record's
+     xyz half-step shares (room), printed while that record's layout was checked. For (d): R39's 90% intervals are
+     between-scene t-intervals over the scenes' seed-0 values and do not use SE_noise, which is printed beside them; the
+     note should say exactly how E29 bears on them.
+  3. **The audit table enters the repository before `F:\e10_ingest_scratch\` is deleted (cold start):** commit
+     `F:\e10_ingest_scratch\E10_ingest_audit_table.md` and repoint every reference to its F: path ("E10 ingest and
+     analysis (2026-12-04)", this entry and the top summary). Its supporting records were copied beside it from this
+     session's scratchpad, which a reboot can clear: `F:\e10_ingest_scratch\audit_records\` (the scripts that made the
+     table and ran the comparison, the static scan, the comparison report, the hook record, the two runs' summaries,
+     the import-closure lists); whether they are committed with the table is Dace's call.
+  4. **E9 v7:** n per Dace's next prompt (lean 12). Memory: the R40 projection was exceeded on all three S1 scenes
+     (confirmed: the smoke checklist projected drjohnson's peak and expected playroom's and truck's to be lower; all
+     three peaked above it, section 34), so v7 sizes from R33's measured peaks (each fold's `peak` record, CUDA reserved
+     and host RSS, in the per-scene JSONs under `kaggle/gn_r33/S1/` and `S2/`) instead of a projection, plus a memory
+     probe on the largest drawn scene. v6's section 5 still sizes the T4 from E9_FEASIBILITY's fitted model.
+  5. **Scratch:** deletions are Dace's; the list in "E10 ingest and analysis (2026-12-04)" stands, except that
+     `F:\e10_ingest_scratch\` waits for item 3. Keep `F:\pytest_tmp\flake_e3r_20261204\`.
+- **Cold start:** `bench/gn-vq`, local and fork equal at this entry's commit once it is pushed; E10 analysed and written
+  up (section 34, CLAIMS E27-E29), E9 at v6; **first, item 3 (the audit table into the repository, its references
+  repointed) before `F:\e10_ingest_scratch\` is deleted**; then items 1 and 2 (each note alone, before what it
+  governs) and E9 v7 at Dace's prompt. Standing rules most in play: 1, 3, 6, 8, 11 and 13.
 
 ### E7 blind dry run on the real bundles (2026-10-26; no code change, no commit of outputs)
 
