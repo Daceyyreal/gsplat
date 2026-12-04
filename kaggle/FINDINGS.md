@@ -217,6 +217,7 @@ before computing these (`cf26643f`); no run, no verdict.**
 **E10, OGC's labels against its codeword rule and a Schur-complement diagnostic (section 34, branch `bench/gn-vq`): exploratory, report only, registered by Amendment 22 (`2dbc5a36`) and its note 1 (`f127acfc`) before any E10 code or data.**
 - R39: labels and codeword rule are co-adapted (Amendment 22 e's table, row 4; interaction +0.2683 dB, 90% CI [+0.1870, +0.3497], 7 of 7 scenes; PCHIP the same): OGC's labels under C3DGS's rule add +0.0255 dB and OGC's rule on C3DGS's labels +0.0526 dB, against P1* +0.3465 dB; the literal-row residual (+0.0090 dB) does not carry.
 - R40: both drop rules drop (mean GN-predicted training-view gain g 0.1348 dB, below 0.26 dB for idea B and 0.2034 dB for idea C; the fixed 1e-3 ridge and the probe-consistent reading agree); report only, no verdict on any registered hypothesis.
+- Dated note (2026-12-04, no new value): what could be seen before `e10.py` first ran; the residual row carries under no level or side, and row 4 rests on the interaction; R40's one undeclared choice leaves both drops under every reading; the scope of "co-adapted" (a swap without re-fit, partly expected by construction); R39's intervals are between-scene, so E29 does not bias them.
 
 ## Process notes
 
@@ -6577,3 +6578,74 @@ Whether a compensation-aware metric or closed-form compensation would help as a 
 first-order part only, on training views. Whether labels or rule carry the lead after fine-tuning: R39 is training-free;
 E7's K arm and E8 speak to that. Why labels and rule are co-adapted: R39 measures that they are, on seven selected
 scenes, not why. The literal-codebook variant (Amendment 22 d) was not run.
+
+### Dated note (2026-12-04; Dace's review of this section; no new value)
+
+Committed alone, after this section (`abf92ef1`) and its tools' output (`57e1844b`). Every value it names is above or in
+`kaggle/gn_e10/analysis/e10_analysis.txt`; no number, reading or outcome of this section changes.
+
+- **a. What could be seen before `bench/gn/e10.py` first ran.** `e10.py`, its residual reading included, was written
+  after the mechanics checks on the extracted bundles and committed (`bf693278`) before its first run, and no cell
+  contrast existed before that run: on all seven scenes the job's summaries (`gn5_summary_S1.json`,
+  `gn5_summary_S2.json`) hold only E5's pairs, of which P1 (`ogc_gram` against `c3dgs`) alone has a value, and no log
+  tail prints a BD. What could be seen before it: the mechanics records (the smoke checklist's items, scripted by
+  `bench/gn/e10_mechanics.py`); R40's records, each scene's g included (each log tail prints the scene's R40 line: g, f,
+  rho_e, rho_tr, the negative e^T S e share and the probe-consistent g); the summaries' per-scene P1 lines, the only BD
+  values that printed (the checklist: «The BD values, d_rel, g, f and rho print and will be seen»,
+  `kaggle/drafts/E10_SMOKE_CHECKLIST.md:10`); and one R40 record's xyz half-step shares (room), printed while that
+  record's layout was checked. **Dace's statement (2026-12-04), recorded as given:** "Dace's review of the S2 bundle
+  (2026-12-03, in chat) saw R40's per-scene g in the log tails and the summaries' per-scene P1, and computed per-row
+  PSNR and size gaps between the diagonal cells and the native rows (e10_cc vs c3dgs, e10_oo vs ogc_gram) on the S2
+  scenes. No gap or contrast number reached the checker's author; only mechanics numbers and qualitative flags did."
+- **b. The residual row's reading** was fixed while `e10.py` was written, after the bundles were extracted and before
+  any contrast was computed (a). Amendment 22's text on level and side (`kaggle/PREREG_GN.md:4906-4917`): the inference
+  is «the mean over the seven scenes, SE = SD / sqrt(7), the 90% t-interval (6 df)»; the table's rows say «carries
+  (90% lower bound > delta)» for BD_assign and BD_codeword and «carries (|I| lower bound > delta)» for the interaction;
+  the residual's row says only «residual P1_common - P1* carries», with no level and no side. `e10.py` reads it at the
+  declared 90% level, two-sided, as the interaction is read (its docstring: «Interpretation (the text does not define
+  it)»), and prints the one-sided reading beside. From the committed output (registered fit; PCHIP's residual, +0.0085
+  dB [+0.0004, +0.0165], reads the same in every row):
+
+  | Reading | Carries if | The residual | Carries |
+  |---|---|---|---|
+  | The reading used: two-sided, at the declared 90% level | the 90% interval lies wholly outside [-delta, +delta] | +0.0090 dB, [+0.0004, +0.0175] | no |
+  | One-sided, at the declared level | the 90% lower bound > delta | lower bound +0.0004 dB | no (`residual_carries_one_sided` false) |
+  | Two-sided, at the declared level | as the reading used: the declared interval is the two-sided 90% one | as above | no |
+  | The declared level, if not 90% | none: Amendment 22 declares the 90% t-interval and names no alpha | - | - |
+
+  Any other level or side reads the same: the residual's mean, +0.0090 dB, lies inside [-delta, +delta], and every
+  interval or one-sided bound around it contains the mean, so none lies wholly outside +-delta. Row 4 does not rest on
+  the residual: it rests on the interaction, whose 90% lower bound (+0.1870 dB) is above delta either way (the
+  interval lies wholly above +delta; the one-sided bound exceeds delta). No reading changes row 4.
+- **c. R40: every choice `e10.py` makes in the two drop rules,** against Amendment 22 f and note 1. Each scene's g could
+  be seen before `e10.py` was written (a), so each choice is marked declared or not; for the one that is not, every
+  alternative is read from the committed output.
+
+  | Choice | What `e10.py` does | Declared in Amendment 22? | Every alternative |
+  |---|---|---|---|
+  | g's reading in the rules | the declared reading: all 64 probes, the noise-scaled ridge | yes: f, «Ridge on H_gg (declared): lambda_i = (tr H_gg,i / 2) x max(1e-3, 1 / sqrt(64 n_vis,i))»; note 1 a, «R40's declared rho_e, rho_tr, f and g» | - |
+  | The mean over scenes | the mean of the seven scenes' g, each scene once | yes: f, «dropped if the mean over scenes of g < 0.26 dB» and «dropped if the mean over scenes of g < T_C» | - |
+  | The ridge check | the fixed 1e-3 ridge's mean g against the same threshold; a disagreement holds the idea | yes: f, «if the primary ridge drops an idea but the fixed 1e-3 ridge does not (or the reverse), that idea is "undecided" and stays held» | - |
+  | Which probe-consistent reading enters note 1 b's check | the one at the declared reading (all 64 probes, the noise-scaled ridge) | **no:** note 1 b, «If the declared and the probe-consistent readings disagree on a rule (one drops an idea, the other does not), that idea is "undecided"», names no ridge or half | all nine probe-consistent means in the output (three ridges, with all probes and with each half) lie between 0.1348 and 0.1405 dB, below T_C (0.2034 dB) and 0.26 dB: B and C drop under each; in every reading the probe-consistent g equals the declared g |
+  | The fixed 1e-2 ridge and the split halves | reported, in neither rule | yes: f, «Beside it: fixed 1e-3 and 1e-2, and a split-half reading (probes 1-32 against 33-64)»; only the 1e-3 ridge is named in the rule | - |
+  | T_C | the declared 0.2034 dB; FT_gain recomputed from E6's rows as a check only | yes: f, «T_C = max(0.10, 0.25 x 0.8136) = 0.2034 dB» | - |
+  | The comparison | strict "<", on unrounded means | the "<" yes (as quoted); rounding is not mentioned | rounding the means and thresholds to two or more decimals changes neither rule |
+  | The xyz set | reported for C only, in neither rule | yes: f, «enters neither rule» | - |
+
+- **d. The scope of "co-adapted".** The 2 x 2 swaps one half of each jointly fitted pair without re-fitting: oc puts
+  C3DGS's codeword rule on OGC's labels and co puts OGC's rule on C3DGS's labels, each cell the rule's codewords for the
+  given labels (Amendment 22 d), and nothing is iterated afterwards. Each label set was produced together with its own
+  method's codewords (each method's last assignment is against its own final codebook, so each label set is close to a
+  fixed point of its own method's assign-and-update iteration; the mechanics' sanity line gives how close the diagonal
+  cells' codebooks are to the literal rows'), so a positive interaction is partly expected by construction.
+  **Supported:** OGC's training-free gain needs its labels and its codeword rule together, at the converged state each
+  method reached. **Not supported:** that OGC's assignment metric has no value on its own (OGC's labels were never
+  re-derived under C3DGS's rule, nor C3DGS's labels re-converged under OGC's), or what a re-fit (labels and codewords
+  iterated together under a crossed pair) would give.
+- **e. How E29 bears on R39.** R39's 90% intervals are between-scene t-intervals over each scene's seed-0 value, SE =
+  SD / sqrt(7) with 6 df (`bench/gn/e10.py:191-213`); they do not use `SE_noise`, which is printed beside them and
+  enters no rule (`e10.py:265-270`). Each scene's value carries one draw of OGC's colour VQ (its seed 0, on that scene's
+  data), so OGC's seed variation is inside the between-scene spread as one draw per scene, and E29 does not make these
+  intervals anti-conservative. What stays conditional on OGC's seed 0: each scene's value, and so the counts of
+  positive scenes (7 of 7, 4 of 7, 5 of 7), which no rule uses; and the `SE_noise` column beside the table, which
+  holds no OGC colour-VQ seed variation on contrasts among O-label cells (E29).
