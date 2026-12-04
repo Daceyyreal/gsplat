@@ -128,9 +128,9 @@ rerun could fall on either side; D_s informative, rho with P1 -0.4061) and its c
 E9 draft v5; E10 S1 and S2 ran. **2026-12-04:** check_s30's scope frozen (`5116ab8c`), E10
 ingested (`a1a4cc21`) and analysed: FINDINGS section 34 (`abf92ef1`: R39, labels and codeword rule co-adapted; R40, both
 drop rules drop), CLAIMS E27-E29; E9 v5's item c withdrawn (v5's Holm design kept), E9 v6 (`81824242`); pushed
-`4568e333..8bae0443`, then "Wrap-up after the push (2026-12-04)". **Next action: first commit the E10 audit table
-(`F:\e10_ingest_scratch\E10_ingest_audit_table.md`) into the repository and repoint its references, before Dace deletes
-that folder; then Dace's review of section 34 (a dated note, E29's scope) and E9 v7 at Dace's prompt (n, lean 12); see
+`4568e333..8bae0443`, then "Wrap-up after the push (2026-12-04)". The E10 audit table and its records are in the
+repository (`audits/e10_ingest_20261204/`, `35be98b8`, stored byte for byte under `0eebf1e3`), so `F:\e10_ingest_scratch\`
+can be deleted. **Next action: Dace's review of section 34 (a dated note, E29's scope) and E9 v7 (n = 12); see
 "Wrap-up after the push (2026-12-04)".**
 
 ## Context and rules
@@ -7378,7 +7378,7 @@ Identity lists untouched (R33 `1d7ec069`, E10 `7a72fded`).
   and every regex/startswith/endswith line touching gn_e, gn5_, gn_ or kaggle, in bench/, kaggle/, paper/, tests/): only
   `check_s30.py:86` could match `kaggle/gn_e10/**`; the regression test reaches dummy gn_e10/gn_e11 folders on its tmp
   fixture on purpose; everything else is a fixed folder, a command-line root, Kaggle-side code or a tmp root. Table:
-  `F:\e10_ingest_scratch\E10_ingest_audit_table.md` (outside the repository). (2b) **run twice:** every checker and
+  `audits/e10_ingest_20261204/E10_ingest_audit_table.md`, with its records in `audit_records/` (`35be98b8`). (2b) **run twice:** every checker and
   number generator (check_s11-s33, e5_verdict, e6 a and b, e7, bd_sensitivity, the eight estimate scripts, four
   drafts generators, the paper's figure and table scripts, appendix_tables, check_figs, check_tex; 51 runs), in two
   worktrees at `4568e333` with the fixed check_s30, without and with the ingest staged: every exit code, stdout,
@@ -7422,8 +7422,8 @@ Identity lists untouched (R33 `1d7ec069`, E10 `7a72fded`).
   classification); n at Dace's next prompt: see "Wrap-up after the push (2026-12-04)".
 - **For Dace to delete (nothing on F: deleted this session; all of these are this session's):** `F:\tmp_ziplist.txt`
   and `F:\gc_e10_ingest.out` (stray scratch); `F:\e10_ingest_scratch\` (the extracted bundles, two copies of the
-  committed output, a hook test folder, the empty `aside\`, and the audit table, **held until the table is
-  committed into the repository (Dace, 2026-12-04; see "Wrap-up after the push (2026-12-04)")**);
+  committed output, a hook test folder, the empty `aside\`, and the audit table with its records, **both committed as
+  `audits/e10_ingest_20261204/` (`35be98b8`), so the folder can go**);
   `F:\e10_audit\A` and `F:\e10_audit\B` (git worktrees: `git worktree remove --force F:/e10_audit/A`, the same for B,
   then `git worktree prune`); `F:\pytest_tmp\s30fix_probe` and `F:\pytest_tmp\e10code_probe` (targeted pytest runs);
   `F:\pytest_tmp\e10_ingest_20261204_020741` (the 02:07 failed gate's scratch; `gated_commit.py` removes it at the next
@@ -7461,23 +7461,21 @@ change.
      xyz half-step shares (room), printed while that record's layout was checked. For (d): R39's 90% intervals are
      between-scene t-intervals over the scenes' seed-0 values and do not use SE_noise, which is printed beside them; the
      note should say exactly how E29 bears on them.
-  3. **The audit table enters the repository before `F:\e10_ingest_scratch\` is deleted (cold start):** commit
-     `F:\e10_ingest_scratch\E10_ingest_audit_table.md` and repoint every reference to its F: path ("E10 ingest and
-     analysis (2026-12-04)", this entry and the top summary). Its supporting records were copied beside it from this
-     session's scratchpad, which a reboot can clear: `F:\e10_ingest_scratch\audit_records\` (the scripts that made the
-     table and ran the comparison, the static scan, the comparison report, the hook record, the two runs' summaries,
-     the import-closure lists); whether they are committed with the table is Dace's call.
+  3. **The audit table enters the repository before the scratch folder is deleted (cold start): done 2026-12-04.**
+     The table and its supporting records (the scripts that made the table and ran the comparison, the static scan, the
+     comparison report, the hook record, the two runs' summaries, the import-closure lists), committed together on
+     Dace's call, are in `audits/e10_ingest_20261204/` (`35be98b8`, with a README; stored byte for byte under
+     `.gitattributes`' `audits/** -text`, `0eebf1e3`); every reference to their F: path now points there.
   4. **E9 v7:** n per Dace's next prompt (lean 12). Memory: the R40 projection was exceeded on all three S1 scenes
      (confirmed: the smoke checklist projected drjohnson's peak and expected playroom's and truck's to be lower; all
      three peaked above it, section 34), so v7 sizes from R33's measured peaks (each fold's `peak` record, CUDA reserved
      and host RSS, in the per-scene JSONs under `kaggle/gn_r33/S1/` and `S2/`) instead of a projection, plus a memory
      probe on the largest drawn scene. v6's section 5 still sizes the T4 from E9_FEASIBILITY's fitted model.
-  5. **Scratch:** deletions are Dace's; the list in "E10 ingest and analysis (2026-12-04)" stands, except that
-     `F:\e10_ingest_scratch\` waits for item 3. Keep `F:\pytest_tmp\flake_e3r_20261204\`.
+  5. **Scratch:** deletions are Dace's; the list in "E10 ingest and analysis (2026-12-04)" stands, and
+     `F:\e10_ingest_scratch\` no longer waits (item 3 done). Keep `F:\pytest_tmp\flake_e3r_20261204\`.
 - **Cold start:** `bench/gn-vq`, local and fork equal at this entry's commit once it is pushed; E10 analysed and written
-  up (section 34, CLAIMS E27-E29), E9 at v6; **first, item 3 (the audit table into the repository, its references
-  repointed) before `F:\e10_ingest_scratch\` is deleted**; then items 1 and 2 (each note alone, before what it
-  governs) and E9 v7 at Dace's prompt. Standing rules most in play: 1, 3, 6, 8, 11 and 13.
+  up (section 34, CLAIMS E27-E29), E9 at v6; item 3 done (`35be98b8`); then items 1 and 2 (each note alone, before
+  what it governs) and E9 v7 at Dace's prompt. Standing rules most in play: 1, 3, 6, 8, 11 and 13.
 
 ### E7 blind dry run on the real bundles (2026-10-26; no code change, no commit of outputs)
 
