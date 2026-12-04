@@ -6711,8 +6711,8 @@ not pushed, to be confirmed). Readings R24-R28, E9 redesign (Part 2), arXiv v4 (
   (p. 17) labels its six; Inside-Out (Hedman et al. 2016, Crossref 10.1145/2980179.2982420, not yet in references.bib)
   gives playroom and Dr Johnson's house as indoor (match by name); **Tanks and Temples labels neither truck nor train**
   (truck not described at all), Deep Blending names none. Indoor/outdoor is the gate/development split except truck.
-  Drafts outside the repo: `F:	mp_dl24_r25_wip\` (s31.md, quotes_rows.md, ins_findings.py); source PDFs in
-  `F:	mp_dl\{mipnerf360,tnt,db}`.
+  Drafts outside the repo: `F:\tmp_dl\r24_r25_wip\` (s31.md, quotes_rows.md, ins_findings.py); source PDFs in
+  `F:\tmp_dl\{mipnerf360,tnt,db}`.
 - **Next, in order:** QUOTES rows + hedman2016scalable bib entry; FINDINGS s31 alone; check_s31; CLAIMS E24; paper R24
   Limitations + R25 sentence (sec5_finetuning, beside the development values); R26 a-d (abstract word count before/after,
   setup scope sentence, sec5_3:44 scoped as sec_related:33, sec5_finetuning:50 "seven gate scenes"); R26 e conclusion
