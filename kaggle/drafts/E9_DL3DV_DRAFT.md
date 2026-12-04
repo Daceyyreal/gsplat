@@ -1,6 +1,11 @@
-# DRAFT E9 v6 (R27 2026-11-24, R36 2026-11-25, R38 2026-11-25; design B 2026-11-25; v5 2026-12-02; v6 2026-12-04) — a held-out test on DL3DV benchmark scenes drawn by a pre-registered rule: does a model-unseen validation ratio predict OGC's lead, and does the lead hold
+# DRAFT E9 v7 (R27 2026-11-24, R36 2026-11-25, R38 2026-11-25; design B 2026-11-25; v5 2026-12-02; v6 2026-12-04; v7 2026-12-04) — a held-out test on DL3DV benchmark scenes drawn by a pre-registered rule: does a model-unseen validation ratio predict OGC's lead, and does the lead hold
 
-**Status: draft for Dace. Not in PREREG; nothing run; no data fetched.** **v6 (2026-12-04, after E10's FINDINGS
+**Status: draft for Dace. Not in PREREG; nothing run; no data fetched.** **v7 (2026-12-04, after FINDINGS section
+34's dated note `e61bf4b1` and CLAIMS' E29 lines `76b22016`; drafts only):** **n = 12** (Dace's decision; sections 1, 3,
+5 and 7). **Memory from measurements, not a projection:** E10's smoke-checklist projection for R40 was exceeded on all
+three S1 scenes (FINDINGS section 34), so D_s's GN passes are sized from R33's measured peaks and a memory probe runs
+on the largest drawn scene before the first full session (section 5). **E29 does not bias E9's primaries,** which use
+between-scene variation (section 2). **v6 (2026-12-04, after E10's FINDINGS
 section 34; drafts only):** D_s's code is a new wrapper that imports R33's functions unchanged (no flag inside an R33
 identity-list file), its sign stated as pilot-derived, its rule at least n - 2 scenes, the confound worded
 between-dataset only (section 2); Primary 1's power given as a range between Holm's two levels (section 3); v5's
@@ -45,7 +50,7 @@ estimates for DL3DV.
   largest camera distance from that centroid), else indoor. Thresholds fixed in the registration; checked, before any
   draw, on the ten scenes with OGC rows (their sparse points only, no P value read), where it must reproduce section 31's
   labels on all ten or the rule is not used.
-- **The draw:** sort the scene hashes; split them by label; draw n/2 from each with `numpy.random.default_rng(seed)`,
+- **The draw (v7: n = 12, so 6 per stratum):** sort the scene hashes; split them by label; draw n/2 from each with `numpy.random.default_rng(seed)`,
   `seed` = the integer of the first 16 hex digits of sha256 of the registration commit's tree id (so the seed is fixed by
   the registration and nobody can choose it); replace a drawn scene only by the registered fit rule (T4 memory, section 5)
   and then by the next draw in the same stratum.
@@ -126,6 +131,10 @@ estimates for DL3DV.
   costs it almost nothing; and keeping P1 > 0 primary makes the replication on unseen scenes a confirmatory claim rather
   than a description. If P1 > 0 is not the smaller p, the Spearman test is run at 0.025: the price is in the table
   below.
+- **(v7) E29:** both primaries use between-scene variation (a Spearman rho and a paired t over the drawn scenes), so
+  E29 (OGC's VQ at its default seed 0 in every process; FINDINGS section 34, CLAIMS E29) does not bias them: each
+  drawn scene's P1 carries one OGC draw. E5's count and criterion 3 beside Primary 2 use the seed pair's `SE_noise`,
+  which holds no OGC colour-VQ seed variation; they are descriptions, not the test.
 - **Declared secondary: indoor P1 > outdoor P1**, one-sided at 0.05, by **Welch's t** (recommended) with the exact
   rank-sum reported beside it. Welch because the strata are small and their SDs differ (indoor 0.0809, outdoor 0.0555 on
   the ten scenes), and because the exact rank-sum is coarse here: at 3+3 its smallest p is exactly 0.0500 (only "every
@@ -202,7 +211,7 @@ n = 12: 0.5035, 0.0498, from 2,000,000 random orderings); 50,000 simulated sampl
   registered single run decides). **rho_s = 0.7 stays the sizing case (Dace, 2026-12-02)**; the 0.5 case is made
   explicit below.
 
-**Primary 1's power under Holm (v6), at n = 12, as a range:** one-sided alpha 0.025 (the floor, Holm's first step)
+**Primary 1's power under Holm (v6), at n = 12 (v7: E9's n), as a range:** one-sided alpha 0.025 (the floor, Holm's first step)
 to 0.05 (the ceiling, reached when Primary 2 rejects first): **rho_s = 0.7: 0.703 to 0.814; rho_s = 0.5: 0.352 to
 0.492.** The ceiling applies only if Primary 2 rejects at 0.025, which is not assured on DL3DV. Sources: at 0.05, the
 table above (`e9_spearman_power_draft.py`, its default mode, seed `default_rng(20261125)`; its `--rho05` mode, seed
@@ -312,10 +321,26 @@ the primary and never to choose scenes:
 - **Confirmation:** E6 part (b)'s four processes per scene (P1 and P_FT, the replicate pair), 2.9-4.1 session-hours per
   scene at the gate scenes' size (20-29 h for seven, `e8_estimate_draft.py` calibrated / high); DL3DV's 960P frames and
   smaller models would cost less, which the draw settles.
-- **T4 memory from the fitted model** (E9_FEASIBILITY section 2: allocated = 2.00 + 1.12 x image GB + 0.70 x M splats;
-  reserved = 1.80 + 1.40 x image GB + 0.94 x M splats; largest residual 0.14 / 0.54 GB): assuming 200-400 training views
-  at 960 x 540 (1.24-2.49 GB as float32 on the GPU) and 1-4 M splats, **4.1-7.6 GB allocated, 4.5-9.0 GB reserved**,
-  under the T4's 15.64 GB. Both the view count and the splat count are assumptions until the draw.
+- **T4 memory (v7): measured peaks and a probe; no projection decides.** E10's smoke-checklist projection for R40 was
+  exceeded on all three S1 scenes (FINDINGS section 34: drjohnson 15.35 GB reserved against the checklist's 10-11 GB
+  projection and 14 GB bound; playroom 13.88 and truck 12.75 GB also above the projection), so E9 is sized from
+  measurements:
+  - **D_s's GN passes, from R33's measured peaks** (each fold's `peak` record: `kaggle/gn_r33/S1/counter/r33_counter.json`
+    and `kaggle/gn_r33/S2/<scene>/r33_<scene>.json`). R33 ran the same steps per fold plus OGC's VQ and the renders, so
+    its peaks are an upper reference for the wrapper's on a scene of the same size: CUDA reserved 5.62 GB (train,
+    1,026,508 splats) to 10.47 GB (treehill, 3,783,761 splats), allocated 4.39 to 8.69 GB, host RSS 7.24 to 23.91 GB
+    (drjohnson, images on the CPU), all ten scenes at 1.03-3.78 M splats. DL3DV's assumed 1-4 M splats fall in that
+    range; its view count and image size are not known until the draw.
+  - **A memory probe on the largest drawn scene, before the first full session:** the drawn scene whose standard
+    model has the most splats (the most training-view pixels if that is another scene, both probed), run through D_s's
+    steps on one fold and through one confirmation process's steps (as D4's `kaggle/drafts/memory_probe.py` probes
+    them), its peaks recorded; the registration fixes the go/no-go bound and the replacement rule (section 1's fit
+    rule). One short session: setup, one fold of D_s's steps (R33's four folds measured 0.34-0.41 h per scene without
+    OGC's VQ, below) and the D4 probe's steps with its short fine-tuning (`--ft_iters`); not costed in the table.
+  - E9_FEASIBILITY's fitted model (v6's sizing, kept as the record; it decides nothing): allocated = 2.00 + 1.12 x
+    image GB + 0.70 x M splats; reserved = 1.80 + 1.40 x image GB + 0.94 x M splats; largest residual 0.14 / 0.54 GB;
+    assuming 200-400 training views at 960 x 540 (1.24-2.49 GB as float32 on the GPU) and 1-4 M splats, 4.1-7.6 GB
+    allocated, 4.5-9.0 GB reserved, under the T4's 15.64 GB.
 
 **v5 (design B with D_s), `kaggle/drafts/e9_v3_cost_draft.py`:** v4's counts plus **D_s on each drawn scene's
 standard model, 0.4-0.6 session-h per scene.** That is R33's measured per-scene compute without OGC's VQ, 0.34-0.41 h
@@ -329,7 +354,7 @@ measured on DL3DV.
 |---|---|---|---|---|---|---|---|---|
 | 8 | 18 | 9.0-18.0 | 1.8-3.6 | 3.2-4.8 | 29.0-41.0 | 43-67 | 5-7 | 1.4-2.2 |
 | 10 | 22 | 11.0-22.0 | 2.2-4.4 | 4.0-6.0 | 34.8-49.2 | 52-82 | 5-8 | 1.7-2.7 |
-| 12 | 26 | 13.0-26.0 | 2.6-5.2 | 4.8-7.2 | 40.6-57.4 | 61-96 | 7-10 | 2.0-3.2 |
+| 12 (v7: E9's n) | 26 | 13.0-26.0 | 2.6-5.2 | 4.8-7.2 | 40.6-57.4 | 61-96 | 7-10 | 2.0-3.2 |
 | 24 (rho_s = 0.5) | 50 | 25.0-50.0 | 5.0-10.0 | 9.6-14.4 | 75.4-106.6 | 115-181 | 12-17 | 3.8-6.0 |
 
 v4's table without D_s (kept as the record):
@@ -421,4 +446,5 @@ What this means for E9 (my reading, for Dace to confirm):
    R33's as registered (at least 8 scenes with a value, whatever n) or v_s's form (at least n - 2), which is stricter
    at n > 10. **v6: D_s's rule decided, at least n - 2 (section 2). n stays open:** Dace's lean is 12, decided after
    reading E10's FINDINGS section 34. Pre-stated caveat: at n = 12 a null Spearman result cannot separate rho_s = 0.5
-   from 0 (Primary 1's power at rho_s = 0.5 is 0.352 to 0.492 there, section 3).
+   from 0 (Primary 1's power at rho_s = 0.5 is 0.352 to 0.492 there, section 3). **v7: n = 12, decided (Dace,
+   2026-12-04);** the caveat stands, and D_s's and v_s's rule needs at least 10 of the 12 drawn scenes.
