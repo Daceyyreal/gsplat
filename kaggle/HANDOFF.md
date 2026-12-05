@@ -132,8 +132,14 @@ drop rules drop), CLAIMS E27-E29; E9 v5's item c withdrawn (v5's Holm design kep
 repository (`audits/e10_ingest_20261204/`, `35be98b8`, stored byte for byte under `0eebf1e3`), so `F:\e10_ingest_scratch\`
 can be deleted. **Later on 2026-12-04 Dace's five review items closed** ("Section 34 review, E29 and E9 v7 (2026-12-04, later)"):
 section 34's dated note (`e61bf4b1`), E29's scope in CLAIMS with the QUOTES row (`76b22016`), E9 v7 (`ac6448b9`, n = 12);
-pushed `dd46f179..7835377a`, then its wrap-up. **Next action: Dace decides whether the OGC-seed check runs (the margins
-and its cost are in that entry); E9's open decisions are its draft's section 7.**
+pushed `dd46f179..7835377a`, then its wrap-up. **Follow-up steps 1-4b (2026-12-04/05):** HANDOFF's escape bytes repaired (`1bf9a326`),
+FINDINGS section 35 declared (`b3ba1253`), E29's break-even script and output (`3fead0be`, `774b9f19`); stopped
+at 4c, the fine-tuned proxy^2 being below 0; Dace chose B (the 2 x proxy rule does not apply to the fine-tuned
+decisions; a fine-tuned OGC-seed check gets drafted, not registered, not run); pushed `100195fb..774b9f19`, then
+its wrap-up ("Follow-up steps 1-4b, stopped at 4c (2026-12-04/05)"). **Next action: the next session's prompt,
+Dace's step list (section 35's note alone, CLAIMS, the draft, wording, the paper's sqrt(2) consistency, E9 section
+7 item 4 closed, read-only diagnostics, HANDOFF, push); until the cause of the gate interruptions is known, run
+nothing heavy alongside a gate.**
 
 ## Context and rules
 
@@ -7558,6 +7564,74 @@ unconfirmed (the note's statement in a is recorded as Dace's, as given).
   counterpart and hold nothing; the three references to the records (the top summary, "E10 ingest and analysis
   (2026-12-04)" and the wrap-up's item 3) point at `audits/e10_ingest_20261204/`. **`F:\e10_ingest_scratch\` is safe to
   delete** (Dace's to do).
+
+### Follow-up steps 1-4b, stopped at 4c (2026-12-04/05): memory notes, the escape-byte repair, the SE question, E29's break-even
+
+Dace's prompt "Follow-up, steps 1-8" with its preamble A-C (2026-12-04). Started from fork == local == `100195fb`; no GPU,
+no Kaggle. The session ended mid-gate on 2026-12-04 (Dace: "Try again") and the PC crashed mid-gate on 2026-12-05
+(rebooted 13:01); both times the work resumed from the repository's state. Identity lists untouched (R33 `1d7ec069`, E10
+`7a72fded`); no OGC file committed; no value from Dace's readings entered a document.
+
+- **This session's commits:** `1bf9a326` HANDOFF's escape-byte repair (alone, "no content change"); `b3ba1253` FINDINGS
+  section 35's declaration (alone, before any value was computed); `3fead0be` `bench/gn/e29_breakeven.py` and its
+  synthetic-input test (before its first run; pytest 276); `774b9f19` its output, `kaggle/e29_breakeven/`, data only
+  (`e29_breakeven.json` sha256 `284dd551...6f2dba`, `e29_breakeven.md` `c669c6d9...e839cc`; a second run gave both byte
+  for byte); this entry. **Pushed** `100195fb..774b9f19` (fast-forward, after the ancestor check, on Dace's "No Kaggle
+  session is running"; the fork's head read back as `774b9f19`); this entry's commit follows the same way.
+- **State: steps 1-4b are done; work stopped at 4c** (the fine-tuned proxy, below). Steps 4c-8 of that prompt were not
+  done; the next session's prompt replaces them.
+- **Step 1, memory notes (outside the repository):** they hold no state any more, only pointers to the two lines of work
+  (`bench/gn-vq` with this file; `bench/tilequant` with its own `kaggle/HANDOFF.md`) and durable paths and tool quirks.
+- **Step 2, control bytes:** a read-only scan of every committed text blob at HEAD (1,854, and the 4 blobs only on
+  `bench/tilequant`) found escape damage only at this file's lines 6714-6715 (`F:\tmp_dl\r24_r25_wip\` and
+  `F:\tmp_dl\{mipnerf360,tnt,db}`, stored with a TAB for `\t` and a CR for `\r`), repaired in `1bf9a326`: `git ls-files
+  --eol` read `i/-text w/-text`, now `i/lf w/lf`, and no lone CR or TAB remains. No byte 0x07, 0x08, 0x0B or 0x0C
+  anywhere; the drive-letter-at-line-end matches are prose or Python syntax; the TABs in `audits/`'s `static_audit.tsv`
+  are its column separators; no bundle file matched. Nothing is left to fix elsewhere.
+- **Step 3, the sqrt(2) question (analysis only, nothing committed):** `SD_pool` is a per-measurement SD (`v_s` of two
+  values is d^2/2), and every estimator (E5's P1 and P2, E6's P_FT and its leave-one-out cases, E7's primaries) averages
+  one seed-0 BD per scene, so the matching standard error is `SD_pool` / sqrt(n); E5's and E6's registered `SD_pool` /
+  sqrt(2 n) (`bench/gn/e5.py:296`; `kaggle/PREREG_GN.md:2631`, `:3538`) does not match its estimator, as Amendment 20 b
+  and f (`:3945-3950`, `:4051-4053`) and FINDINGS section 25 already record. Every criterion 3 holds under both. The
+  paper's sqrt(2) consistency is on Dace's next step list.
+- **Step 4, E29's break-even (FINDINGS section 35; post hoc, report only):** at sigma_O = 0 every registered value it uses
+  reproduced. Break-even sigma_O* in dB (registered / sqrt(n) form): E5's P1 0.6656 / 0.4706 and P2 0.2479 / 0.1753;
+  E6's P_FT 0.0725 / 0.0458; E6's leave-one-out cases 0.0480-0.0804 / 0.0278-0.0516 (counter out the lowest); E7's tests
+  of record 0.0440, robustness reading 0.0423, exploratory sensitivity 0.0416, replicate reading 0.0405 (Δ_refit's
+  superiority criterion 3 alone 0.0082, which cannot change its outcome). The proxy (the C3DGS row's j = 0 pair variance
+  minus the OGC row's): unfine-tuned 0.0152 dB pooled over E5 and E10 (0.0180 and 0.0119 apart, positive on all 14 scene
+  pairs); **fine-tuned (E6 part (b)) proxy^2 -6.927e-04**, non-positive on bonsai, counter, room and playroom (the OGC
+  fine-tuned row varies more across the seed pair than C3DGS's), so every fine-tuned decision met the rule's 2 x proxy as
+  0, and every declared reading gave "no run, disclosure only".
+- **Dace's 4c decision (2026-12-05): B.** The 2 x proxy rule is not applicable to the fine-tuned decisions (fine-tuned
+  proxy^2 < 0); a fine-tuned OGC-seed check gets drafted, not registered and not run. The next session's prompt carries
+  the full step list: section 35's note alone -> CLAIMS -> the draft -> wording -> the paper's sqrt(2) consistency -> E9
+  section 7 item 4 closed -> read-only diagnostics -> HANDOFF -> push.
+- **Two gate interruptions; neither counts as a deterministic failure (Dace):**
+  - `1bf9a326`'s first gate (started 2026-12-04 19:36:39; log
+    `F:\pytest_logs\gate_20261204_193639_handoff_escape_repair.log`; scratch
+    `F:\pytest_tmp\handoff_escape_repair_20261204_193639\`, kept): it stopped after 106 tests, recording
+    `test_e3q_wrapper_installs_the_chunked_linalg` as failed (its wrapper subprocess wrote no record, and the stand-in
+    `compress.py` no `out.pt`); the log has no summary or `exit:` line, the junit ends with an empty test case, and
+    `gated_commit.py` printed no refusal and wrote no `GATE_FAILED` marker. The test then passed alone (14.17 s,
+    `F:\pytest_tmp\diag_e3q_wrapper_20261205\`), and standing rule 13's one retry passed (275 tests,
+    `gate_20261205_010011_handoff_escape_repair_retry.log`).
+  - `774b9f19`'s first gate (started 2026-12-05 01:25:51; log `F:\pytest_logs\gate_20261205_012551_e29_output.log`;
+    scratch `F:\pytest_tmp\e29_output_20261205_012551\`, kept): 142 passes, then the PC crashed; no junit and no failure
+    recorded; the next test in order was `test_paper_figs_recheck_from_the_repo`. The rerun passed (276 tests,
+    `gate_20261205_131600_e29_output_rerun.log`).
+- **To check next session, read-only: suspected memory starvation.** Two subprocess deaths with no output
+  (`test_e3r_hooks_observe_record` on 2026-12-04, standing rule 13's case, and
+  `test_e3q_wrapper_installs_the_chunked_linalg` above), plus the crash; C: had 5.2 GB and F: 3.8 GB free, and after the
+  reboot 4.8 GB of 15.9 GB RAM was free. A hypothesis, not a finding. **Until the cause is known, run nothing heavy
+  alongside a gate.**
+- **Open, Dace's:** whether to register and run the seed check; E9 section 7 items 1-3.
+- **Scratch (nothing on F: deleted by Claude):** `F:\pytest_tmp\` holds 529 MB: `pytest-of-Dace\` 338 MB,
+  `flake_e3r_20261204\` 157 MB (keep), this session's two interrupted gates' folders (keep until the diagnostics are
+  read), and for Dace to delete `diag_e3q_wrapper_20261205\`, `precheck_s35decl_20261205\` with its `.log`,
+  `precheck_e29_test_20261205\`, `e29_rerun_20261205\` and `e29_run_20261205.txt`; also 135 `tmp*` folders (186 KB in
+  all) left by tests' temp files since 2026-11-24, since the gate points `TMP` there and `gated_commit.py` removes only
+  its basetemp.
 
 ### E7 blind dry run on the real bundles (2026-10-26; no code change, no commit of outputs)
 
