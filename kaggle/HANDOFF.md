@@ -147,8 +147,10 @@ interruptions were Start-menu restarts, not crashes ("Follow-up steps 1-8 after 
 `test_claims_numbers_in_their_cited_sources`); check_tex found sign-blind, not changed ("Third follow-up after 4c").
 **E11 (2026-12-05):** Amendment 23 (`bc85710f`), the runner (`4b9ce5bb`) and its dry run (`5d739340`, passed);
 pushed `705cf0e0..5d739340` ("E11 registered and built").
-**Next action: Dace pins the commit and runs "E11 OGC seed check S1" with the smoke checklist
-(`kaggle/drafts/E11_SMOKE_CHECKLIST.md`); open: E9 items 1-3, a sign-aware check_tex. Run nothing heavy alongside a gate.**
+Pushed `5d739340..0c0d1f2c`. **Dace's review of the E11 build (2026-12-06):** a read-only pre-flight before S1, and
+three local-only tasks while S1 runs ("Dace's review of the E11 build").
+**Next action: Dace's prompt after /clear carries the full step list (the pre-flight first; S1 waits for its report);
+open: E9 items 1-3. Run nothing heavy alongside a gate; no push while a Kaggle session runs.**
 
 ## Context and rules
 
@@ -7848,6 +7850,26 @@ arm G. Not run on Kaggle; nothing measured.
   the Kaggle notebook from `kaggle/gn_e11_bench_S1.ipynb`; follow the smoke checklist. Open: E9 section 7 items 1-3; a
   sign-aware check_tex.
 - **Scratch:** `F:/s35_followup/` (this session's scripts, drafts of the amendment and dry run, messages); Dace's to delete.
+
+### Dace's review of the E11 build: open for the next session (2026-12-06)
+
+Recorded before /clear; nothing below is done yet. No value from Dace's readings is recorded here. Fork == local ==
+`0c0d1f2c`; no Kaggle session running.
+
+- **Pre-flight before E11 S1 (read-only; a report to Dace):**
+  - diff `kaggle/gn_e11_scene.py` (with the private copy of E7's job it loads) against `kaggle/gn_e7_scene.py` at E7's
+    pin: only the changes Amendment 23 declares are allowed;
+  - the notebooks' pin, and whether they verify it at start;
+  - whether Amendment 23 gives E11 an identity list as R33 (21 k) and E10 (22 g) have; if not, propose a note, committed
+    alone, before S1;
+  - the session plan against Amendment 23 (costed as one session; two notebooks built, S1 and S2);
+  - gaps in `kaggle/drafts/E11_SMOKE_CHECKLIST.md`.
+- **S1 waits for that pre-flight report.**
+- **While S1 runs: local commits only, no push:**
+  - make check_tex sign-aware; commit only if it surfaces 0 mismatches, and report any it finds;
+  - list the unsigned CLAIMS numbers whose only matching sources are negative (no rule change);
+  - drop the allowlist entries of `bench/gn/check_claims_numbers.py` that already pass by citation.
+- **Next action:** Dace's prompt after /clear carries the full step list.
 
 ### E7 blind dry run on the real bundles (2026-10-26; no code change, no commit of outputs)
 
