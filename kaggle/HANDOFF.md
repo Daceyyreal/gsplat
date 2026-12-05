@@ -145,8 +145,10 @@ interruptions were Start-menu restarts, not crashes ("Follow-up steps 1-8 after 
 `audits/claims_numbers_20261205/`), the draft's arm-G cost row (`49c68cc7`) ("Second follow-up after 4c").
 **Third follow-up (2026-12-05):** the CLAIMS fixes (`a9217415`) and the sign-aware CLAIMS number test (`1f34c27c`,
 `test_claims_numbers_in_their_cited_sources`); check_tex found sign-blind, not changed ("Third follow-up after 4c").
-**Next action: the OGC-seed check's registration and runner (Dace's step 7: k = 3, two scenes at a time, no repeat
-control, with E7's arm G); open: E9 items 1-3, a sign-aware check_tex. Run nothing heavy alongside a gate.**
+**E11 (2026-12-05):** Amendment 23 (`bc85710f`), the runner (`4b9ce5bb`) and its dry run (`5d739340`, passed);
+pushed `705cf0e0..5d739340` ("E11 registered and built").
+**Next action: Dace pins the commit and runs "E11 OGC seed check S1" with the smoke checklist
+(`kaggle/drafts/E11_SMOKE_CHECKLIST.md`); open: E9 items 1-3, a sign-aware check_tex. Run nothing heavy alongside a gate.**
 
 ## Context and rules
 
@@ -7814,6 +7816,38 @@ untouched (R33 `1d7ec069`, E10 `7a72fded`); no OGC file committed.
 - **Open, Dace's:** E9 section 7 items 1-3; whether check_tex gets a sign-aware match. The seed check: see the next
   entry (step 7).
 - **Scratch:** `F:/s35_followup/` (this follow-up's scripts, messages, `signcheck/`); Dace's to delete.
+
+### E11 registered and built: Amendment 23, the runner, the dry run (2026-12-05; Dace's step 7)
+
+Dace kept step 7: register the OGC-seed check with k = 3, two scenes at a time (one per T4), no repeat control, with E7's
+arm G. Not run on Kaggle; nothing measured.
+
+- **`bc85710f` Amendment 23 (alone): E11**, post hoc and sensitivity only. Design: E5's seven scenes, j = 0, process
+  seed 0, OGC colour-VQ seeds 0, 1, 2 (processes `j0_p0_o0`-`o2`); rows `c3dgs`, `ogc_gram`, `c3dgs_ft`, `ogc_gram_ft`,
+  `ogc_gram_ft_g` by E7's fork. Decisions reached: E5 P1, E6 P_FT and leave-one-out, E7 Delta_refit in full; partly E5
+  P2; not Delta_cb, the counts, j = +-1. Analysis: per-row pooled sigma_O (df 2 n_s, chi-square 90% intervals), the arms'
+  correlation (Fisher z), Delta_refit's OGC term and sigma_eq = sqrt(sigma_D^2 / 2); section 35's break-evens read at the
+  estimate and the 90% upper bound; no registered verdict changes; conservative (GPU nondeterminism included). Seed
+  path: `vq.py:17`, `:21`; `e4p_ogc.py:418`, `:427`, `:432`; `e5_hooks.py:99-100`; `e4p_hooks.py:147`. Deadline 11 h,
+  reserve 1,800 s, guard 1.5 x (E6 block + E7 arm G row), S2 for deferred processes, n_s >= 5 for pooled readings.
+  Cost 8.29 session-hours (a lower bound). Session "E11 OGC seed check S1".
+- **`4b9ce5bb` the runner** (new files only): `kaggle/e11_scenes.py`, `kaggle/e11_run.py` (the process wrapper: replaces
+  `e4p_ogc.load_vq` in its process, binds seed v into OGC's `gram_kmeans`, logs the seed as passed),
+  `kaggle/gn_e11_scene.py` (E7's job as a **private copy** of `gn_e7_scene.py`, so the imported module stays E7's; the
+  seed check after each process: one rerun, then rows failed "seed not bound"), `kaggle/build_gn_e11_bench.py`,
+  `kaggle/e11_sessions.json`, `kaggle/gn_e11_bench_S1.ipynb` and `S2` (S1 two lanes: bonsai, counter, truck, playroom /
+  kitchen, room, drjohnson; S2 an empty lane for a carry-over), `kaggle/drafts/E11_SMOKE_CHECKLIST.md`, four tests in
+  `bench/gn/test_gn.py` (the gate has 282). R33's and E10's identity-list files imported only; OGC untouched.
+- **`5d739340` the dry run** `bench/gn/dryrun/dryrun_gn_e11.py`: passed alone, `F:/pytest_logs/dryrun_20261205_195009_e11.log`,
+  exit 0, 218 s (the notebooks; S1's two lanes on stand-ins with OGC's real `gram_kmeans`, 15 rows per scene ok,
+  `ogc_gram` differing across seeds and `c3dgs` not; a throwaway wrapper binding v + 7 fails the check, reruns, fails).
+  It found two faults, fixed before `4b9ce5bb`: the dry run's K on the module copy, and **the wrapper logging the
+  intended seed, not the one passed** (a wrong binding would have passed the check).
+- **Pushed** `705cf0e0..5d739340` (fork head checked as ancestor; no Kaggle session running).
+- **Before E11 S1 (Dace):** record the pin (`5d739340` or later), the wheel key's inputs and the GPU in HANDOFF; build
+  the Kaggle notebook from `kaggle/gn_e11_bench_S1.ipynb`; follow the smoke checklist. Open: E9 section 7 items 1-3; a
+  sign-aware check_tex.
+- **Scratch:** `F:/s35_followup/` (this session's scripts, drafts of the amendment and dry run, messages); Dace's to delete.
 
 ### E7 blind dry run on the real bundles (2026-10-26; no code change, no commit of outputs)
 
