@@ -136,10 +136,13 @@ pushed `dd46f179..7835377a`, then its wrap-up. **Follow-up steps 1-4b (2026-12-0
 FINDINGS section 35 declared (`b3ba1253`), E29's break-even script and output (`3fead0be`, `774b9f19`); stopped
 at 4c, the fine-tuned proxy^2 being below 0; Dace chose B (the 2 x proxy rule does not apply to the fine-tuned
 decisions; a fine-tuned OGC-seed check gets drafted, not registered, not run); pushed `100195fb..774b9f19`, then
-its wrap-up ("Follow-up steps 1-4b, stopped at 4c (2026-12-04/05)"). **Next action: the next session's prompt,
-Dace's step list (section 35's note alone, CLAIMS, the draft, wording, the paper's sqrt(2) consistency, E9 section
-7 item 4 closed, read-only diagnostics, HANDOFF, push); until the cause of the gate interruptions is known, run
-nothing heavy alongside a gate.**
+its wrap-up ("Follow-up steps 1-4b, stopped at 4c (2026-12-04/05)"). **Follow-up steps 1-8 (2026-12-05):** section 35's
+dated note (`d876010f`: "rule not applicable" on the fine-tuned decisions, "not below" on E5's), its results block and
+checker (`b8bf45c3`, `9bdb9023`), CLAIMS (`b0de4dcc`), the fine-tuned OGC-seed check drafted (`6bb56855`, not registered),
+paper wording (`d2f73bc0`), the sqrt(2) consistency (`f114ee04`), E9 item 4 closed (`ef1b595c`); the two gate
+interruptions were Start-menu restarts, not crashes ("Follow-up steps 1-8 after 4c"). **Next action: Dace reads the
+draft, the CLAIMS audit and the diagnostics; open: registering the seed check, E9 items 1-3, tightening the CLAIMS
+number test.**
 
 ## Context and rules
 
@@ -7632,6 +7635,96 @@ no Kaggle. The session ended mid-gate on 2026-12-04 (Dace: "Try again") and the 
   `precheck_e29_test_20261205\`, `e29_rerun_20261205\` and `e29_run_20261205.txt`; also 135 `tmp*` folders (186 KB in
   all) left by tests' temp files since 2026-11-24, since the gate points `TMP` there and `gated_commit.py` removes only
   its basetemp.
+
+### Follow-up steps 1-8 after 4c: section 35's note, results block and checker, CLAIMS, the seed-check draft, wording, sqrt(2), E9 item 4, diagnostics (2026-12-05)
+
+Dace's prompt (4c decision B and steps 1-8), then option 1 after step 2's first gate failed (the results block, with
+conditions a-d, the CLAIMS commit again, a report-only audit, the draft's two cost variants). Started from fork == local
+== `2b32df7b`; no GPU, no Kaggle. Identity lists untouched (R33 `1d7ec069`, E10 `7a72fded`); no OGC file committed; every
+value in a document comes from committed output or FINDINGS.
+
+- **Dace's 4c decision (2026-12-05), as recorded in FINDINGS section 35's dated note:** the declared 2 x proxy rule needs
+  a positive fine-tuned proxy; with the pooled fine-tuned proxy^2 at -6.927e-04 (negative on 4 of 7 scenes) it has no
+  input, so for E6's P_FT, its leave-one-out cases and E7's four decisions it reads **"rule not applicable"**, not "no
+  run"; on E5's decisions it applied as declared, **"not below"**; substituting the unfine-tuned proxy was not declared
+  and decides nothing; OGC's fine-tuned row varies about 0.035 dB per process with its colour-VQ seed fixed, the same
+  order as the fine-tuned break-evens, so sigma_O on fine-tuned rows is undetermined, not small. Whether a fine-tuned
+  OGC-seed check runs is a separate, openly post hoc decision: drafted, not registered, not run.
+- **This session's commits, in order:** `d876010f` FINDINGS section 35's dated note (alone); `b8bf45c3` section 35's
+  results block (alone, before its checker, as section 33's `3ed43e3f` then `663a8f87`): written by `render()` from
+  `kaggle/e29_breakeven/e29_breakeven.json` at the output's printed precision, no value typed by hand (break-evens per
+  decision and form, the rule's reading per decision, Δ_refit's flip point 0.008165252 dB, the proxies with each
+  proxy^2's sign, the count distances, the output's readings); `9bdb9023` `bench/gn/check_s35.py` and its test (the
+  block equals `render()`, every number in it is in `e29_breakeven.md` or derived or a section label, both output files
+  at their sha256, the readings; 452 numbers, 0 failures; a changed digit or a missing block fails), the appendix's
+  checker table regenerated, its pinned checker count 23 -> 24; `b0de4dcc` CLAIMS (break-evens, count distances and the
+  rule's reading per decision in groups A, F and H and on A1, A2, B1, F1, F5, H1-H3, H6, H8, E29; H1's basis of "not
+  superior": its mean criterion fails at sigma_O 0.0082 dB, so E29 can only reinforce it, and the count is what a
+  re-draw could change, truck +0.273 and bonsai +0.555 x `SD_pool`); `6bb56855` `kaggle/drafts/OGC_SEED_FT_DRAFT.md`;
+  `d2f73bc0` paper wording (sec5_3 :7 and a sentence after :9, abstract :7, introduction :24, sec5_finetuning :15, a
+  sentence after sec6_limits :26; check_s35 now "cited" in the appendix's table; check_tex's pin 296 -> 301);
+  `f114ee04` the sqrt(2) consistency (captions of Tables 1, 2a and 2b, sec3 :15, sec5 :15 and :37, sec2 :63's
+  definition with Amendment 20 b's clause, CLAIMS H12; the generated tables unchanged; check_tex's pin 301 -> 313; the
+  paper builds, 33 pages); `ef1b595c` E9 draft section 7 item 4 closed (no design change); this entry.
+- **Three gates failed, each deterministic, each fixed and gated anew (no flake retry):**
+  - `claims_s35` (`F:\pytest_logs\gate_20261205_145501_claims_s35.log`): `test_claims_group_h_restates_section_26`
+    found H1's +0.273 and +0.555 in no FINDINGS section (only in `kaggle/e29_breakeven/`). Stopped and reported; Dace chose
+    the results block (option 1). The CLAIMS change was set aside (`F:\s35_followup\CLAIMS_staged.md`, index blob sha256
+    `cda81bd4...`), the FINDINGS block and checker gated on their own trees, then the same CLAIMS bytes restored and gated
+    again: passed.
+  - `paper_wording_s35` (`gate_20261205_161525_paper_wording_s35.log`): check_tex's pinned count (296) against the new 301.
+  - `paper_sqrt2` (`gate_20261205_163456_paper_sqrt2.log`): citing s25 on sec5_finetuning.tex:15 let the test's planted
+    "5 of 7" pass (s25 holds that count); the line kept its old citations and dropped the 0.0246 dB clause (only "3.45
+    matching standard errors", which F1 holds). Lesson: a new citation on a line the tests mutate can weaken a guard.
+- **Step 3's audit (report only, no fix, no commit; `F:\s35_followup\claims_audit.py`, tables
+  `claims_audit_full.md` and `claims_audit_flagged.md`):** every number in every CLAIMS row (99 rows, groups A-H) against
+  the FINDINGS sections it occurs in (substring match, as the group H test does) and the sections the row cites: 732
+  cited, 11 ACCIDENTAL (only outside the cited sections: A2 0.0065; C1 +0.111, -0.10%; C2 1063; D4 +0.127; G1 0.0025;
+  G2 -0.0262, -0.0423, -0.0066; G3 -0.0066; H8 0.0373), 9 ABSENT (77.7 on A1, A2, B1, F1, F5, where s25 prints 77.66;
+  E8 16.39; F1 1.4e-11; G1 6.5e-12; G3 +0.2209), 3 with no citation (E12's 1.0, 18, 1). Several are roundings or
+  quotes from amendments, not errors; small integers match almost everywhere, so "cited" says little for them. **Dace
+  decides whether the test gets tightened.**
+- **The draft** (`kaggle/drafts/OGC_SEED_FT_DRAFT.md`, `6bb56855`; no experiment or amendment number): design (j = 0,
+  process seed 0, OGC colour-VQ seeds 0..k-1 plus a repeat of seed 0, fine-tuned as E6, protocol ii, seven gate scenes,
+  a new runner binding the seed into the loaded `vq.gram_kmeans`); decision map (reached: E5's P1, E6's P_FT and
+  leave-one-out; partly: E5's P2 and E7's Δ_refit readings, arm R only; not reached: Δ_cb, counts, the j = +-1 points);
+  the analysis as a declaration (V_s - R_s, Satterthwaite df, 90% interval; sensitivity only); cost from E6's recorded
+  timings: session-hours 15.94 (k = 3) and 23.47 (k = 5) one scene at a time; (a) two at a time, one per T4, fits by
+  E6's peaks (VRAM 11.00 of 15.64 GB per T4; two largest host peaks 19.00 of 31.69 GB available), 8.19 and 12.37
+  session-hours, a lower bound; (b) no repeat control, conservative, 12.24 and 19.63.
+- **7a, `1bf9a326`:** `git diff --stat` on `kaggle/HANDOFF.md` gives 2 insertions and 2 deletions, the same with
+  `--ignore-cr-at-eol`; neither blob has a CRLF line. **It did not rewrite the line endings, so it is no blame
+  boundary.**
+- **7b, the interruptions (read-only; Windows and Git Bash share one clock, Bangladesh time, +06:00):**
+  - **`774b9f19`'s first gate (2026-12-05 01:25:51) was not a crash:** System event 1074 at 01:28:01, a restart started
+    from the Start menu (StartMenuExperienceHost, user Dace, reason "Other"); the gate log was last written at 01:28:03.
+    No event 41 or 6008 (no unclean shutdown). The machine was powered off from the Start menu at 03:21:22 and started
+    at 13:01:48.
+  - **`1bf9a326`'s first gate (2026-12-04 19:36:39), `test_e3q_wrapper_installs_the_chunked_linalg`:** System event 1074
+    at 19:37:19, a Start-menu restart; the log was last written at 19:37:18 and the junit at 19:37:20. The test's
+    "failure" is the restart killing its subprocess.
+  - **The e3r case** (`gate_20261204_005654_s20_wrapup_fix.log`, 00:56:54 to 01:05:48, `FileNotFoundError` for
+    `inject_ft.json`; 527 s against the usual 310-380 s): no System or Application error or warning at that time
+    besides DCOM 10016 notices; no restart. Unexplained by the logs.
+  - **No memory-exhaustion record:** no event 2004 (low virtual memory), 2019 or 2020 since 2026-11-20 (the
+    Resource-Exhaustion-Detector's events are only its 1001/1002 at each start and stop). The one unclean shutdown in
+    the window is earlier: 2026-12-03 22:48 (event 41 and 6008 at 23:08-23:09; bugcheck 0xCE, minidump
+    `C:\WINDOWS\Minidump\120326-24078-01.dmp`).
+  - **Pagefile:** `AutomaticManagedPagefile` False; `C:\pagefile.sys` system-managed, 8,565 MB allocated, 1,096 MB in use,
+    peak 1,201 MB; `F:\pagefile.sys` is set to 4,096-8,192 MB but has no allocation (F: has less free space than its
+    initial size). RAM 15.9 GB; commit limit 24.27 GB; at 17:05 1.72 GB of RAM and 2.93 GB of commit free with no gate
+    running.
+  - **Disks at 17:05:** C: 0.98 GB free, F: 3.62 GB free (the gate needs 2 GB on F:).
+  - **The gate:** one pytest worker (no pytest-xdist installed; `pytest.ini`'s addopts loads only `pytest_check`); the gate
+    logs no peak RAM.
+  - So the suspected memory starvation is not supported for the two interruptions, which were restarts; the e3r case
+    stays unexplained. Dace handles the machine.
+- **Open, Dace's:** whether to register and run the fine-tuned OGC-seed check (and k, variant); E9 section 7 items 1-3;
+  whether the CLAIMS number test gets tightened (the audit above).
+- **Scratch (nothing deleted by Claude):** `F:\s35_followup\` (this session's working folder: the draft's source, the
+  set-aside CLAIMS, `check_s35.py`'s first version, edit scripts, commit messages, the audit, `wording_diff.txt`,
+  `sqrt2_diff.txt`, a LaTeX build in `texbuild\`), Dace's to delete after reading; `F:\pytest_tmp\paper_sqrt2_20261205_163456\`
+  (the last failed gate's scratch, marked `GATE_FAILED`); the earlier items listed in the entry above stay as listed.
 
 ### E7 blind dry run on the real bundles (2026-10-26; no code change, no commit of outputs)
 
