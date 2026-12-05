@@ -143,8 +143,10 @@ paper wording (`d2f73bc0`), the sqrt(2) consistency (`f114ee04`), E9 item 4 clos
 interruptions were Start-menu restarts, not crashes ("Follow-up steps 1-8 after 4c"); pushed `2b32df7b..b05391ea`.
 **Second follow-up (2026-12-05):** the re-draw wording (`d965e5ff`), the CLAIMS audit's records (`d785d818`,
 `audits/claims_numbers_20261205/`), the draft's arm-G cost row (`49c68cc7`) ("Second follow-up after 4c").
-**Next action: Dace decides the CLAIMS fixes and the test, and the seed check's registration (k, variant, arm G);
-open: E9 items 1-3. Run nothing heavy alongside a gate.**
+**Third follow-up (2026-12-05):** the CLAIMS fixes (`a9217415`) and the sign-aware CLAIMS number test (`1f34c27c`,
+`test_claims_numbers_in_their_cited_sources`); check_tex found sign-blind, not changed ("Third follow-up after 4c").
+**Next action: the OGC-seed check's registration and runner (Dace's step 7: k = 3, two scenes at a time, no repeat
+control, with E7's arm G); open: E9 items 1-3, a sign-aware check_tex. Run nothing heavy alongside a gate.**
 
 ## Context and rules
 
@@ -7759,7 +7761,7 @@ E10 `7a72fded`); no OGC file committed; no CLAIMS number changed.
 - **Step 5b, the classification (report only; Dace decides the fixes and the test):**
   - (i) roundings of a value in a cited section: 77.7 on A1, A2, B1, F1, F5 (s25 77.66); A2 0.0065 (s19 0.006479600);
     C1 +0.111 (s5 +0.1109); D4 +0.127 (s15 0.1268); G1 0.0025 (s23 0.002488); G2 -0.0262 (s23 -0.026188), -0.0423
-    (s23 0.042281), -0.0066 (s23 -0.006562); G3 -0.0066 (the same) and +0.2209 (s23 0.220875).
+    (s23 -0.042281), -0.0066 (s23 -0.006562); G3 -0.0066 (the same) and +0.2209 (s23 0.220875).
   - (i), a limit of the audit: C1 -0.10% is in its cited summary "Run 4" (FINDINGS:13); the script reads no summary
     citation.
   - (ii) identifiers, confirmed: E12's 1.0 and 1 (PolyForm Noncommercial 1.0.0, Amendment 18, `PREREG_GN.md:2813`) and 18
@@ -7782,6 +7784,36 @@ E10 `7a72fded`); no OGC file committed; no CLAIMS number changed.
 - **Open, Dace's:** registering the seed check (k; the variant, with or without arm G); E9 section 7 items 1-3; the
   CLAIMS fixes above and whether the number test gets tightened.
 - **Scratch:** `F:\s35_followup\` gains this session's scripts, lists and messages; Dace's to delete.
+
+### Third follow-up after 4c: the sign check, the CLAIMS fixes, the sign-aware CLAIMS number test (2026-12-05)
+
+Dace's prompt (steps 1-6, with step 7, the seed check's registration, kept). No Kaggle session running. Identity lists
+untouched (R33 `1d7ec069`, E10 `7a72fded`); no OGC file committed.
+
+- **Step 1, the sign check (read-only):** (a) CLAIMS G2's -0.0423 is right: FINDINGS section 23 b prints
+  `| treehill | -0.026188 | -0.042281 | -0.016093 |`. The audit report's "0.042281" (and the entry above, corrected here
+  to -0.042281) dropped the sign: a typo in the report. (b) **Every number check was sign-blind:** the audit script
+  matched the number without its sign (G2's +0.0341 flipped to -0.0341 still read "cited"); the group H test strips
+  the sign too (`tok.lstrip("+-")`); **`paper/tex/check_tex.py` is sign-blind** (its number pattern has no sign; a
+  flipped `-0.0201` in a temp copy of `sec5_3_e7results.tex` gave 0 failures, 313 numbers). check_tex is not changed:
+  reported to Dace.
+- **Step 2, `a9217415`:** C2's evidence gains s7 "Open items" (the PR number); H8's gains s22 a (the per-scene SD
+  0.0373); E8 needed none (it already cites Amendment 17 Notes 1 and 3, which hold 16.39); F1's "1.4e-11" -> "1e-11
+  (s21's agreement table)" and G1's "6.5e-12" -> "6e-12 in BD-PSNR, s23's agreement table", as FINDINGS prints them.
+  **No committed output file holds the original values:** they are the checkers' own recompute from the committed
+  bundles (`check_s21.py --print` agree_max 1.3986e-11, `check_s23.py --print` 6.486e-12). G2 unchanged. The abstract:
+  "...and not superior (for the re-fit, by the registered count criterion)." check_tex 313 numbers, 0 failures.
+- **Step 3, `1f34c27c`: `bench/gn/check_claims_numbers.py` and the gate test
+  `test_claims_numbers_in_their_cited_sources`.** Every number in a CLAIMS row (groups A-H) must be, sign included,
+  in a FINDINGS section, the summary or a PREREG amendment (with its notes) the row cites, exactly or as a cited value
+  rounded to the decimals CLAIMS prints; "-" matches only negative source numbers, "+" only non-negative ones,
+  unsigned numbers are magnitudes. Identifiers in `ALLOW` with a reason each (E12's 18 and 1, C2's 1063, E7's torch
+  2.10). The summary citation is read (C1's -0.10%). 99 rows, 739 numbers, 0 failures. The test fails, as asserted, on
+  a wrong digit (H1 -0.020086817), a flipped sign (G2 +0.0423) and a number from an uncited section (0.006479600, section
+  19 only, planted in H1), and on C1 without its summary citation. The gate now has 278 tests.
+- **Open, Dace's:** E9 section 7 items 1-3; whether check_tex gets a sign-aware match. The seed check: see the next
+  entry (step 7).
+- **Scratch:** `F:/s35_followup/` (this follow-up's scripts, messages, `signcheck/`); Dace's to delete.
 
 ### E7 blind dry run on the real bundles (2026-10-26; no code change, no commit of outputs)
 
