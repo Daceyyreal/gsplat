@@ -6760,3 +6760,31 @@ of record or a claim's status.
 E10 S1-S2), through the registered code (`e5`, `e5_verdict`, `e6`, `e7` and `e10`, and `check_s26`'s tests with their own
 degrees of freedom) with only the bundle folders made explicit, and writes its output to `kaggle/e29_breakeven/`. A test
 on synthetic inputs checks the break-even algebra, the bisection and the proxy.
+
+### Dated note (2026-12-05; Dace's decision on the rule's reading; no new value)
+
+Committed alone, after this section's declaration (`b3ba1253`), its script (`3fead0be`) and its output (`774b9f19`,
+`kaggle/e29_breakeven/e29_breakeven.md` and `.json`). Every value it names is in that output; no break-even, proxy,
+distance or reading there changes. What changes is how the declared rule's outcome is recorded.
+
+- **a. The fine-tuned decisions: the rule is not applicable.** E6's P_FT criterion 3, E6's leave-one-out cases and E7's
+  four decisions (tests of record, robustness reading, exploratory sensitivity, replicate reading) are matched to the
+  fine-tuned proxy, which rests on the named assumption that the geometry's and the fine-tuning's noise is similar in
+  the two rows. On E6 part (b) that assumption failed: the pooled proxy^2 is -6.927e-04 dB^2 (the OGC fine-tuned row's
+  mean pair variance 1.247e-03 against the C3DGS fine-tuned row's 5.548e-04), negative on 4 of 7 scenes (bonsai,
+  counter, room, playroom). The rule then has no input for these decisions, so it does not apply to them. **Outcome:
+  "rule not applicable", not "no run".** The output's "Below 2 x proxy: no" on these rows, and the "no run, disclosure
+  only" its rule section reaches through them, compare against a proxy reported as 0 under the declared flag and
+  decide nothing.
+- **b. The unfine-tuned decisions: the rule applied as declared.** E5's P1 and P2, criterion 3, against the unfine-tuned
+  pooled proxy 0.015222 dB (E5 and E10, 14 scene pairs, positive on all 14): no break-even is below 2 x that proxy (the
+  smallest ratio sigma_O* / proxy is 11.516, P2 with `SD_pool` / sqrt(n)). **Outcome: "not below".**
+- **c. No substitute.** Putting the unfine-tuned proxy in place of the fine-tuned one was not declared, and decides
+  nothing.
+- **d. What the records do show about the fine-tuned rows.** With its colour-VQ seed fixed at 0, OGC's fine-tuned row
+  varies across the j = 0 process pair by about 0.035 dB per process (the square root of its pooled pair variance
+  1.247e-03 dB^2, a per-measurement SD). That is the same order as the fine-tuned break-evens (0.0278 to 0.0804 dB over
+  E6's decisions and both forms; 0.0405 to 0.0440 dB for E7's), so sigma_O on fine-tuned rows is undetermined by these
+  records, not shown to be small.
+- **e. A fine-tuned OGC-seed check** is a separate decision, openly post hoc (Dace, 2026-12-05), and is not decided by
+  this section's rule.
