@@ -1,0 +1,1282 @@
+{
+ "declared_at": "b3ba1253",
+ "reproduction": [
+  {
+   "value": "E5 P1 P_bar",
+   "got": 0.3558343737055368,
+   "printed": 0.355834374,
+   "ok": true
+  },
+  {
+   "value": "E5 P1 SD_pool",
+   "got": 0.012122221152060637,
+   "printed": 0.012122221,
+   "ok": true
+  },
+  {
+   "value": "E5 P1 SE_noise",
+   "got": 0.0032397998798367857,
+   "printed": 0.0032398,
+   "ok": true
+  },
+  {
+   "value": "E5 P2 P_bar",
+   "got": 0.18740829767251396,
+   "printed": 0.187408298,
+   "ok": true
+  },
+  {
+   "value": "E5 P2 SD_pool",
+   "got": 0.0006275305255350265,
+   "printed": 0.000627531,
+   "ok": true
+  },
+  {
+   "value": "E5 P2 SE_noise",
+   "got": 0.00016771458759244753,
+   "printed": 0.000167715,
+   "ok": true
+  },
+  {
+   "value": "E6 P_FT P_bar",
+   "got": 0.04249073118821539,
+   "printed": 0.042490731,
+   "ok": true
+  },
+  {
+   "value": "E6 P_FT SD_pool",
+   "got": 0.0325558989446767,
+   "printed": 0.032555899,
+   "ok": true
+  },
+  {
+   "value": "E6 P_FT SE_noise",
+   "got": 0.008700929983529681,
+   "printed": 0.00870093,
+   "ok": true
+  },
+  {
+   "value": "E5 outcome pass",
+   "ok": true
+  },
+  {
+   "value": "E6 part (b) outcome pass",
+   "ok": true
+  },
+  {
+   "value": "E7 refit Delta_bar",
+   "got": -0.02008680684024833,
+   "printed": -0.020086807,
+   "ok": true
+  },
+  {
+   "value": "E7 refit SD_pool",
+   "got": 0.014714759258443115,
+   "printed": 0.014714759,
+   "ok": true
+  },
+  {
+   "value": "E7 refit SE",
+   "got": 0.005561656228575099,
+   "printed": 0.005561656,
+   "ok": true
+  },
+  {
+   "value": "E7 cb Delta_bar",
+   "got": 0.008438079464784807,
+   "printed": 0.008438079,
+   "ok": true
+  },
+  {
+   "value": "E7 cb SD_pool",
+   "got": 0.029460386369389253,
+   "printed": 0.029460386,
+   "ok": true
+  },
+  {
+   "value": "E7 cb SE",
+   "got": 0.01113497940875443,
+   "printed": 0.011134979,
+   "ok": true
+  },
+  {
+   "value": "E7 SD_BD",
+   "got": 0.02422163718746808,
+   "printed": 0.024221637,
+   "ok": true
+  },
+  {
+   "value": "E7 SE_BD",
+   "got": 0.012947009671749762,
+   "printed": 0.01294701,
+   "ok": true
+  },
+  {
+   "value": "E7 replicate SE",
+   "got": 0.01284639999077752,
+   "printed": 0.0128464,
+   "ok": true
+  },
+  {
+   "value": "E7 exploratory refit SD_pool",
+   "got": 0.015831109141442756,
+   "printed": 0.015831109,
+   "ok": true
+  },
+  {
+   "value": "E7 exploratory cb SD_pool",
+   "got": 0.03116912537288402,
+   "printed": 0.031169125,
+   "ok": true
+  },
+  {
+   "value": "E6 leave-one-out bonsai P_bar",
+   "got": 0.03920790108432829,
+   "printed": 0.039208,
+   "ok": true
+  },
+  {
+   "value": "E6 leave-one-out bonsai SE_noise",
+   "got": 0.010097957530962348,
+   "printed": 0.010098,
+   "ok": true
+  },
+  {
+   "value": "E6 leave-one-out counter P_bar",
+   "got": 0.031938279309356575,
+   "printed": 0.031938,
+   "ok": true
+  },
+  {
+   "value": "E6 leave-one-out counter SE_noise",
+   "got": 0.007935526065523576,
+   "printed": 0.007936,
+   "ok": true
+  },
+  {
+   "value": "E6 leave-one-out kitchen P_bar",
+   "got": 0.04749032201128181,
+   "printed": 0.04749,
+   "ok": true
+  },
+  {
+   "value": "E6 leave-one-out kitchen SE_noise",
+   "got": 0.008695870489873013,
+   "printed": 0.008696,
+   "ok": true
+  },
+  {
+   "value": "E6 leave-one-out room P_bar",
+   "got": 0.04023474511764108,
+   "printed": 0.040235,
+   "ok": true
+  },
+  {
+   "value": "E6 leave-one-out room SE_noise",
+   "got": 0.008794108521923225,
+   "printed": 0.008794,
+   "ok": true
+  },
+  {
+   "value": "E6 leave-one-out truck P_bar",
+   "got": 0.0466923397031118,
+   "printed": 0.046692,
+   "ok": true
+  },
+  {
+   "value": "E6 leave-one-out truck SE_noise",
+   "got": 0.01015091740279989,
+   "printed": 0.010151,
+   "ok": true
+  },
+  {
+   "value": "E6 leave-one-out drjohnson P_bar",
+   "got": 0.05034189702013573,
+   "printed": 0.050342,
+   "ok": true
+  },
+  {
+   "value": "E6 leave-one-out drjohnson SE_noise",
+   "got": 0.009723481003847356,
+   "printed": 0.009723,
+   "ok": true
+  },
+  {
+   "value": "E6 leave-one-out playroom P_bar",
+   "got": 0.04152963407165248,
+   "printed": 0.04153,
+   "ok": true
+  },
+  {
+   "value": "E6 leave-one-out playroom SE_noise",
+   "got": 0.010138250453914189,
+   "printed": 0.010138,
+   "ok": true
+  },
+  {
+   "value": "E7 tests of record: outcomes at sigma_O = 0",
+   "got": [
+    "equivalent; not superior",
+    "equivalent; not superior"
+   ],
+   "printed": [
+    "equivalent; not superior",
+    "equivalent; not superior"
+   ],
+   "ok": true
+  },
+  {
+   "value": "E7 robustness reading: outcomes at sigma_O = 0",
+   "got": [
+    "equivalent; not superior",
+    "equivalent; not superior"
+   ],
+   "printed": [
+    "equivalent; not superior",
+    "equivalent; not superior"
+   ],
+   "ok": true
+  },
+  {
+   "value": "E7 exploratory sensitivity: outcomes at sigma_O = 0",
+   "got": [
+    "equivalent; not superior",
+    "equivalent; not superior"
+   ],
+   "printed": [
+    "equivalent; not superior",
+    "equivalent; not superior"
+   ],
+   "ok": true
+  },
+  {
+   "value": "E7 replicate reading: outcomes at sigma_O = 0",
+   "got": [
+    "equivalent; not superior",
+    "equivalent; not superior"
+   ],
+   "printed": [
+    "equivalent; not superior",
+    "equivalent; not superior"
+   ],
+   "ok": true
+  }
+ ],
+ "decisions": [
+  {
+   "decision": "E5 P1, criterion 3",
+   "pipeline": "unfine-tuned",
+   "k": 1,
+   "se_form": "registered, SD_pool / sqrt(2n)",
+   "at_0": true,
+   "sigma_star": 0.6655947755830132,
+   "closed_form": 0.6655947769031704,
+   "note": "",
+   "matching_proxy": 0.015222069063752217,
+   "ratio": 43.72564418118236,
+   "below_rule": false
+  },
+  {
+   "decision": "E5 P1, criterion 3",
+   "pipeline": "unfine-tuned",
+   "k": 1,
+   "se_form": "SD_pool / sqrt(n)",
+   "at_0": true,
+   "sigma_star": 0.47056851628522156,
+   "closed_form": 0.47056851721886456,
+   "note": "",
+   "matching_proxy": 0.015222069063752217,
+   "ratio": 30.91357123098134,
+   "below_rule": false
+  },
+  {
+   "decision": "E5 P2, criterion 3",
+   "pipeline": "unfine-tuned",
+   "k": 2,
+   "se_form": "registered, SD_pool / sqrt(2n)",
+   "at_0": true,
+   "sigma_star": 0.24791747664392327,
+   "closed_form": 0.24791747753357682,
+   "note": "",
+   "matching_proxy": 0.015222069063752217,
+   "ratio": 16.28671342940366,
+   "below_rule": false
+  },
+  {
+   "decision": "E5 P2, criterion 3",
+   "pipeline": "unfine-tuned",
+   "k": 2,
+   "se_form": "SD_pool / sqrt(n)",
+   "at_0": true,
+   "sigma_star": 0.17530384811550825,
+   "closed_form": 0.17530384874458876,
+   "note": "",
+   "matching_proxy": 0.015222069063752217,
+   "ratio": 11.516427062662146,
+   "below_rule": false
+  },
+  {
+   "decision": "E6 P_FT, criterion 3",
+   "pipeline": "fine-tuned",
+   "k": 1,
+   "se_form": "registered, SD_pool / sqrt(2n)",
+   "at_0": true,
+   "sigma_star": 0.07252055720349493,
+   "closed_form": 0.07252055758945962,
+   "note": "",
+   "matching_proxy": 0.0,
+   "ratio": null,
+   "below_rule": false
+  },
+  {
+   "decision": "E6 P_FT, criterion 3",
+   "pipeline": "fine-tuned",
+   "k": 1,
+   "se_form": "SD_pool / sqrt(n)",
+   "at_0": true,
+   "sigma_star": 0.045822181642786314,
+   "closed_form": 0.0458221819482122,
+   "note": "",
+   "matching_proxy": 0.0,
+   "ratio": null,
+   "below_rule": false
+  },
+  {
+   "decision": "E6 leave-one-out, bonsai out, criterion 3",
+   "pipeline": "fine-tuned",
+   "k": 1,
+   "se_form": "registered, SD_pool / sqrt(2n)",
+   "at_0": true,
+   "sigma_star": 0.058207847812066255,
+   "closed_form": 0.05820784798246697,
+   "note": "",
+   "matching_proxy": 0.0,
+   "ratio": null,
+   "below_rule": false
+  },
+  {
+   "decision": "E6 leave-one-out, bonsai out, criterion 3",
+   "pipeline": "fine-tuned",
+   "k": 1,
+   "se_form": "SD_pool / sqrt(n)",
+   "at_0": true,
+   "sigma_star": 0.032897785574007396,
+   "closed_form": 0.03289778572476082,
+   "note": "",
+   "matching_proxy": 0.0,
+   "ratio": null,
+   "below_rule": false
+  },
+  {
+   "decision": "E6 leave-one-out, counter out, criterion 3",
+   "pipeline": "fine-tuned",
+   "k": 1,
+   "se_form": "registered, SD_pool / sqrt(2n)",
+   "at_0": true,
+   "sigma_star": 0.048005105032760745,
+   "closed_form": 0.04800510565021364,
+   "note": "",
+   "matching_proxy": 0.0,
+   "ratio": null,
+   "below_rule": false
+  },
+  {
+   "decision": "E6 leave-one-out, counter out, criterion 3",
+   "pipeline": "fine-tuned",
+   "k": 1,
+   "se_form": "SD_pool / sqrt(n)",
+   "at_0": true,
+   "sigma_star": 0.027828216094168877,
+   "closed_form": 0.027828216626734497,
+   "note": "",
+   "matching_proxy": 0.0,
+   "ratio": null,
+   "below_rule": false
+  },
+  {
+   "decision": "E6 leave-one-out, kitchen out, criterion 3",
+   "pipeline": "fine-tuned",
+   "k": 1,
+   "se_form": "registered, SD_pool / sqrt(2n)",
+   "at_0": true,
+   "sigma_star": 0.07654132088701932,
+   "closed_form": 0.07654132276937721,
+   "note": "",
+   "matching_proxy": 0.0,
+   "ratio": null,
+   "below_rule": false
+  },
+  {
+   "decision": "E6 leave-one-out, kitchen out, criterion 3",
+   "pipeline": "fine-tuned",
+   "k": 1,
+   "se_form": "SD_pool / sqrt(n)",
+   "at_0": true,
+   "sigma_star": 0.049755179831903,
+   "closed_form": 0.04975518127977351,
+   "note": "",
+   "matching_proxy": 0.0,
+   "ratio": null,
+   "below_rule": false
+  },
+  {
+   "decision": "E6 leave-one-out, room out, criterion 3",
+   "pipeline": "fine-tuned",
+   "k": 1,
+   "se_form": "registered, SD_pool / sqrt(2n)",
+   "at_0": true,
+   "sigma_star": 0.0626774918076726,
+   "closed_form": 0.0626774920342245,
+   "note": "",
+   "matching_proxy": 0.0,
+   "ratio": null,
+   "below_rule": false
+  },
+  {
+   "decision": "E6 leave-one-out, room out, criterion 3",
+   "pipeline": "fine-tuned",
+   "k": 1,
+   "se_form": "SD_pool / sqrt(n)",
+   "at_0": true,
+   "sigma_star": 0.038732620896072684,
+   "closed_form": 0.03873262107936877,
+   "note": "",
+   "matching_proxy": 0.0,
+   "ratio": null,
+   "below_rule": false
+  },
+  {
+   "decision": "E6 leave-one-out, truck out, criterion 3",
+   "pipeline": "fine-tuned",
+   "k": 1,
+   "se_form": "registered, SD_pool / sqrt(2n)",
+   "at_0": true,
+   "sigma_star": 0.07282877229811908,
+   "closed_form": 0.07282877365046582,
+   "note": "",
+   "matching_proxy": 0.0,
+   "ratio": null,
+   "below_rule": false
+  },
+  {
+   "decision": "E6 leave-one-out, truck out, criterion 3",
+   "pipeline": "fine-tuned",
+   "k": 1,
+   "se_form": "SD_pool / sqrt(n)",
+   "at_0": true,
+   "sigma_star": 0.04509732023651729,
+   "closed_form": 0.045097321328484666,
+   "note": "",
+   "matching_proxy": 0.0,
+   "ratio": null,
+   "below_rule": false
+  },
+  {
+   "decision": "E6 leave-one-out, drjohnson out, criterion 3",
+   "pipeline": "fine-tuned",
+   "k": 1,
+   "se_form": "registered, SD_pool / sqrt(2n)",
+   "at_0": true,
+   "sigma_star": 0.0804261573537543,
+   "closed_form": 0.08042615739155817,
+   "note": "",
+   "matching_proxy": 0.0,
+   "ratio": null,
+   "below_rule": false
+  },
+  {
+   "decision": "E6 leave-one-out, drjohnson out, criterion 3",
+   "pipeline": "fine-tuned",
+   "k": 1,
+   "se_form": "SD_pool / sqrt(n)",
+   "at_0": true,
+   "sigma_star": 0.05164210391097404,
+   "closed_form": 0.05164210394041631,
+   "note": "",
+   "matching_proxy": 0.0,
+   "ratio": null,
+   "below_rule": false
+  },
+  {
+   "decision": "E6 leave-one-out, playroom out, criterion 3",
+   "pipeline": "fine-tuned",
+   "k": 1,
+   "se_form": "registered, SD_pool / sqrt(2n)",
+   "at_0": true,
+   "sigma_star": 0.0627751685314282,
+   "closed_form": 0.06277517065831506,
+   "note": "",
+   "matching_proxy": 0.0,
+   "ratio": null,
+   "below_rule": false
+  },
+  {
+   "decision": "E6 leave-one-out, playroom out, criterion 3",
+   "pipeline": "fine-tuned",
+   "k": 1,
+   "se_form": "SD_pool / sqrt(n)",
+   "at_0": true,
+   "sigma_star": 0.03679206651544624,
+   "closed_form": 0.03679206832990696,
+   "note": "",
+   "matching_proxy": 0.0,
+   "ratio": null,
+   "below_rule": false
+  },
+  {
+   "decision": "E7 tests of record (outcomes)",
+   "pipeline": "fine-tuned",
+   "k": 2,
+   "se_form": "registered, SD_pool / sqrt(n)",
+   "at_0": [
+    "equivalent; not superior",
+    "equivalent; not superior"
+   ],
+   "sigma_star": 0.0440265199350971,
+   "closed_form": null,
+   "note": "",
+   "matching_proxy": 0.0,
+   "ratio": null,
+   "below_rule": false
+  },
+  {
+   "decision": "E7 robustness reading (outcomes)",
+   "pipeline": "fine-tuned",
+   "k": 2,
+   "se_form": "registered, sqrt(2) x SD_BD / sqrt(n)",
+   "at_0": [
+    "equivalent; not superior",
+    "equivalent; not superior"
+   ],
+   "sigma_star": 0.04225640699433933,
+   "closed_form": null,
+   "note": "SD_BD inflated with k = 1 per arm, inside the registered sqrt(2)",
+   "matching_proxy": 0.0,
+   "ratio": null,
+   "below_rule": false
+  },
+  {
+   "decision": "E7 exploratory sensitivity (outcomes)",
+   "pipeline": "fine-tuned",
+   "k": 2,
+   "se_form": "SD_pool without drjohnson / sqrt(n), df 6",
+   "at_0": [
+    "equivalent; not superior",
+    "equivalent; not superior"
+   ],
+   "sigma_star": 0.04158919285393514,
+   "closed_form": null,
+   "note": "",
+   "matching_proxy": 0.0,
+   "ratio": null,
+   "below_rule": false
+  },
+  {
+   "decision": "E7 replicate reading (outcomes)",
+   "pipeline": "fine-tuned",
+   "k": 2,
+   "se_form": "replicate SD / sqrt(n), df n - 1",
+   "at_0": [
+    "equivalent; not superior",
+    "equivalent; not superior"
+   ],
+   "sigma_star": 0.0404699045707666,
+   "closed_form": null,
+   "note": "",
+   "matching_proxy": 0.0,
+   "ratio": null,
+   "below_rule": false
+  }
+ ],
+ "component": {
+  "decision": "E7 tests of record: Delta_refit's superiority criterion 3 (component; the count fails)",
+  "pipeline": "fine-tuned",
+  "k": 2,
+  "se_form": "registered, SD_pool / sqrt(n)",
+  "at_0": true,
+  "sigma_star": 0.008165252401344032
+ },
+ "proxy": {
+  "unfine-tuned": {
+   "E5": {
+    "per_scene": {
+     "bonsai": {
+      "c_pair_var": 5.5028755787359755e-05,
+      "o_pair_var": 9.2343142335783e-06,
+      "proxy2": 4.5794441553781456e-05,
+      "proxy": 0.006767159045994224,
+      "nonpositive": false
+     },
+     "counter": {
+      "c_pair_var": 0.0001386410442339583,
+      "o_pair_var": 2.8070285730476024e-07,
+      "proxy2": 0.00013836034137665353,
+      "proxy": 0.011762667273057312,
+      "nonpositive": false
+     },
+     "kitchen": {
+      "c_pair_var": 0.0022820906307100875,
+      "o_pair_var": 0.0007268215976813043,
+      "proxy2": 0.0015552690330287832,
+      "proxy": 0.039436899384063945,
+      "nonpositive": false
+     },
+     "room": {
+      "c_pair_var": 3.8064903739919434e-05,
+      "o_pair_var": 4.7813145825842025e-08,
+      "proxy2": 3.801709059409359e-05,
+      "proxy": 0.006165800077369813,
+      "nonpositive": false
+     },
+     "truck": {
+      "c_pair_var": 0.0001355718028879238,
+      "o_pair_var": 1.3139299586129027e-06,
+      "proxy2": 0.0001342578729293109,
+      "proxy": 0.011586969963252296,
+      "nonpositive": false
+     },
+     "drjohnson": {
+      "c_pair_var": 0.0003132191368948832,
+      "o_pair_var": 3.8231465231858926e-06,
+      "proxy2": 0.00030939599037169726,
+      "proxy": 0.01758965577752155,
+      "nonpositive": false
+     },
+     "playroom": {
+      "c_pair_var": 3.6484806355688945e-05,
+      "o_pair_var": 8.673197237694768e-07,
+      "proxy2": 3.561748663191947e-05,
+      "proxy": 0.00596803875925077,
+      "nonpositive": false
+     }
+    },
+    "pooled": {
+     "n_pairs": 7,
+     "mean_c_pair_var": 0.0004284430115156887,
+     "mean_o_pair_var": 0.0001060555463033688,
+     "proxy2": 0.00032238746521231994,
+     "proxy": 0.01795515149510914,
+     "nonpositive": false
+    }
+   },
+   "E10": {
+    "per_scene": {
+     "drjohnson": {
+      "c_pair_var": 0.00020225923524341285,
+      "o_pair_var": 1.8790070340932254e-08,
+      "proxy2": 0.00020224044517307192,
+      "proxy": 0.014221126719534986,
+      "nonpositive": false
+     },
+     "playroom": {
+      "c_pair_var": 0.00019029707202836306,
+      "o_pair_var": 0.0001191630930251396,
+      "proxy2": 7.113397900322346e-05,
+      "proxy": 0.008434096217332564,
+      "nonpositive": false
+     },
+     "truck": {
+      "c_pair_var": 0.00012218582381251508,
+      "o_pair_var": 2.9955806013504116e-07,
+      "proxy2": 0.00012188626575238004,
+      "proxy": 0.011040211309226833,
+      "nonpositive": false
+     },
+     "kitchen": {
+      "c_pair_var": 0.0003726097653898702,
+      "o_pair_var": 1.3762825452348272e-05,
+      "proxy2": 0.000358846939937522,
+      "proxy": 0.018943255790320787,
+      "nonpositive": false
+     },
+     "room": {
+      "c_pair_var": 3.372744107974926e-05,
+      "o_pair_var": 4.849765104390298e-06,
+      "proxy2": 2.8877675975358962e-05,
+      "proxy": 0.005373795304564453,
+      "nonpositive": false
+     },
+     "bonsai": {
+      "c_pair_var": 8.383282922835943e-05,
+      "o_pair_var": 1.7305058836240622e-05,
+      "proxy2": 6.652777039211881e-05,
+      "proxy": 0.008156455749412168,
+      "nonpositive": false
+     },
+     "counter": {
+      "c_pair_var": 0.0001400228877254665,
+      "o_pair_var": 2.2888083023887515e-06,
+      "proxy2": 0.00013773407942307774,
+      "proxy": 0.011736016335327663,
+      "nonpositive": false
+     }
+    },
+    "pooled": {
+     "n_pairs": 7,
+     "mean_c_pair_var": 0.00016356215064396233,
+     "mean_o_pair_var": 2.2526842692997645e-05,
+     "proxy2": 0.0001410353079509647,
+     "proxy": 0.01187582872691269,
+     "nonpositive": false
+    }
+   },
+   "E5 and E10": {
+    "pooled": {
+     "n_pairs": 14,
+     "mean_c_pair_var": 0.0002960025810798255,
+     "mean_o_pair_var": 6.429119449818321e-05,
+     "proxy2": 0.0002317113865816423,
+     "proxy": 0.015222069063752217,
+     "nonpositive": false
+    }
+   }
+  },
+  "fine-tuned": {
+   "E6 part (b)": {
+    "per_scene": {
+     "bonsai": {
+      "c_pair_var": 1.1309631390675543e-06,
+      "o_pair_var": 9.730610327096656e-05,
+      "proxy2": -9.617514013189901e-05,
+      "proxy": 0.0,
+      "nonpositive": true
+     },
+     "counter": {
+      "c_pair_var": 0.0001518756387991298,
+      "o_pair_var": 0.004360972583043725,
+      "proxy2": -0.004209096944244595,
+      "proxy": 0.0,
+      "nonpositive": true
+     },
+     "kitchen": {
+      "c_pair_var": 0.0025501154709672846,
+      "o_pair_var": 3.6736842595596975e-05,
+      "proxy2": 0.0025133786283716877,
+      "proxy": 0.05013360777334589,
+      "nonpositive": false
+     },
+     "room": {
+      "c_pair_var": 0.00042790065454075384,
+      "o_pair_var": 0.004058821679049959,
+      "proxy2": -0.0036309210245092055,
+      "proxy": 0.0,
+      "nonpositive": true
+     },
+     "truck": {
+      "c_pair_var": 3.2816853945405455e-07,
+      "o_pair_var": 6.073010538898416e-09,
+      "proxy2": 3.2209552891515614e-07,
+      "proxy": 0.0005675346059185784,
+      "nonpositive": false
+     },
+     "drjohnson": {
+      "c_pair_var": 0.0006716597144852557,
+      "o_pair_var": 1.3924708456527382e-06,
+      "proxy2": 0.000670267243639603,
+      "proxy": 0.0258895199576895,
+      "nonpositive": false
+     },
+     "playroom": {
+      "c_pair_var": 8.048364450781723e-05,
+      "o_pair_var": 0.00017692430508342506,
+      "proxy2": -9.644066057560784e-05,
+      "proxy": 0.0,
+      "nonpositive": true
+     }
+    },
+    "pooled": {
+     "n_pairs": 7,
+     "mean_c_pair_var": 0.0005547848935683947,
+     "mean_o_pair_var": 0.0012474514366999805,
+     "proxy2": -0.0006926665431315858,
+     "proxy": 0.0,
+     "nonpositive": true
+    }
+   }
+  }
+ },
+ "matching_proxy": {
+  "unfine-tuned": 0.015222069063752217,
+  "fine-tuned": 0.0
+ },
+ "counts": {
+  "E5 P1": {
+   "k": 1,
+   "SD_pool": 0.012122221152060637,
+   "proxy": 0.015222069063752217,
+   "n_positive": 7,
+   "needed": 5,
+   "per_scene": {
+    "bonsai": {
+     "value": 0.4840600731370034,
+     "in_SD_pool": 39.9316319233063,
+     "in_SD_pool_with_proxy": 24.875668330962085
+    },
+    "counter": {
+     "value": 0.3192267271849591,
+     "in_SD_pool": 26.334012816677102,
+     "in_SD_pool_with_proxy": 16.404943577290307
+    },
+    "kitchen": {
+     "value": 0.4111452188000751,
+     "in_SD_pool": 33.91665715735479,
+     "in_SD_pool_with_proxy": 21.128600903708115
+    },
+    "room": {
+     "value": 0.38692353878259517,
+     "in_SD_pool": 31.918534889690793,
+     "in_SD_pool_with_proxy": 19.8838577158869
+    },
+    "truck": {
+     "value": 0.14858794384831236,
+     "in_SD_pool": 12.257484992595943,
+     "in_SD_pool_with_proxy": 7.635879541141364
+    },
+    "drjohnson": {
+     "value": 0.27652631255373805,
+     "in_SD_pool": 22.81152183952128,
+     "in_SD_pool_with_proxy": 14.21058504431504
+    },
+    "playroom": {
+     "value": 0.4643708016320742,
+     "in_SD_pool": 38.307402233223286,
+     "in_SD_pool_with_proxy": 23.86384394218161
+    }
+   }
+  },
+  "E5 P2": {
+   "k": 2,
+   "SD_pool": 0.0006275305255350265,
+   "proxy": 0.015222069063752217,
+   "n_positive": 7,
+   "needed": 5,
+   "per_scene": {
+    "bonsai": {
+     "value": 0.32052203256759926,
+     "in_SD_pool": 510.7672368516659,
+     "in_SD_pool_with_proxy": 14.882803894410221
+    },
+    "counter": {
+     "value": 0.16545342673268584,
+     "in_SD_pool": 263.65797359677737,
+     "in_SD_pool_with_proxy": 7.6825012121480345
+    },
+    "kitchen": {
+     "value": 0.2756796556046713,
+     "in_SD_pool": 439.30875772079685,
+     "in_SD_pool_with_proxy": 12.800637195440087
+    },
+    "room": {
+     "value": 0.1750050206517639,
+     "in_SD_pool": 278.87889677168505,
+     "in_SD_pool_with_proxy": 8.126010502407821
+    },
+    "truck": {
+     "value": 0.10003056188081125,
+     "in_SD_pool": 159.40349960749106,
+     "in_SD_pool_with_proxy": 4.644720439322063
+    },
+    "drjohnson": {
+     "value": 0.12807128140355656,
+     "in_SD_pool": 204.08773150017558,
+     "in_SD_pool_with_proxy": 5.94673555002171
+    },
+    "playroom": {
+     "value": 0.1470961048665097,
+     "in_SD_pool": 234.40470045835139,
+     "in_SD_pool_with_proxy": 6.830115436442436
+    }
+   }
+  },
+  "E6 P_FT": {
+   "k": 1,
+   "SD_pool": 0.0325558989446767,
+   "proxy": 0.0,
+   "n_positive": 6,
+   "needed": 5,
+   "per_scene": {
+    "bonsai": {
+     "value": 0.06218771181153801,
+     "in_SD_pool": 1.9101826036877563,
+     "in_SD_pool_with_proxy": 1.9101826036877563
+    },
+    "counter": {
+     "value": 0.10580544246136833,
+     "in_SD_pool": 3.249962246202047,
+     "in_SD_pool_with_proxy": 3.249962246202047
+    },
+    "kitchen": {
+     "value": 0.012493186249816914,
+     "in_SD_pool": 0.38374570061932534,
+     "in_SD_pool_with_proxy": 0.38374570061932534
+    },
+    "room": {
+     "value": 0.056026647611661276,
+     "in_SD_pool": 1.7209368940132537,
+     "in_SD_pool_with_proxy": 1.7209368940132537
+    },
+    "truck": {
+     "value": 0.01728108009883696,
+     "in_SD_pool": 0.5308125611337984,
+     "in_SD_pool_with_proxy": 0.5308125611337984
+    },
+    "drjohnson": {
+     "value": -0.004616263803306645,
+     "in_SD_pool": -0.1417950034539428,
+     "in_SD_pool_with_proxy": -0.1417950034539428
+    },
+    "playroom": {
+     "value": 0.04825731388759292,
+     "in_SD_pool": 1.4822909350344817,
+     "in_SD_pool_with_proxy": 1.4822909350344817
+    }
+   }
+  },
+  "E6 P_FT leave-one-out": {
+   "bonsai": {
+    "SD_pool": 0.03498035099259912,
+    "n_positive": 5,
+    "needed": 5,
+    "per_scene": {
+     "counter": {
+      "value": 0.10580544246136833,
+      "in_SD_pool": 3.0247107149883616,
+      "in_SD_pool_with_proxy": 3.0247107149883616
+     },
+     "kitchen": {
+      "value": 0.012493186249816914,
+      "in_SD_pool": 0.3571486819117432,
+      "in_SD_pool_with_proxy": 0.3571486819117432
+     },
+     "room": {
+      "value": 0.056026647611661276,
+      "in_SD_pool": 1.6016605328950235,
+      "in_SD_pool_with_proxy": 1.6016605328950235
+     },
+     "truck": {
+      "value": 0.01728108009883696,
+      "in_SD_pool": 0.4940224900114113,
+      "in_SD_pool_with_proxy": 0.4940224900114113
+     },
+     "drjohnson": {
+      "value": -0.004616263803306645,
+      "in_SD_pool": -0.13196733801451332,
+      "in_SD_pool_with_proxy": -0.13196733801451332
+     },
+     "playroom": {
+      "value": 0.04825731388759292,
+      "in_SD_pool": 1.379554879189258,
+      "in_SD_pool_with_proxy": 1.379554879189258
+     }
+    }
+   },
+   "counter": {
+    "SD_pool": 0.02748946866054797,
+    "n_positive": 5,
+    "needed": 5,
+    "per_scene": {
+     "bonsai": {
+      "value": 0.06218771181153801,
+      "in_SD_pool": 2.2622376801625084,
+      "in_SD_pool_with_proxy": 2.2622376801625084
+     },
+     "kitchen": {
+      "value": 0.012493186249816914,
+      "in_SD_pool": 0.45447172530281554,
+      "in_SD_pool_with_proxy": 0.45447172530281554
+     },
+     "room": {
+      "value": 0.056026647611661276,
+      "in_SD_pool": 2.0381131517492364,
+      "in_SD_pool_with_proxy": 2.0381131517492364
+     },
+     "truck": {
+      "value": 0.01728108009883696,
+      "in_SD_pool": 0.6286436566756283,
+      "in_SD_pool_with_proxy": 0.6286436566756283
+     },
+     "drjohnson": {
+      "value": -0.004616263803306645,
+      "in_SD_pool": -0.16792844781069788,
+      "in_SD_pool_with_proxy": -0.16792844781069788
+     },
+     "playroom": {
+      "value": 0.04825731388759292,
+      "in_SD_pool": 1.7554836902631847,
+      "in_SD_pool_with_proxy": 1.7554836902631847
+     }
+    }
+   },
+   "kitchen": {
+    "SD_pool": 0.030123379008997843,
+    "n_positive": 5,
+    "needed": 5,
+    "per_scene": {
+     "bonsai": {
+      "value": 0.06218771181153801,
+      "in_SD_pool": 2.0644334685349395,
+      "in_SD_pool_with_proxy": 2.0644334685349395
+     },
+     "counter": {
+      "value": 0.10580544246136833,
+      "in_SD_pool": 3.512402855926763,
+      "in_SD_pool_with_proxy": 3.512402855926763
+     },
+     "room": {
+      "value": 0.056026647611661276,
+      "in_SD_pool": 1.8599058092030822,
+      "in_SD_pool_with_proxy": 1.8599058092030822
+     },
+     "truck": {
+      "value": 0.01728108009883696,
+      "in_SD_pool": 0.5736766812805133,
+      "in_SD_pool_with_proxy": 0.5736766812805133
+     },
+     "drjohnson": {
+      "value": -0.004616263803306645,
+      "in_SD_pool": -0.15324521866978363,
+      "in_SD_pool_with_proxy": -0.15324521866978363
+     },
+     "playroom": {
+      "value": 0.04825731388759292,
+      "in_SD_pool": 1.601988736827249,
+      "in_SD_pool_with_proxy": 1.601988736827249
+     }
+    }
+   },
+   "room": {
+    "SD_pool": 0.030463685534490935,
+    "n_positive": 5,
+    "needed": 5,
+    "per_scene": {
+     "bonsai": {
+      "value": 0.06218771181153801,
+      "in_SD_pool": 2.0413719062694886,
+      "in_SD_pool_with_proxy": 2.0413719062694886
+     },
+     "counter": {
+      "value": 0.10580544246136833,
+      "in_SD_pool": 3.4731661847538304,
+      "in_SD_pool_with_proxy": 3.4731661847538304
+     },
+     "kitchen": {
+      "value": 0.012493186249816914,
+      "in_SD_pool": 0.4101009457858324,
+      "in_SD_pool_with_proxy": 0.4101009457858324
+     },
+     "truck": {
+      "value": 0.01728108009883696,
+      "in_SD_pool": 0.5672682013235513,
+      "in_SD_pool_with_proxy": 0.5672682013235513
+     },
+     "drjohnson": {
+      "value": -0.004616263803306645,
+      "in_SD_pool": -0.15153333296065305,
+      "in_SD_pool_with_proxy": -0.15153333296065305
+     },
+     "playroom": {
+      "value": 0.04825731388759292,
+      "in_SD_pool": 1.5840930944798544,
+      "in_SD_pool_with_proxy": 1.5840930944798544
+     }
+    }
+   },
+   "truck": {
+    "SD_pool": 0.03516380937016904,
+    "n_positive": 5,
+    "needed": 5,
+    "per_scene": {
+     "bonsai": {
+      "value": 0.06218771181153801,
+      "in_SD_pool": 1.7685146440446382,
+      "in_SD_pool_with_proxy": 1.7685146440446382
+     },
+     "counter": {
+      "value": 0.10580544246136833,
+      "in_SD_pool": 3.0089300436012376,
+      "in_SD_pool_with_proxy": 3.0089300436012376
+     },
+     "kitchen": {
+      "value": 0.012493186249816914,
+      "in_SD_pool": 0.3552853480207812,
+      "in_SD_pool_with_proxy": 0.3552853480207812
+     },
+     "room": {
+      "value": 0.056026647611661276,
+      "in_SD_pool": 1.5933042697925406,
+      "in_SD_pool_with_proxy": 1.5933042697925406
+     },
+     "drjohnson": {
+      "value": -0.004616263803306645,
+      "in_SD_pool": -0.13127883144602698,
+      "in_SD_pool_with_proxy": -0.13127883144602698
+     },
+     "playroom": {
+      "value": 0.04825731388759292,
+      "in_SD_pool": 1.3723573967651996,
+      "in_SD_pool_with_proxy": 1.3723573967651996
+     }
+    }
+   },
+   "drjohnson": {
+    "SD_pool": 0.0336831262501889,
+    "n_positive": 6,
+    "needed": 5,
+    "per_scene": {
+     "bonsai": {
+      "value": 0.06218771181153801,
+      "in_SD_pool": 1.8462571244018438,
+      "in_SD_pool_with_proxy": 1.8462571244018438
+     },
+     "counter": {
+      "value": 0.10580544246136833,
+      "in_SD_pool": 3.1412001865704187,
+      "in_SD_pool_with_proxy": 3.1412001865704187
+     },
+     "kitchen": {
+      "value": 0.012493186249816914,
+      "in_SD_pool": 0.3709034059671599,
+      "in_SD_pool_with_proxy": 0.3709034059671599
+     },
+     "room": {
+      "value": 0.056026647611661276,
+      "in_SD_pool": 1.6633446431162866,
+      "in_SD_pool_with_proxy": 1.6633446431162866
+     },
+     "truck": {
+      "value": 0.01728108009883696,
+      "in_SD_pool": 0.5130485801845678,
+      "in_SD_pool_with_proxy": 0.5130485801845678
+     },
+     "playroom": {
+      "value": 0.04825731388759292,
+      "in_SD_pool": 1.4326851233805022,
+      "in_SD_pool_with_proxy": 1.4326851233805022
+     }
+    }
+   },
+   "playroom": {
+    "SD_pool": 0.03511992977207521,
+    "n_positive": 5,
+    "needed": 5,
+    "per_scene": {
+     "bonsai": {
+      "value": 0.06218771181153801,
+      "in_SD_pool": 1.770724264402861,
+      "in_SD_pool_with_proxy": 1.770724264402861
+     },
+     "counter": {
+      "value": 0.10580544246136833,
+      "in_SD_pool": 3.012689465726012,
+      "in_SD_pool_with_proxy": 3.012689465726012
+     },
+     "kitchen": {
+      "value": 0.012493186249816914,
+      "in_SD_pool": 0.3557292492011353,
+      "in_SD_pool_with_proxy": 0.3557292492011353
+     },
+     "room": {
+      "value": 0.056026647611661276,
+      "in_SD_pool": 1.5952949785283896,
+      "in_SD_pool_with_proxy": 1.5952949785283896
+     },
+     "truck": {
+      "value": 0.01728108009883696,
+      "in_SD_pool": 0.49205907332359206,
+      "in_SD_pool_with_proxy": 0.49205907332359206
+     },
+     "drjohnson": {
+      "value": -0.004616263803306645,
+      "in_SD_pool": -0.13144285405084036,
+      "in_SD_pool_with_proxy": -0.13144285405084036
+     }
+    }
+   }
+  },
+  "E7 Delta_refit superiority count": {
+   "k": 2,
+   "SD_pool": 0.014714759258443115,
+   "proxy": 0.0,
+   "sign": -1,
+   "n_sign": 3,
+   "needed": 5,
+   "per_scene": {
+    "bonsai": {
+     "value": 0.00815986902545654,
+     "in_SD_pool": 0.5545363591847094,
+     "in_SD_pool_with_proxy": 0.5545363591847094
+    },
+    "counter": {
+     "value": -0.031019954394432836,
+     "in_SD_pool": -2.1080843967347977,
+     "in_SD_pool_with_proxy": -2.1080843967347977
+    },
+    "kitchen": {
+     "value": -0.15007914289532265,
+     "in_SD_pool": -10.19922516294036,
+     "in_SD_pool_with_proxy": -10.19922516294036
+    },
+    "room": {
+     "value": 0.010155351572769492,
+     "in_SD_pool": 0.6901473136193171,
+     "in_SD_pool_with_proxy": 0.6901473136193171
+    },
+    "truck": {
+     "value": 0.004010650446959696,
+     "in_SD_pool": 0.27255970529442697,
+     "in_SD_pool_with_proxy": 0.27255970529442697
+    },
+    "drjohnson": {
+     "value": 0.02613942196520547,
+     "in_SD_pool": 1.7764084009873997,
+     "in_SD_pool_with_proxy": 1.7764084009873997
+    },
+    "playroom": {
+     "value": -0.007973843602374034,
+     "in_SD_pool": -0.5418942615591049,
+     "in_SD_pool_with_proxy": -0.5418942615591049
+    }
+   }
+  }
+ },
+ "rule": {
+  "factor": 2.0,
+  "readings": {
+   "smallest sigma_O*, every form (as declared)": {
+    "decision": "E6 leave-one-out, counter out, criterion 3",
+    "se_form": "SD_pool / sqrt(n)",
+    "sigma_star": 0.027828216094168877,
+    "matching_proxy": 0.0,
+    "twice_proxy": 0.0,
+    "ratio": null,
+    "drafted": false
+   },
+   "smallest sigma_O*, without section 25's sqrt(n) forms": {
+    "decision": "E7 replicate reading (outcomes)",
+    "se_form": "replicate SD / sqrt(n), df n - 1",
+    "sigma_star": 0.0404699045707666,
+    "matching_proxy": 0.0,
+    "twice_proxy": 0.0,
+    "ratio": null,
+    "drafted": false
+   },
+   "smallest sigma_O* / matching proxy, every form": {
+    "decision": "E5 P2, criterion 3",
+    "se_form": "SD_pool / sqrt(n)",
+    "sigma_star": 0.17530384811550825,
+    "matching_proxy": 0.015222069063752217,
+    "twice_proxy": 0.030444138127504433,
+    "ratio": 11.516427062662146,
+    "drafted": false
+   }
+  },
+  "readings_agree": true,
+  "outcome": "no run, disclosure only"
+ },
+ "n": {
+  "E5": 7,
+  "E6 part (b)": 7,
+  "E7": 7,
+  "E10": 7
+ }
+}
