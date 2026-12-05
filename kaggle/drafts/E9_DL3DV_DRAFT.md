@@ -1,6 +1,6 @@
 # DRAFT E9 v7 (R27 2026-11-24, R36 2026-11-25, R38 2026-11-25; design B 2026-11-25; v5 2026-12-02; v6 2026-12-04; v7 2026-12-04) — a held-out test on DL3DV benchmark scenes drawn by a pre-registered rule: does a model-unseen validation ratio predict OGC's lead, and does the lead hold
 
-**Status: draft for Dace. Not in PREREG; nothing run; no data fetched.** **v7 (2026-12-04, after FINDINGS section
+**Status: draft for Dace. Not in PREREG; nothing run; no data fetched.** **2026-12-05 (no design change):** section 7 item 4 marked closed. **v7 (2026-12-04, after FINDINGS section
 34's dated note `e61bf4b1` and CLAIMS' E29 lines `76b22016`; drafts only):** **n = 12** (Dace's decision; sections 1, 3,
 5 and 7). **Memory from measurements, not a projection:** E10's smoke-checklist projection for R40 was exceeded on all
 three S1 scenes (FINDINGS section 34), so D_s's GN passes are sized from R33's measured peaks and a memory probe runs
@@ -440,6 +440,8 @@ What this means for E9 (my reading, for Dace to confirm):
 2. Whether the INRIA secondary runs (n: item 4).
 3. Whether to ask DL3DV about private Kaggle datasets and checkpoints.
 4. (v2) Whether R33 runs first on the ten scenes with OGC rows (its own declaration draft), and n = 8, 10 or 12.
+   **Closed (2026-12-05):** R33 ran on the ten scenes and is closed (FINDINGS section 33 and its closing note of
+   2026-12-02); n is settled in item 6 (n = 12, v7). Items 1-3 stay open.
 5. (v3) The validation block as drafted (i % 16 == 4, floor i % 8 == 4 below 12 views) or another fraction.
    **Decided (v4): design B** (each drawn scene trained twice; counter's same-model check).
 6. (v5) n: 8-12 sized for rho_s = 0.7 (kept, 2026-12-02), or 24 for rho_s = 0.5 (115-181 session-h). And D_s's rule:
