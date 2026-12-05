@@ -5065,3 +5065,177 @@ harder.
 3. The probe pass computes the secondary set {alpha, u, xyz} and takes the primary blocks as its first two rows and
    columns; if that pass runs out of GPU memory it is rerun with {alpha, u} only and the xyz readings are recorded as not
    computed, with the reason.
+
+## Amendment 23 (2026-12-05, after FINDINGS section 35 and its dated note (`d876010f`) and before any E11 code or data): E11, a fine-tuned OGC colour-VQ seed check on the gate scenes (post hoc, sensitivity only)
+
+This amendment registers **E11**, a measurement of OGC's colour-VQ seed SD (sigma_O) on the rows of E6's fine-tuning and
+of E7's arm G, on the seven gate scenes. It is **post hoc and openly so**: it was drafted after FINDINGS section 35 read
+the declared 2 x proxy rule as "rule not applicable" on every fine-tuned decision (its dated note, `d876010f`), and its
+variant was chosen by Dace after reading the draft's cost (`kaggle/drafts/OGC_SEED_FT_DRAFT.md`, `6bb56855`, `49c68cc7`);
+this text supersedes the draft. **It is a sensitivity only: no registered verdict, test of record, CLAIMS status or
+earlier FINDINGS section changes through it.** The items: why and disclosure (a), design (b), how the seed reaches
+OGC's function (c), the decisions it reaches (d), the analysis (e), sessions, deadline, reserve and failures (f), guards
+and code identity (g), cost (h), a smoke-checklist draft (i), and what it does not settle (j). Experiment ID E11
+(`paper/CLAIMS.md`'s group E also has a row E11, as its rows have always shared names with the experiments). One
+session, "E11 S1", and its bundle "E11 S1 bundle"; a second session "E11 S2" only under f. Its code is written after this
+amendment and committed locally; nothing is pushed while a Kaggle session runs. This amendment's own dated notes are
+titled "Amendment 23 note 1" and so on.
+
+### a. Why, and disclosure
+
+- **Why.** OGC's colour VQ ran at its default seed 0 in every process of E5, E6 and E7 (CLAIMS' E29 row), so every noise
+  measured from the j = 0 seed pair holds none of its variation. Section 35 found the break-even sigma_O of the fine-tuned
+  decisions between 0.0278 and 0.0804 dB (E6) and 0.0405 and 0.0440 dB (E7), and its dated note found OGC's fine-tuned
+  row varying about 0.035 dB per process with its seed fixed: the same order. sigma_O on fine-tuned rows is undetermined,
+  not shown to be small. E11 measures it.
+- **Disclosure.** Every input of every decision is printed (sections 19, 21, 22, 25, 26 and 35), and so are section 35's
+  break-evens and proxies. No row of OGC's at a seed other than 0 has ever been run, so no E11 value is known. The
+  variant (k = 3, two scenes at a time, no repeat control, with E7's arm G) was chosen after the draft's cost table.
+
+### b. Design
+
+- **Scenes:** E5's seven gate scenes (bonsai, counter, kitchen, room, truck, drjohnson, playroom), with E5's pins, splat
+  counts, start devices, datasets and data factors (`kaggle/e5_scenes.py`, by import, as E7's `kaggle/e7_scenes.py`).
+- **One point, one process seed:** j = 0, process seed 0, so the geometry's and the fine-tuning's seeds are those of E6's
+  and E7's `j0_p0` processes.
+- **OGC colour-VQ seeds:** v = 0, 1, 2 (k = 3), one process each, in that order: three processes per scene, 21 in all.
+  **No repeat control:** no process repeats a seed, so the seed-to-seed variance also holds the GPU's nondeterminism
+  (seeded runs do not reproduce on the GPU, FINDINGS sections 15 and 33), and sigma_O is overstated by that share: the
+  estimate is conservative.
+- **Rows per process:** `c3dgs` and `ogc_gram` at the colour call, then the fine-tuned rows `c3dgs_ft` and `ogc_gram_ft`
+  (arm R: E6's fine-tuning, moving grid) and `ogc_gram_ft_g` (arm G: both colour grids frozen at the restored
+  pre-fine-tuning state), each by E7's fork (`kaggle/e7_hooks.py`, Amendment 20 d and e: each fine-tuned row restored from
+  the process's copy with the copy's random states, arm G's inverted guard). C3DGS's own rows keep E6's process path;
+  C3DGS's arm G row is not run (it does not depend on OGC's seed). No `*_own` row, no arm CG, K, O or replicate.
+- **Measurement:** protocol ii (PSNR, SSIM, LPIPS on the protocol ii views; bytes; the fidelity renders), as E6 and E7.
+  The quantity is each row's protocol ii PSNR, x.
+- **Host:** Kaggle, one 2x T4 session; **two scenes at a time, one per T4**: lane 0 (GPU 0) runs bonsai, counter, truck,
+  playroom; lane 1 (GPU 1) runs kitchen, room, drjohnson, each lane one scene at a time (the draft's packing, `49c68cc7`).
+  Each lane is its own job process with its own work and OGC directories; both write to the session's one output
+  directory, each scene to its own files.
+- **Sources:** OGC at `49ccae72` by Amendment 18 note 3's chain (the URL, then the private dataset), C3DGS at `2a234af5`;
+  no OGC file is committed, pushed or bundled.
+
+### c. How the seed reaches OGC's function (OGC's code not edited)
+
+- OGC's `gram_kmeans` takes `seed` (default 0) and makes its own generator from it (`vq.py:17`, `:21` at `49ccae72`;
+  `paper/QUOTES.md` row `pietroszek2026ogccode`).
+- This project's call passes none: `kaggle/e4p_ogc.py:418` builds the call from `e4p.OGC_CALL` (`bench/gn/e4p.py:55`), and
+  `:427` calls `vqmod.gram_kmeans(X, G, int(K), device=device, **kw)`; `:432` records `"seed": 0` regardless.
+- The fork loads OGC's module through the `e4p_ogc` module object: `kaggle/e5_hooks.py:99` (`self.ogc.load_vq(...)`, with
+  `self.ogc` the imported `e4p_ogc`, `kaggle/e4p_hooks.py:147`), then `:100` calls `self.ogc.ogc_codebook(vqmod, ...)`.
+- **E11's process wrapper**, a new file `kaggle/e11_run.py`, runs in C3DGS's process in place of `kaggle/e3q_c3dgs_run.py`
+  as the command's script. It reads `ogc_seed` from the fork config, replaces the attribute `e4p_ogc.load_vq` in its
+  process with a function that calls the original and returns OGC's module with `gram_kmeans` wrapped: the wrapper calls
+  OGC's function with `seed=v` set (any other argument as given) and appends each call's seed, K and argument names to a
+  call log; then it calls `e3q_c3dgs_run.main()` with the remaining arguments. No file is edited; `e4p_ogc.py`,
+  `e5_hooks.py`, `e4p_hooks.py` and `e3q_c3dgs_run.py` are imported only.
+- **The seed record:** the fork report's `"seed": 0` is kept as written; E11's own record per process is the config's
+  `ogc_seed` and the call log, and the job checks after each process that every logged call has `seed` = v and that there
+  is at least one call. A process whose log fails this check has its OGC rows set failed, reason "seed not bound", and is
+  rerun once under f.
+
+### d. The decisions it reaches (section 35's list)
+
+| Decision (section 35) | OGC rows in its paired difference | Reached? |
+|---|---|---|
+| E5's P1, criterion 3 | `ogc_gram` (k = 1) | reached (the unfine-tuned row, recorded on the way) |
+| E5's P2, criterion 3 | `ogc_gram` and `ogc_scalar` (k = 2) | partly (`ogc_scalar` is not run; its seed effect and correlation with `ogc_gram`'s stay unmeasured) |
+| E6's P_FT, criterion 3 | `ogc_gram_ft` (k = 1) | reached |
+| E6's leave-one-out cases | `ogc_gram_ft` (k = 1) | reached |
+| E7's Delta_refit (tests of record, robustness, sensitivity, replicate readings) | `ogc_gram_ft_g` and `ogc_gram_ft` | **reached in full**: both arms' OGC rows under each seed, and so their correlation |
+| E7's Delta_cb | arm G's and arm CG's OGC rows | not reached (arm CG not run) |
+
+Out of reach: every count (each scene's registered value stays one draw at OGC's seed 0; E11 measures the spread, it
+does not re-draw E5's, E6's or E7's values), every statistic across scenes, the j = -1 and +1 points (section 35's
+assumption that a j = 0 point's sigma_O stands for the BD's is kept, not tested), R33's and E10's readings.
+
+### e. The analysis (sensitivity only; no registered verdict changes)
+
+For scene s, row r and seed v, x_{s,r,v} is the row's protocol ii PSNR. The rows: U = `ogc_gram`, R = `ogc_gram_ft`,
+G = `ogc_gram_ft_g`. The scenes in the analysis are those with all three seeds' rows ok for that quantity (f); n_s is
+reported.
+
+1. **Per scene, per row:** V_{s,r} = the sample variance of x_{s,r,0}, x_{s,r,1}, x_{s,r,2} (2 degrees of freedom).
+2. **Pooled sigma_O per row:** sigma_r^2 = mean over s of V_{s,r}, with df = 2 n_s; sigma_r = sqrt(sigma_r^2). Its 90%
+   interval: [df x sigma_r^2 / chi^2_{0.95, df}, df x sigma_r^2 / chi^2_{0.05, df}] for sigma_r^2, and the square roots
+   for sigma_r. Reported for U, R and G.
+3. **The arms' correlation:** C_s = the sample covariance of (x_{s,R,v}, x_{s,G,v}) over v; pooled rho = mean_s C_s /
+   sqrt(sigma_R^2 x sigma_G^2), df = 2 n_s; its 90% interval by Fisher's z with standard error 1 / sqrt(df - 2)
+   (approximate: the pooled within-scene correlation treated as one from df + 1 pairs).
+4. **Delta_refit's OGC term:** D_{s,v} = x_{s,G,v} - x_{s,R,v}; sigma_D^2 = mean_s of D's sample variance, df = 2 n_s, its
+   90% interval as in 2. Section 35 adds k x sigma_O^2 with k = 2 to Delta_refit's per-measurement variance, treating the
+   arms as independent; the measured counterpart is sigma_eq = sqrt(sigma_D^2 / 2), with the interval's ends likewise.
+5. **Section 35's comparisons:** each decision's break-even sigma_O* (from `kaggle/e29_breakeven/e29_breakeven.json`,
+   unchanged, both standard-error forms where it has two) against the matching measured value: sigma_U for E5's P1 and P2
+   (P2 marked partly), sigma_R for E6's P_FT and leave-one-out cases, sigma_eq for E7's readings (marked "Delta_refit's
+   term measured, Delta_cb's not"). Each is read at the estimate and at the 90% upper bound as "below sigma_O*" or "not
+   below"; a decision with no break-even is reported so. A measured value at or above a break-even is disclosed in
+   FINDINGS and CLAIMS as that decision's noise being underestimated by the registered standard error, **not as a changed
+   outcome**.
+6. **Reported beside it, descriptive:** each scene's seed-0 rows against E6's (`kaggle/gn_e6/S1/gn6/`-`S3/gn6/`) and
+   E7's (`kaggle/gn_e7/S*/gn7/`) committed `j0_p0` rows of the same names, as differences (another session and image;
+   GPU nondeterminism and the image together, not separated).
+7. **Not estimated:** GPU nondeterminism on its own (no repeat control).
+
+The rows are read only after the session's bundle is ingested; per-process mechanics (rows ok, the seed record, the
+guard of arm G) are checked at ingest. The write-up is a new FINDINGS section with its own checker.
+
+### f. Sessions, deadline, reserve and failures
+
+- **The job:** `kaggle/gn_e11_scene.py`, E7's scene job (`kaggle/gn_e7_scene.py`) run with E11's scenes, processes and
+  wrapper (b, c) and its own process keys and config names (`j0_p0_o<v>` and `<row>` under it), so E7's step, attempt
+  and deadline machinery applies unchanged: E5's attempt rules (`e5.process_action`: 17 d's CPU retry after a GPU
+  out-of-memory, 17 i's one rerun when a primary row is lost after results), Note 4 a's guard and Note 4 b's
+  deadline-cut. E11's primary rows are `ogc_gram`, `ogc_gram_ft` and `ogc_gram_ft_g`.
+- **Deadline and reserve:** the session's deadline is 11 h after its start; no new C3DGS run starts within the reserve,
+  1,800 s, of it; the guard (Note 4 a) defers a process whose high estimate exceeds the time left, and the scene's later
+  processes with it. E11's high estimate per process is 1.5 x (E6's recorded `j0_p0` block + E7's recorded
+  `ogc_gram_ft_g` row cost at `j0_p0`), per scene, the draft's basis (h).
+- **A deferred or deadline-cut process** runs whole in "E11 S2", at the same pinned commit, with the settled processes
+  carried over from S1's bundle (E7's carry-over).
+- **A scene that fails:** a scene dropped before any result (17 d) or stopped (17 i) leaves the analysis, reported with
+  its reason; a process whose OGC rows fail after its one rerun leaves that scene out of the quantities that need them
+  (a scene needs all three seeds of a row, and of both R and G for 3 and 4). The pooled readings are formed when n_s >= 5;
+  with fewer, only the per-scene values are reported and no comparison in 5 is read.
+- **The lanes:** a lane whose job ends early does not take the other lane's scenes; each lane's scenes stay on its GPU.
+
+### g. Guards and code identity
+
+- **Code identity:** both lanes and any S2 run one pinned commit, recorded with the wheel key's inputs and the expected
+  GPU in HANDOFF before S1. E11's identity list: `kaggle/e11_run.py`, `kaggle/e11_scenes.py`, `kaggle/gn_e11_scene.py`,
+  the notebook builder and notebooks, and their repository imports (among them `kaggle/gn_e7_scene.py`,
+  `kaggle/e7_scenes.py`, `kaggle/e7_hooks.py`, `bench/gn/e7_estimate.py`). **R33's and E10's identity-list files
+  (Amendment 21 k; Amendment 22 g and `kaggle/drafts/E10_SMOKE_CHECKLIST.md:128-132`) are imported only, never changed;
+  E11 adds files only.**
+- **OGC:** never edited, copied, committed or bundled (Amendment 18 c's guards: no OGC path under an output directory).
+- **Arm G's inverted guard** (20 e) as E7's: a frozen value that moves fails the row.
+
+### h. Cost (estimate from recorded timings; nothing measured for this job)
+
+From the draft (`kaggle/drafts/OGC_SEED_FT_DRAFT.md` section 4, `49c68cc7`): per process, E6's recorded `j0_p0` block plus
+E7's recorded `ogc_gram_ft_g` row at `j0_p0` (434-890 s by scene); jobs 15.88 h; one session, lanes 8.15 h and 7.73 h,
+8.29 session-hours with the setup. **A lower bound:** E6 and E7 timed one process alone, and two processes share the VM's
+CPU cores, disk and PCIe. Peaks (E7's, every arm in one process on one T4): VRAM 9.12-11.00 GB against 15.64 GB per T4;
+the two largest host peaks 19.79 GB against 31.69 GB available.
+
+### i. Smoke-checklist draft (for E11 S1; the final checklist is a draft file, written with the code)
+
+1. The notebook's pinned commit, the wheel key and the GPU (2x T4) match HANDOFF's record; the OGC preflight passes
+   (`49ccae72`, tree verified).
+2. Both lanes start: lane 0 on GPU 0 with bonsai, lane 1 on GPU 1 with kitchen; each lane's log names its scene and GPU.
+3. After each scene's first process (`j0_p0_o0`): its fork config holds `ogc_seed` 0; the call log has at least one
+   `gram_kmeans` call, every one with seed 0; the rows `c3dgs`, `ogc_gram`, `c3dgs_ft`, `ogc_gram_ft`, `ogc_gram_ft_g` are
+   ok; arm G's `frozen_changed` is empty.
+4. After `j0_p0_o1`: the call log's seed is 1, and `ogc_gram`'s PSNR_ii differs from `j0_p0_o0`'s (equal values on every
+   row would mean the seed did not reach the function: stop and report).
+5. Peaks: each lane's CUDA reserved peak below 15 GB; the VM's available RAM never below 2 GB (the job's RSS records).
+6. Timing: each lane's elapsed time against h's lanes (8.15 h and 7.73 h); a process the guard defers is listed for S2.
+7. The bundle: per scene `gn5_meta_<scene>.json`, `gn5_results_<scene>.csv` and the call logs; no OGC file; ingested as
+   data only through `gated_commit.py`.
+
+### j. Not settled by it
+
+E11 does not re-draw any registered value, so it cannot change a count or an outcome; Delta_cb's OGC terms, OGC's
+`ogc_scalar` row and the j = -1 and +1 points stay unmeasured; GPU nondeterminism is not separated from the seed's
+effect; and the assumption that a j = 0 point's sigma_O stands for a BD's is kept.
