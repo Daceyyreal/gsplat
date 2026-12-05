@@ -6761,6 +6761,158 @@ E10 S1-S2), through the registered code (`e5`, `e5_verdict`, `e6`, `e7` and `e10
 degrees of freedom) with only the bundle folders made explicit, and writes its output to `kaggle/e29_breakeven/`. A test
 on synthetic inputs checks the break-even algebra, the bisection and the proxy.
 
+### Results (from the committed output; transcribed by `bench/gn/check_s35.py`, no value typed by hand)
+
+Written by `check_s35.py`'s `render()` from `kaggle/e29_breakeven/e29_breakeven.json` (`774b9f19`) at the precision `e29_breakeven.md` prints; `check_s35.py` re-renders it and checks every number against that output. The heading's "no value below is computed yet" describes the declaration (`b3ba1253`); the dated note below (`d876010f`) fixes how the rule reads. Post hoc, report only: nothing here changes a registered verdict.
+
+**Reproduction at sigma_O = 0:** 40 of 40 rows of the output's reproduction table agree (every registered value the script uses: sections 21, 22 a, 25 and 26).
+
+**Break-even sigma_O\* per decision** (dB; sigma_O\* by bisection, the closed form beside it where one exists; the 4-decimal column rounds the bisection value; the rule's reading per section 35's dated note):
+
+| Decision | Pipeline | k | Standard error | At sigma_O = 0 | sigma_O* | 4 decimals | Closed form | Matching pooled proxy | sigma_O* / proxy | The rule's reading |
+|---|---|---|---|---|---|---|---|---|---|---|
+| E5 P1, criterion 3 | unfine-tuned | 1 | registered, SD_pool / sqrt(2n) | holds | 0.665594776 | 0.6656 | 0.665594777 | 0.015222069 | 43.726 | not below |
+| E5 P1, criterion 3 | unfine-tuned | 1 | SD_pool / sqrt(n) | holds | 0.470568516 | 0.4706 | 0.470568517 | 0.015222069 | 30.914 | not below |
+| E5 P2, criterion 3 | unfine-tuned | 2 | registered, SD_pool / sqrt(2n) | holds | 0.247917477 | 0.2479 | 0.247917478 | 0.015222069 | 16.287 | not below |
+| E5 P2, criterion 3 | unfine-tuned | 2 | SD_pool / sqrt(n) | holds | 0.175303848 | 0.1753 | 0.175303849 | 0.015222069 | 11.516 | not below |
+| E6 P_FT, criterion 3 | fine-tuned | 1 | registered, SD_pool / sqrt(2n) | holds | 0.072520557 | 0.0725 | 0.072520558 | 0.000000000 | - | rule not applicable |
+| E6 P_FT, criterion 3 | fine-tuned | 1 | SD_pool / sqrt(n) | holds | 0.045822182 | 0.0458 | 0.045822182 | 0.000000000 | - | rule not applicable |
+| E6 leave-one-out, bonsai out, criterion 3 | fine-tuned | 1 | registered, SD_pool / sqrt(2n) | holds | 0.058207848 | 0.0582 | 0.058207848 | 0.000000000 | - | rule not applicable |
+| E6 leave-one-out, bonsai out, criterion 3 | fine-tuned | 1 | SD_pool / sqrt(n) | holds | 0.032897786 | 0.0329 | 0.032897786 | 0.000000000 | - | rule not applicable |
+| E6 leave-one-out, counter out, criterion 3 | fine-tuned | 1 | registered, SD_pool / sqrt(2n) | holds | 0.048005105 | 0.0480 | 0.048005106 | 0.000000000 | - | rule not applicable |
+| E6 leave-one-out, counter out, criterion 3 | fine-tuned | 1 | SD_pool / sqrt(n) | holds | 0.027828216 | 0.0278 | 0.027828217 | 0.000000000 | - | rule not applicable |
+| E6 leave-one-out, kitchen out, criterion 3 | fine-tuned | 1 | registered, SD_pool / sqrt(2n) | holds | 0.076541321 | 0.0765 | 0.076541323 | 0.000000000 | - | rule not applicable |
+| E6 leave-one-out, kitchen out, criterion 3 | fine-tuned | 1 | SD_pool / sqrt(n) | holds | 0.049755180 | 0.0498 | 0.049755181 | 0.000000000 | - | rule not applicable |
+| E6 leave-one-out, room out, criterion 3 | fine-tuned | 1 | registered, SD_pool / sqrt(2n) | holds | 0.062677492 | 0.0627 | 0.062677492 | 0.000000000 | - | rule not applicable |
+| E6 leave-one-out, room out, criterion 3 | fine-tuned | 1 | SD_pool / sqrt(n) | holds | 0.038732621 | 0.0387 | 0.038732621 | 0.000000000 | - | rule not applicable |
+| E6 leave-one-out, truck out, criterion 3 | fine-tuned | 1 | registered, SD_pool / sqrt(2n) | holds | 0.072828772 | 0.0728 | 0.072828774 | 0.000000000 | - | rule not applicable |
+| E6 leave-one-out, truck out, criterion 3 | fine-tuned | 1 | SD_pool / sqrt(n) | holds | 0.045097320 | 0.0451 | 0.045097321 | 0.000000000 | - | rule not applicable |
+| E6 leave-one-out, drjohnson out, criterion 3 | fine-tuned | 1 | registered, SD_pool / sqrt(2n) | holds | 0.080426157 | 0.0804 | 0.080426157 | 0.000000000 | - | rule not applicable |
+| E6 leave-one-out, drjohnson out, criterion 3 | fine-tuned | 1 | SD_pool / sqrt(n) | holds | 0.051642104 | 0.0516 | 0.051642104 | 0.000000000 | - | rule not applicable |
+| E6 leave-one-out, playroom out, criterion 3 | fine-tuned | 1 | registered, SD_pool / sqrt(2n) | holds | 0.062775169 | 0.0628 | 0.062775171 | 0.000000000 | - | rule not applicable |
+| E6 leave-one-out, playroom out, criterion 3 | fine-tuned | 1 | SD_pool / sqrt(n) | holds | 0.036792067 | 0.0368 | 0.036792068 | 0.000000000 | - | rule not applicable |
+| E7 tests of record (outcomes) | fine-tuned | 2 | registered, SD_pool / sqrt(n) | equivalent; not superior / equivalent; not superior | 0.044026520 | 0.0440 | - | 0.000000000 | - | rule not applicable |
+| E7 robustness reading (outcomes) | fine-tuned | 2 | registered, sqrt(2) x SD_BD / sqrt(n) | equivalent; not superior / equivalent; not superior | 0.042256407 | 0.0423 | - | 0.000000000 | - | rule not applicable |
+| E7 exploratory sensitivity (outcomes) | fine-tuned | 2 | SD_pool without drjohnson / sqrt(n), df 6 | equivalent; not superior / equivalent; not superior | 0.041589193 | 0.0416 | - | 0.000000000 | - | rule not applicable |
+| E7 replicate reading (outcomes) | fine-tuned | 2 | replicate SD / sqrt(n), df n - 1 | equivalent; not superior / equivalent; not superior | 0.040469905 | 0.0405 | - | 0.000000000 | - | rule not applicable |
+
+**Δ_refit's flip point:** E7 tests of record: Delta_refit's superiority criterion 3 (component; the count fails): at sigma_O = 0 it holds, and it would fail at sigma_O\* 0.008165252 dB (0.0082 to 4 decimals). More noise cannot pass the failed count, so this cannot change Δ_refit's outcome by itself: it can only reinforce "not superior".
+
+**The proxy** (C3DGS row's j = 0 pair variance minus the OGC row's, dB^2; the proxy in dB, 0 where proxy^2 <= 0; the sign of each proxy^2 beside):
+
+*unfine-tuned: E5*
+
+| Scene | C3DGS row pair variance | OGC row pair variance | proxy^2 | Sign of proxy^2 | proxy |
+|---|---|---|---|---|---|
+| bonsai | 5.503e-05 | 9.234e-06 | +4.579e-05 | + | 0.006767 |
+| counter | 1.386e-04 | 2.807e-07 | +1.384e-04 | + | 0.011763 |
+| kitchen | 2.282e-03 | 7.268e-04 | +1.555e-03 | + | 0.039437 |
+| room | 3.806e-05 | 4.781e-08 | +3.802e-05 | + | 0.006166 |
+| truck | 1.356e-04 | 1.314e-06 | +1.343e-04 | + | 0.011587 |
+| drjohnson | 3.132e-04 | 3.823e-06 | +3.094e-04 | + | 0.017590 |
+| playroom | 3.648e-05 | 8.673e-07 | +3.562e-05 | + | 0.005968 |
+| pooled (7 scene pairs) | 4.284e-04 | 1.061e-04 | +3.224e-04 | + | 0.017955 |
+
+*unfine-tuned: E10*
+
+| Scene | C3DGS row pair variance | OGC row pair variance | proxy^2 | Sign of proxy^2 | proxy |
+|---|---|---|---|---|---|
+| drjohnson | 2.023e-04 | 1.879e-08 | +2.022e-04 | + | 0.014221 |
+| playroom | 1.903e-04 | 1.192e-04 | +7.113e-05 | + | 0.008434 |
+| truck | 1.222e-04 | 2.996e-07 | +1.219e-04 | + | 0.011040 |
+| kitchen | 3.726e-04 | 1.376e-05 | +3.588e-04 | + | 0.018943 |
+| room | 3.373e-05 | 4.850e-06 | +2.888e-05 | + | 0.005374 |
+| bonsai | 8.383e-05 | 1.731e-05 | +6.653e-05 | + | 0.008156 |
+| counter | 1.400e-04 | 2.289e-06 | +1.377e-04 | + | 0.011736 |
+| pooled (7 scene pairs) | 1.636e-04 | 2.253e-05 | +1.410e-04 | + | 0.011876 |
+
+- unfine-tuned, E5 and E10, pooled over 14 scene pairs: mean C3DGS row pair variance 2.960e-04, mean OGC row pair variance 6.429e-05, proxy^2 +2.317e-04 (sign +), proxy 0.015222 dB.
+
+*fine-tuned: E6 part (b)*
+
+| Scene | C3DGS row pair variance | OGC row pair variance | proxy^2 | Sign of proxy^2 | proxy |
+|---|---|---|---|---|---|
+| bonsai | 1.131e-06 | 9.731e-05 | -9.618e-05 | - | 0.000000 |
+| counter | 1.519e-04 | 4.361e-03 | -4.209e-03 | - | 0.000000 |
+| kitchen | 2.550e-03 | 3.674e-05 | +2.513e-03 | + | 0.050134 |
+| room | 4.279e-04 | 4.059e-03 | -3.631e-03 | - | 0.000000 |
+| truck | 3.282e-07 | 6.073e-09 | +3.221e-07 | + | 0.000568 |
+| drjohnson | 6.717e-04 | 1.392e-06 | +6.703e-04 | + | 0.025890 |
+| playroom | 8.048e-05 | 1.769e-04 | -9.644e-05 | - | 0.000000 |
+| pooled (7 scene pairs) | 5.548e-04 | 1.247e-03 | -6.927e-04 | - | 0.000000 |
+
+Matching pooled proxies: unfine-tuned (E5 and E10) 0.015222 dB; fine-tuned (E6 part (b)) 0.000000 dB, reported as 0 because its proxy^2 is not positive, so the rule does not apply to the fine-tuned decisions (dated note a).
+
+**Count distances** (descriptive: each scene's value in units of its decision's `SD_pool`, and of sqrt(`SD_pool`^2 + k x proxy^2) with the matching pooled proxy; on the fine-tuned decisions that proxy is the 0 above, so the two columns agree):
+
+*E5 P1* (`SD_pool` 0.012122221; proxy 0.015222 dB; k = 1). Positive: 7 of 7, 5 needed.
+
+| Scene | Value (dB) | / SD_pool | / sqrt(SD_pool^2 + k proxy^2) |
+|---|---|---|---|
+| bonsai | +0.484060073 | +39.932 | +24.876 |
+| counter | +0.319226727 | +26.334 | +16.405 |
+| kitchen | +0.411145219 | +33.917 | +21.129 |
+| room | +0.386923539 | +31.919 | +19.884 |
+| truck | +0.148587944 | +12.257 | +7.636 |
+| drjohnson | +0.276526313 | +22.812 | +14.211 |
+| playroom | +0.464370802 | +38.307 | +23.864 |
+
+*E5 P2* (`SD_pool` 0.000627531; proxy 0.015222 dB; k = 2). Positive: 7 of 7, 5 needed.
+
+| Scene | Value (dB) | / SD_pool | / sqrt(SD_pool^2 + k proxy^2) |
+|---|---|---|---|
+| bonsai | +0.320522033 | +510.767 | +14.883 |
+| counter | +0.165453427 | +263.658 | +7.683 |
+| kitchen | +0.275679656 | +439.309 | +12.801 |
+| room | +0.175005021 | +278.879 | +8.126 |
+| truck | +0.100030562 | +159.403 | +4.645 |
+| drjohnson | +0.128071281 | +204.088 | +5.947 |
+| playroom | +0.147096105 | +234.405 | +6.830 |
+
+*E6 P_FT* (`SD_pool` 0.032555899; proxy 0.000000 dB; k = 1). Positive: 6 of 7, 5 needed.
+
+| Scene | Value (dB) | / SD_pool | / sqrt(SD_pool^2 + k proxy^2) |
+|---|---|---|---|
+| bonsai | +0.062187712 | +1.910 | +1.910 |
+| counter | +0.105805442 | +3.250 | +3.250 |
+| kitchen | +0.012493186 | +0.384 | +0.384 |
+| room | +0.056026648 | +1.721 | +1.721 |
+| truck | +0.017281080 | +0.531 | +0.531 |
+| drjohnson | -0.004616264 | -0.142 | -0.142 |
+| playroom | +0.048257314 | +1.482 | +1.482 |
+
+*E6 P_FT leave-one-out* (each case's own `SD_pool`; proxy 0.000000 dB, k = 1)
+
+| Left out | SD_pool | Positive | Needed | Smallest positive scene | its value / SD_pool | with the proxy |
+|---|---|---|---|---|---|---|
+| bonsai | 0.034980351 | 5 | 5 | kitchen | 0.357 | 0.357 |
+| counter | 0.027489469 | 5 | 5 | kitchen | 0.454 | 0.454 |
+| kitchen | 0.030123379 | 5 | 5 | truck | 0.574 | 0.574 |
+| room | 0.030463686 | 5 | 5 | kitchen | 0.410 | 0.410 |
+| truck | 0.035163809 | 5 | 5 | kitchen | 0.355 | 0.355 |
+| drjohnson | 0.033683126 | 6 | 5 | kitchen | 0.371 | 0.371 |
+| playroom | 0.035119930 | 5 | 5 | kitchen | 0.356 | 0.356 |
+
+*E7 Delta_refit superiority count* (`SD_pool` 0.014714759; proxy 0.000000 dB; k = 2). Scenes with Δ_bar's sign (-): 3 of 7, 5 needed.
+
+| Scene | Value (dB) | / SD_pool | / sqrt(SD_pool^2 + k proxy^2) |
+|---|---|---|---|
+| bonsai | +0.008159869 | +0.555 | +0.555 |
+| counter | -0.031019954 | -2.108 | -2.108 |
+| kitchen | -0.150079143 | -10.199 | -10.199 |
+| room | +0.010155352 | +0.690 | +0.690 |
+| truck | +0.004010650 | +0.273 | +0.273 |
+| drjohnson | +0.026139422 | +1.776 | +1.776 |
+| playroom | -0.007973844 | -0.542 | -0.542 |
+
+**The rule's readings as the output computed them** (the declaration's three; on the fine-tuned decisions each compares against the proxy reported as 0, and section 35's dated note records them as "rule not applicable"):
+
+- smallest sigma_O*, every form (as declared): E6 leave-one-out, counter out, criterion 3 (SD_pool / sqrt(n)), sigma_O\* 0.027828216 dB against 2 x proxy 0.000000000 dB (ratio -): not below.
+- smallest sigma_O*, without section 25's sqrt(n) forms: E7 replicate reading (outcomes) (replicate SD / sqrt(n), df n - 1), sigma_O\* 0.040469905 dB against 2 x proxy 0.000000000 dB (ratio -): not below.
+- smallest sigma_O* / matching proxy, every form: E5 P2, criterion 3 (SD_pool / sqrt(n)), sigma_O\* 0.175303848 dB against 2 x proxy 0.030444138 dB (ratio 11.516): not below.
+
+The output's outcome line, "no run, disclosure only", is read through the dated note: "not below" on E5's decisions, "rule not applicable" on E6's and E7's.
+
 ### Dated note (2026-12-05; Dace's decision on the rule's reading; no new value)
 
 Committed alone, after this section's declaration (`b3ba1253`), its script (`3fead0be`) and its output (`774b9f19`,
