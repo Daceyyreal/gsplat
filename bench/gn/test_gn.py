@@ -4518,7 +4518,7 @@ def test_paper_appendix_tables_recompute_every_cell(tmp_path):
     spec.loader.exec_module(at)
     fresh = tmp_path / "fresh"
     prereg, sessions, checkers = at.main(str(fresh))
-    assert (len(sessions), len(checkers)) == (19, 23)  # check_s27 and check_s28 added 2026-11-08, check_s29 2026-11-09, check_s30 2026-11-14, check_s31 and check_s32 2026-11-24, check_s33 2026-12-02
+    assert (len(sessions), len(checkers)) == (19, 24)  # check_s27 and check_s28 added 2026-11-08, check_s29 2026-11-09, check_s30 2026-11-14, check_s31 and check_s32 2026-11-24, check_s33 2026-12-02, check_s35 2026-12-05
     for name in os.listdir(fresh):
         a, b = (fresh / name).read_bytes(), open(os.path.join(out, name), "rb").read()
         assert a.replace(b"\r\n", b"\n") == b.replace(b"\r\n", b"\n"), name
@@ -9970,3 +9970,36 @@ def test_e29_breakeven_algebra_bisection_proxy_and_counts_on_synthetic_inputs(tm
         with eb.explicit_dirs(e7, [str(tmp_path / "missing")]):
             pass
     assert e7.bundle_dirs is old
+
+
+def test_section_35_results_block_from_the_committed_output(tmp_path):
+    """check_s35 (FINDINGS section 35, E29's break-even, post hoc, report only): the output files are the ones committed
+    at 774b9f19; the results block in FINDINGS equals render() from e29_breakeven.json, and every number in it is in
+    e29_breakeven.md or derived (a 4-decimal rounding, the reproduction count) or a section label; the rule reads "rule
+    not applicable" on every fine-tuned decision and follows the output's comparison on the unfine-tuned ones (the dated
+    note, d876010f); a changed digit in the block, or a block that is missing, fails."""
+    import check_s35 as c
+
+    res = c.run()
+    assert res["fails"] == [] and res["n_numbers"] == 452
+    O = c.load()
+    reads = {(d["decision"], d["se_form"]): c.reading(d) for d in O["decisions"]}
+    assert {v for (dec, _), v in reads.items() if dec.startswith("E5")} == {"not below"}
+    assert {v for (dec, _), v in reads.items() if not dec.startswith("E5")} == {"rule not applicable"}
+    assert c.reading({"pipeline": "unfine-tuned", "below_rule": True}) == "below"
+    assert f"{O['component']['sigma_star']:.4f}" == "0.0082"
+    # code spans and dates are not numbers; signed and exponent forms are
+    assert c.tokens("`774b9f19` on 2026-12-05: +0.273, -6.927e-04 and 5 of 7") == ["+0.273", "-6.927e-04", "5", "7"]
+    # a changed digit, or a missing block, fails
+    txt = open(c.FINDINGS, encoding="utf-8").read().replace("\r\n", "\n")
+    bad = tmp_path / "FINDINGS.md"
+    bad.write_text(txt.replace("| truck | +0.004010650 | +0.273 | +0.273 |", "| truck | +0.004010650 | +0.274 | +0.273 |"),
+                   encoding="utf-8")
+    old = c.FINDINGS
+    try:
+        c.FINDINGS = str(bad)
+        assert "the block in FINDINGS differs from render()" in c.run()["fails"]
+        bad.write_text(txt.replace(c.HEAD, "### Results"), encoding="utf-8")
+        assert c.run()["fails"] == ["the results block is not in section 35"]
+    finally:
+        c.FINDINGS = old
