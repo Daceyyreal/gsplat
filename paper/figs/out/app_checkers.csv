@@ -22,4 +22,4 @@ bench/gn/check_s30.py,30,Scene selection and its direction,yes
 bench/gn/check_s31.py,31,Indoor and outdoor scenes,yes
 bench/gn/check_s32.py,32,"GN-VQ's train-to-test transfer against OGC's lead, per scene",no
 bench/gn/check_s33.py,33,R33: a training-views-only transfer ratio against OGC's lead,no
-bench/gn/check_s35.py,35,E29's break-even: how large OGC's colour-VQ seed noise would have to be to change each decision that uses the seed pair's noise,no
+bench/gn/check_s35.py,35,E29's break-even: how large OGC's colour-VQ seed noise would have to be to change each decision that uses the seed pair's noise,yes
