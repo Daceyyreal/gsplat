@@ -12,14 +12,14 @@ Both primaries were tested with the three criteria of Section~\ref{sec:setup}, b
 \subsection{Result (pre-registered)}
 
 E5 passed as pre-registered: both primaries met all three criteria with $n = 7$, no scene dropped, no primary row or value missing, and no process deferred, cut, rerun or stopped. % s19 "The verdict"; A1
-OGC's VQ led C3DGS's own on every scene, with $\bar P_1 = 0.3558$ dB against $2\,\mathrm{SE}_{\mathrm{noise}} = 0.0065$ dB, from 0.1486 dB on truck to 0.4841 dB on bonsai (Table~\ref{tab:t1}). % s19 per-scene table; A2
+OGC's VQ led C3DGS's own on every scene, with $\bar P_1 = 0.3558$ dB against $2\,\mathrm{SE}_{\mathrm{noise}} = 0.0065$ dB, from 0.1486 dB on truck to 0.4841 dB on bonsai (Table~\ref{tab:t1}); with the matching $\mathrm{SD}_{\mathrm{pool}}/\sqrt{n}$, $\bar P_1$ is 77.7 standard errors. % s19 per-scene table; A2
 The Gram metric led its trace on every scene, with $\bar P_2 = 0.1874$ dB against $2\,\mathrm{SE}_{\mathrm{noise}} = 0.0003$ dB. % s19 per-scene table; B1
 Every one of the 14 per-scene values lay more than $2\,\mathrm{SE}_{\mathrm{noise}}$ above zero. % s19 "The verdict"; A1
 
 \begin{table}[t]
 \centering
 \small
-\caption{E5's primaries per scene (dB), as the verdict compared them (9 decimals). $D_s$ is the mean of the two $j = 0$ processes' paired difference. Pre-registered; generated from the committed bundles.}
+\caption{E5's primaries per scene (dB), as the verdict compared them (9 decimals). $D_s$ is the mean of the two $j = 0$ processes' paired difference. SE\_noise is the registered $\mathrm{SD}_{\mathrm{pool}}/\sqrt{2n}$, the standard error of a two-seed mean, which these BD values are not (each is one seed-0 curve per scene); the matching $\mathrm{SD}_{\mathrm{pool}}/\sqrt{n}$ is 0.004581769 for P1 and 0.000237184 for P2, and $\bar P$ is 77.66 and 790.14 times it (Section~\ref{sec:setup}). Pre-registered; generated from the committed bundles.} % s25; A1, B1
 \label{tab:t1}
 \input{../figs/out/t1_e5_primaries.tex}
 \end{table}
