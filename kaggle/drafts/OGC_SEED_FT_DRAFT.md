@@ -118,6 +118,7 @@ setup plus the longest lane, summed over sessions (Kaggle counts a 2x T4 session
 | (a) Two scenes at a time, one per T4, with the repeat control | k + 1 | 1, 8.2 h (lanes: bonsai, counter, truck, playroom / kitchen, room, drjohnson; 8.05 h) | 2, 12.4 h (bonsai, truck, playroom / kitchen, drjohnson: 8.56 h; counter / room: 3.53 h) |
 | (b) One scene at a time, no repeat control | k | 2, 12.2 h (six scenes: 10.49 h; playroom: 1.48 h) | 2, 19.6 h (bonsai, counter, kitchen, truck: 11.00 h; room, drjohnson, playroom: 8.36 h) |
 | (a) and (b) together | k | 1, 6.3 h (6.15 h) | 1, 10.1 h (9.95 h) |
+| (a) and (b) with E7's arm G: arm G's OGC row added to every process | k | 1, 8.3 h (lanes: bonsai, counter, truck, playroom / kitchen, room, drjohnson; 8.15 h) | 2, 13.7 h (bonsai, truck, playroom / kitchen, drjohnson: 9.53 h; counter / room: 3.93 h) |
 
 The first k = 3 row uses 11.32 h of the 11.36 h a session's jobs may take; with E6's grouping (three sessions: playroom,
 counter, truck 5.8 h; drjohnson, room 4.8 h; kitchen, bonsai 5.0 h) the margin is wide for 0.2 h more. k + 1 = 4 processes
@@ -144,6 +145,31 @@ holds the GPU's nondeterminism (seeded runs do not reproduce on the GPU), so sig
 estimate is **conservative** (a larger sigma_O makes "below sigma_O*" more likely, so a decision found safe stays safe),
 and GPU nondeterminism is not reported on its own. Saved: one process per scene (k = 3, 3.70 session-hours, 15.94 -> 12.24; k = 5, 3.84, 23.47 -> 19.63).
 
+**(a) and (b) together.** Two scenes at a time and no repeat control: jobs 11.97 h (k = 3) and 19.36 h (k = 5), one
+session each, 6.29 and 10.09 session-hours. Saved against the design: 9.65 session-hours (15.94 -> 6.29) and 13.38
+(23.47 -> 10.09). Both caveats hold: a lower bound (two processes share the VM), and sigma_O holds GPU nondeterminism
+(conservative).
+
+**With E7's arm G, so that Δ_refit is reached in full.** Δ_refit's OGC terms are arm R's `ogc_gram_ft` (E6's
+fine-tuning) and arm G's `ogc_gram_ft_g` (both colour grids frozen), both from the same OGC codebook in a process. Adding
+arm G's OGC row to every process measures both terms under each OGC seed, and so their correlation (the covariance of
+the two rows across seeds, per scene); C3DGS's arm G row is not needed, since it does not depend on OGC's seed. The
+cheapest variant that does this is (a) and (b) with arm G (the table's last row). Its added cost per process, per scene,
+is E7's recorded `ogc_gram_ft_g` row at `j0_p0` (`kaggle/gn_e7/S*/gn7/gn5_results_<scene>.csv`, `row_time_s`, the
+fine-tuning and save: 341.8 s on truck to 782.8 s on kitchen), its job-side steps (`npz_stats`, `npz2ply`, `load_ply`,
+`eval_ii`, `fidelity` in `kaggle/gn_e7/S11/gn7/gn5_meta_<scene>.json`: 33.5-53.1 s) and C3DGS's evaluation of the row
+(59.1 s, Amendment 20 j's figure: E5p 413.7 s for 7 rows; no per-row record exists): 434 s (truck) to 890 s (kitchen).
+Jobs 15.88 h (k = 3) and 25.88 h (k = 5); 8.29 and 13.74 session-hours, against 6.29 and 10.09 without arm G (+2.00
+and +3.65) and 15.94 and 23.47 as designed. **Fit:** E7's own processes held every arm's rows, arm G's among them, on
+one T4: their peaks per scene (the maximum over every step of the scene's E7 jobs) are VRAM 9.12 GB (truck) to 11.00
+GB (drjohnson), against 15.64 GB, and host 5.52 GB (counter) to 10.90 GB (drjohnson); the two largest host peaks,
+drjohnson 10.90 and playroom 8.89 GB, are 19.79 GB together against 31.69 GB available, so two at a time fits as in
+(a). **Not reached even so:** Δ_cb (arm CG's OGC row would be one more row per process), the counts, the j = +-1
+points. **New code:** arm G's frozen-grid fine-tuning from the same forked state as arm R is E7's runner's; a runner
+that runs E6's process with E7's fork for arm G only, and the analysis lines for the arms' difference (section 3 has
+none), would be written before any registration. The same basis as the rows above: E6's timings for E6's process, E7's
+for the added row; a lower bound where two processes run at once.
+
 **Memory** (E6's peaks per scene, as above): CUDA reserved 9.12 GB (truck) to 11.00 GB (drjohnson), allocated 5.76 to
 6.28 GB; host RSS 5.50 GB (counter) to 10.22 GB (drjohnson, which starts with its images on the CPU, as in E5 and E6). A
 15.6 GB T4 and Kaggle's 32 GB host held all of them one at a time; the check's processes are E6's, so nothing new is
@@ -151,7 +177,7 @@ expected one at a time, and a dry run on stand-in scenes would come first, as E6
 
 ## 5. Open before any registration (Dace's)
 
-1. Register it or not; k = 3 or 5; the variant (as designed, (a), (b), or both).
+1. Register it or not; k = 3 or 5; the variant (as designed, (a), (b), or both; with or without E7's arm G).
 2. Whether the runner may skip C3DGS's own rows (shorter, but a different process path from E6's before OGC's VQ), or
    must run E6's process unchanged and use only the OGC rows (E6's path, the cost above).
 3. Whether the j = 0 unfine-tuned reading is reported beside the fine-tuned one as declared in section 3, or left out.
