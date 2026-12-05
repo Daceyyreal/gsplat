@@ -4096,6 +4096,47 @@ def test_claims_group_h_restates_section_26():
     assert ct.cited_ids(" s26; H1, H5") == (["H1", "H5"], [])
 
 
+def test_claims_numbers_in_their_cited_sources():
+    """bench/gn/check_claims_numbers.py (2026-12-05, from the report-only audit in audits/claims_numbers_20261205/):
+    every number in every CLAIMS row of groups A-H is, sign included, in a FINDINGS section, the summary or a PREREG
+    amendment the row cites, exactly or as the cited value rounded to the decimals CLAIMS prints; identifiers are in an
+    allowlist with a reason each. Small integers pass trivially; counts are verified by the section checkers. It passes
+    on the committed CLAIMS and fails on a planted wrong digit, a flipped sign and a number from an uncited section;
+    the summary citation is read (C1's -0.10% needs it)."""
+    import check_claims_numbers as cn
+
+    res = cn.run()
+    assert res["fails"] == [] and res["n_rows"] == 99 and res["n_numbers"] >= 700
+    claims = cn.read(cn.CLAIMS)
+    rows = dict(cn.rows(claims))
+    for (rid, tok), why in cn.ALLOW.items():  # every allowlist entry is used, and says why
+        assert why and (None, tok) in {(None, v) for s, v in cn.numbers(rows[rid])}, (rid, tok)
+
+    def plant(old, new):
+        assert claims.count(old) == 1, old
+        return cn.run(claims.replace(old, new))["fails"]
+
+    # a wrong digit
+    bad = plant("`Δ_bar` -0.020086807 dB", "`Δ_bar` -0.020086817 dB")
+    assert bad == ["H1: -0.020086817 is not in its cited sources s26, s35, Am20"], bad
+    # a flipped sign (s23 b prints -0.042281; the magnitude alone would pass)
+    bad = plant("(-0.0262; -0.0423 with j = 0 seed 1)", "(-0.0262; +0.0423 with j = 0 seed 1)")
+    assert bad == ["G2: +0.0423 is not in its cited sources s23"], bad
+    # a number from an uncited section: 0.006479600 is E5's 2 x SE_noise, in section 19 only
+    secs, front = cn.findings_parts()
+    assert [k for k, v in secs.items() if "0.006479600" in v] == ["19"] and "0.006479600" not in front
+    bad = plant("statistic 3.612 against 2.841", "statistic 0.006479600 against 2.841")
+    assert bad == ["H1: 0.006479600 is not in its cited sources s26, s35, Am20"], bad
+    # the summary citation is a source: without it C1's -0.10% (summary "Run 4") fails
+    bad = plant('| s5 "Verdict"; summary "Run 4" |', '| s5 "Verdict" |')
+    assert any(b.startswith("C1: -0.10 is not in its cited sources s5") for b in bad), bad
+    # the matcher: rounding to the printed decimals, the sign rules, sentence-final numbers
+    assert cn.matches("-", "0.0423", [("-", "0.042281")]) and not cn.matches("+", "0.0423", [("-", "0.042281")])
+    assert cn.matches("", "0.0423", [("-", "0.042281")]) and not cn.matches("-", "0.0423", [("", "0.042281")])
+    assert cn.matches("", "77.7", [("", "77.66")]) and not cn.matches("", "77.6", [("", "77.66")])
+    assert cn.numbers("t = 6.16. And 1,063 runs; -0.10%") == [("", "6.16"), ("", "1,063"), ("-", "0.10")]
+
+
 def test_paper_figs_recheck_from_the_repo():
     """paper/figs/check_figs.py: every table cell and plotted value in paper/figs/out/ recomputed independently from
     the committed bundles and matched against the FINDINGS values it mirrors. The outputs are committed after the
