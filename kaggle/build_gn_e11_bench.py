@@ -1,0 +1,165 @@
+"""Generate E11's notebooks, one per session (kaggle/PREREG_GN.md Amendment 23 b, f): the notebooks are build output;
+edit this file.
+
+    python kaggle/build_gn_e11_bench.py
+
+writes ``kaggle/gn_e11_bench_S1.ipynb`` (and ``S2``, for a carried process only), titled "E11 OGC seed check S#". The
+plan, ``kaggle/e11_sessions.json``: S1 runs two lanes at once, one per T4 (23 b: lane 0 bonsai, counter, truck,
+playroom; lane 1 kitchen, room, drjohnson); S2 has an empty lane, so it runs only what S1 left unsettled (E7's
+carry-over, 23 f).
+
+**E7's code cells, reused** (``build_gn_e7_bench.cells_for``, unchanged and imported, itself E5's cells with E7's
+substitutions): every cell goes through ``subs``, exact substitutions each of which must occur the stated number of
+times, so a change in E7's (or E5's) builder breaks this one instead of passing silently. What they change: the output
+directories (``gn11/``, ``gn11_work/``, ``e11_inria/``, ``/tmp/gn11_cache``), the bundle (``E11_bundle_S#.zip``,
+arcname ``gn11/``), the attempt file (``"e11": true``), the session plan, the job (``kaggle/gn_e11_scene.py``) and its
+scene module (``kaggle/e11_scenes.py``), and the deadline: 11 h after the notebook's start (23 f), not E5's 11.5 h.
+The lanes run at the same time, lane i on GPU i (E5's ``run_lanes``); a two-lane session runs no carried scene (E5's
+rule), so a carry-over goes to S2.
+"""
+
+import json
+import os
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import build_gn_e7_bench as b7  # noqa: E402
+
+PLAN = json.load(open(os.path.join(HERE, "e11_sessions.json")))["sessions"]
+SESSIONS = tuple(PLAN)
+TITLE = "E11 OGC seed check"  # e11_scenes.TITLE
+
+
+def title(session: str) -> str:
+    return f"{TITLE} {session}"
+
+
+def subs(session: str):
+    """(old, new, count) for E7's code cells (E7's substitutions already applied)."""
+    return [
+        (f'SESSION = "{session}"  # Amendment 20 l: this notebook\'s session',
+         f'SESSION = "{session}"  # Amendment 23: this notebook\'s session', 1),
+        ('GN5_OUT = f"{WORK}/gn7"  # E7 result files, E5\'s file names (bundled)',
+         'GN5_OUT = f"{WORK}/gn11"  # E11 result files, E5\'s file names (bundled)', 1),
+        ('GN5_WORK = f"{WORK}/gn7_work"', 'GN5_WORK = f"{WORK}/gn11_work"', 1),
+        ('GN_CACHE = "/tmp/gn7_cache"', 'GN_CACHE = "/tmp/gn11_cache"', 1),
+        ('INRIA_DIR = f"{WORK}/e7_inria"', 'INRIA_DIR = f"{WORK}/e11_inria"', 1),
+        ('ASSIGNMENT = f"{SRC_DIR}/kaggle/e7_sessions.json"  # Amendment 20 note 1',
+         'ASSIGNMENT = f"{SRC_DIR}/kaggle/e11_sessions.json"  # Amendment 23 b, f', 1),
+        ('BUNDLE = f"{WORK}/E7_bundle_{SESSION}"', 'BUNDLE = f"{WORK}/E11_bundle_{SESSION}"', 1),
+        ('return name.startswith("gn5_") or name.startswith("gn_e7_") or name.startswith("timings_")',
+         'return name.startswith("gn5_") or name.startswith("gn_e11_") or name.startswith("timings_")', 1),
+        ('def write_bundle(out_dir, bundle_path, arc="gn7"):', 'def write_bundle(out_dir, bundle_path, arc="gn11"):', 1),
+        ('DEADLINE_S = 11.5 * 3600', 'DEADLINE_S = 11.0 * 3600  # Amendment 23 f: 11 h;', 1),
+        # the restore: E11 outputs only
+        ('a = json.load(open(os.path.join(output_dir, "gn7", "gn5_attempt.json")))',
+         'a = json.load(open(os.path.join(output_dir, "gn11", "gn5_attempt.json")))', 1),
+        ('if not isinstance(a, dict) or not a.get("e7"):', 'if not isinstance(a, dict) or not a.get("e11"):', 1),
+        ('elif name == "gn7" and depth > 0:', 'elif name == "gn11" and depth > 0:', 1),
+        ('print(f"not restoring {dirpath}: not an E7 output of attempt {ATTEMPT}")',
+         'print(f"not restoring {dirpath}: not an E11 output of attempt {ATTEMPT}")', 1),
+        ('os.path.join(o["dir"], "gn7", "gn5_meta_*.json")', 'os.path.join(o["dir"], "gn11", "gn5_meta_*.json")', 1),
+        ('src = os.path.join(o["dir"], "gn7", f)', 'src = os.path.join(o["dir"], "gn11", f)', 1),
+        ('for sub, dst in (("e7_inria", INRIA_DIR),):', 'for sub, dst in (("e11_inria", INRIA_DIR),):', 1),
+        ('json.dump({"e7": True, "session": SESSION, "attempt": ATTEMPT, "amendment": "PREREG_GN.md Amendment 20; note 1"},',
+         'json.dump({"e11": True, "session": SESSION, "attempt": ATTEMPT, "amendment": "PREREG_GN.md Amendment 23"},', 1),
+        # the build and the jobs
+        ('kaggle/gn_e7_scene.py --build_only', 'kaggle/gn_e11_scene.py --build_only', 1),
+        ('import e7_scenes as es', 'import e11_scenes as es', 1),
+        ('raise RuntimeError(f"no {ASSIGNMENT}: Amendment 20 note 1 (the session plan) is committed before any E7 run")',
+         'raise RuntimeError(f"no {ASSIGNMENT}: Amendment 23 (the session plan) is committed before any E11 run")', 1),
+        ('raise RuntimeError(f"{bad} are not E7 halves (Amendment 20 c, j)")',
+         'raise RuntimeError(f"{bad} are not E11 entries (Amendment 23 b)")', 1),
+        ('PY, f"{SRC_DIR}/kaggle/gn_e7_scene.py", "--scene", scene, "--session", SESSION, "--halves", str(half),',
+         'PY, f"{SRC_DIR}/kaggle/gn_e11_scene.py", "--scene", scene, "--session", SESSION, "--halves", str(half),', 1),
+        ('name = f"gn_e7_{scene}_h{half}"', 'name = f"gn_e11_{scene}_h{half}"', 1),
+        ('import gn_e7_scene as e5job', 'import gn_e11_scene as e5job', 1),
+        ('raise RuntimeError(f"E7 job failed: {JOB_FAILED}; the bundle has its log tail")',
+         'raise RuntimeError(f"E11 job failed: {JOB_FAILED}; the bundle has its log tail")', 1),
+        ("From attached E7 outputs of this attempt (gn7/gn5_attempt.json:",
+         "From attached E11 outputs of this attempt (gn11/gn5_attempt.json:", 1),
+        ("# e7_inria/<scene>/; no work directory)", "# e11_inria/<scene>/; no work directory)", 1),
+        ("# Step 7: the bundle (E7's csv / json files of gn7/; nothing of OGC's). e7_inria/ stays for a later session.",
+         "# Step 7: the bundle (E11's csv / json files of gn11/; nothing of OGC's). e11_inria/ stays for a later session.", 1),
+    ]
+
+
+def markdown(session: str) -> str:
+    lanes = PLAN[session]["lanes"]
+    earlier = [s for s in SESSIONS if SESSIONS.index(s) < SESSIONS.index(session)]
+    attach = [("**\"E5p OGC dissection pilot\"**, attempt 2's version (pinned)",
+               "`wheels/` only: the gsplat wheel for the image's torch, built if the image's key changed"),
+              ("**\"E5p OGC source 49ccae72\"** (private dataset)", "OGC's code if the URL fails")]
+    if earlier:
+        attach.append(("every earlier E11 session's output: " + ", ".join(f'"{title(s)}"' for s in earlier),
+                       "its `gn11/` (each scene's meta and results) and `e11_inria/`, to run a deferred or deadline-cut "
+                       "process (23 f)"))
+    rows = "\n".join(f"| {a} | {b} |" for a, b in attach)
+    plan = "; ".join(f"lane {i} (GPU {i}): " + (", ".join(f"**{e['scene']}**" for e in lane) or "none")
+                     for i, lane in enumerate(lanes))
+    return rf"""
+# {title(session)}
+
+Kaggle notebook title: **{title(session)}** (`bench/gn-vq`, `kaggle/gn_e11_bench_{session}.ipynb`; Amendment 23).
+
+`kaggle/PREREG_GN.md` **Amendment 23** registers E11, a fine-tuned OGC colour-VQ seed check (post hoc, sensitivity only):
+per scene three processes at j = 0, process seed 0, with OGC's colour-VQ seed 0, 1 and 2 (`j0_p0_o0`-`o2`), each
+saving `c3dgs` and `ogc_gram`, then fine-tuning `c3dgs_ft`, `ogc_gram_ft` (arm R) and `ogc_gram_ft_g` (arm G) by E7's
+fork; the seed reaches OGC's `gram_kmeans` through `kaggle/e11_run.py` (23 c), and each process's call log is checked.
+This session: {plan}; the lanes at the same time, one scene at a time in each, with `kaggle/gn_e11_scene.py`. A one-lane
+session then runs any scene an earlier session left unsettled.
+
+**No verdict here, no reading**: E11's quantities are computed locally from the committed bundle (23 e).
+
+**OGC's code** (Amendment 18 c, note 3): the URL, then the private dataset "E5p OGC source 49ccae72", each verified by
+HEAD `49ccae72` and tree `9feebced`; else `derived` (with which the seed check fails: 23 c). It stays in `/tmp`; the
+bundle step refuses any file matching one of its paths or hashes, or holding a commit's author or committer line.
+
+**Kaggle settings:** accelerator *GPU T4 x2*, Internet *on*.
+
+| Attach | What this session takes from it |
+|---|---|
+{rows}
+
+| Step | What |
+|---|---|
+| 1 | config, helpers (deadline 11 h after the notebook's start) |
+| 1b | OGC preflight: every source, one line each |
+| 2 | restore: every `wheels/`; earlier E11 outputs of this attempt, scene by scene |
+| 3 | install gsplat and the example dependencies; `gn5_env_{session}.json` |
+| 4 | build C3DGS once |
+| 5 | the lanes (one per T4), then, in a one-lane session, the carried-over scenes |
+| 6 | `gn5_summary_{session}.json`: per-scene parts, no reading |
+| 7 | `E11_bundle_{session}.zip` (`_a<k>` for a 17 i rerun), arcname `gn11/`; raises last if a job crashed |
+"""
+
+
+def cells_for(session: str):
+    cells = b7.cells_for(session)
+    assert cells[0]["cell_type"] == "markdown"
+    cells[0] = {**cells[0], "source": markdown(session).strip("\n")}
+    for old, new, count in subs(session):
+        n = sum(c["source"].count(old) for c in cells if c["cell_type"] == "code")
+        if n != count:
+            raise RuntimeError(f"E7's builder changed: {old[:60]!r} occurs {n} times, expected {count}")
+        for c in cells:
+            if c["cell_type"] == "code":
+                c["source"] = c["source"].replace(old, new)
+    return cells
+
+
+def build(path: str, session: str) -> None:
+    nb = {"cells": cells_for(session),
+          "metadata": {"kernelspec": {"display_name": "Python 3", "language": "python", "name": "python3"},
+                       "language_info": {"name": "python"}},
+          "nbformat": 4, "nbformat_minor": 5}
+    with open(path, "w", newline="\n") as f:
+        json.dump(nb, f, indent=1, ensure_ascii=False)
+        f.write("\n")
+    print(f"wrote {path} ({title(session)})")
+
+
+if __name__ == "__main__":
+    for s in SESSIONS:
+        build(os.path.join(HERE, f"gn_e11_bench_{s}.ipynb"), s)

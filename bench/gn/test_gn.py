@@ -10044,3 +10044,151 @@ def test_section_35_results_block_from_the_committed_output(tmp_path):
         assert c.run()["fails"] == ["the results block is not in section 35"]
     finally:
         c.FINDINGS = old
+
+
+def test_e11_scenes_processes_rows_and_names():
+    """kaggle/e11_scenes.py (Amendment 23 b, f): three processes per scene (j = 0, process seed 0, OGC seeds 0, 1, 2),
+    the rows c3dgs, ogc_gram, c3dgs_ft, ogc_gram_ft, ogc_gram_ft_g (E7's names and arms), keys j0_p0_o<v> and config
+    names p0_o<v>_<row>, one half, the primary rows, the fork flags, and the guard's high estimate 1.5 x (E6's j0_p0
+    block + E7's arm G row)."""
+    import e7_scenes as e7s
+    import e11_scenes as es
+
+    assert es.SCENES == e7s.SCENES and len(es.SCENES) == 7 and es.OGC_SEEDS == (0, 1, 2)
+    assert [es.process_key(p) for p in es.PROCESSES] == ["j0_p0_o0", "j0_p0_o1", "j0_p0_o2"]
+    assert all(p["j"] == 0 and p["seed"] == 0 for p in es.PROCESSES)
+    p = es.PROCESSES[1]
+    assert es.process_rows("room", p) == ["c3dgs", "ogc_gram", "c3dgs_ft", "ogc_gram_ft", "ogc_gram_ft_g"]
+    assert [e7s.arm_of(r) for r in es.ft_rows(p)] == [("c3dgs", "R"), ("ogc_gram", "R"), ("ogc_gram", "G")]
+    assert es.primary_rows("room", p) == ("ogc_gram", "ogc_gram_ft", "ogc_gram_ft_g") and es.own_rows(p) == []
+    w = es.wanted_configs("kitchen")
+    assert len(w) == 15 and len(set(w)) == 15 and w[0] == "p0_o0_c3dgs" and w[-1] == "p0_o2_ogc_gram_ft_g"
+    assert es.half_processes("room", (0,)) == list(enumerate(es.PROCESSES)) and es.parse_halves("0") == (0,)
+    for bad in ("1", "0,1", ""):
+        with pytest.raises(ValueError):
+            es.parse_halves(bad)
+    assert es.fork_flags(p) == {"e7": True, "own_rows": [], "e11": True, "ogc_seed": 1}
+    assert es.seed_log_path("/w/j0_p0_o1_a0_fork.json") == "/w/j0_p0_o1_a0_fork_ogc_seed.json"
+    assert es.HIGH_S["kitchen"] == 1.5 * (2382 + 890) and es.HIGH_S["truck"] == 1.5 * (1401 + 434)
+    with pytest.raises(RuntimeError):
+        es.CURRENT[0] = None
+        es.current()
+
+
+def test_e11_run_binds_the_seed_into_ogcs_function(tmp_path):
+    """kaggle/e11_run.py (Amendment 23 c): ``install`` reads the fork config's ogc_seed and replaces ``e4p_ogc.load_vq``
+    so the loaded module's gram_kmeans runs with that seed, every other argument as given, each call logged; a config
+    without ogc_seed is refused; it binds once. With OGC's clone (GN_OGC_SRC): through the wrapper, seed v gives exactly
+    OGC's own result at seed=v, and seeds 0 and 1 differ."""
+    import types
+
+    import e4p_ogc as og
+    import e11_run
+
+    cfg = tmp_path / "j0_p0_o2_a0_fork.json"
+    cfg.write_text(json.dumps({"e7": True, "e11": True, "ogc_seed": 2}))
+    seen = []
+    fake = types.ModuleType("fake_vq")
+    fake.gram_kmeans = lambda X, G, K, **k: seen.append((K, k)) or ("C", "L")
+    real = og.load_vq
+    try:
+        stand_in = og.load_vq = lambda clone: fake  # the original's place, here a stand-in module
+        log = e11_run.install(str(cfg))
+        assert og.load_vq is not stand_in and og.load_vq.__wrapped__ is stand_in
+        with pytest.raises(RuntimeError):  # replaced once per process
+            e11_run.install(str(cfg))
+        mod = og.load_vq("clone")
+        assert mod.gram_kmeans(torch.zeros(5, 3, 16), None, 4, device="cpu", iters=15) == ("C", "L")
+        assert seen == [(4, {"device": "cpu", "iters": 15, "seed": 2})]
+        saved = json.load(open(tmp_path / "j0_p0_o2_a0_fork_ogc_seed.json"))
+        assert saved["ogc_seed"] == 2 and [c["seed"] for c in saved["calls"]] == [2] and saved["calls"][0]["K"] == 4
+        assert saved["calls"][0]["seed_given"] == "absent" and log["calls"] == saved["calls"]
+        e11_run.bind_seed(mod, 2, log, str(tmp_path / "x.json"))  # bound once
+        with pytest.raises(RuntimeError):
+            e11_run.bind_seed(mod, 3, log, str(tmp_path / "x.json"))
+    finally:
+        og.load_vq = real
+    bad = tmp_path / "bad_fork.json"
+    bad.write_text(json.dumps({"e7": True}))
+    with pytest.raises(ValueError):
+        e11_run.install(str(bad))
+    assert og.load_vq is real
+
+    clone = _ogc_clone(tmp_path)
+    if clone is None:
+        pytest.skip("GN_OGC_SRC is not set: the stand-in part passed")
+    g = torch.Generator().manual_seed(5)
+    X = torch.randn(300, 3, 16, generator=g)
+    A = torch.randn(300, 16, 16, generator=g)
+    G = A @ A.transpose(1, 2) / 16 + torch.eye(16)
+    vq = og.load_vq(clone)
+    direct = {s: vq.gram_kmeans(X, G, 8, metric="gram", iters=5, device="cpu", chunk=1000, seed=s) for s in (0, 1)}
+    assert not torch.equal(direct[0][0], direct[1][0])
+    for s in (0, 1):
+        cfg.write_text(json.dumps({"e7": True, "e11": True, "ogc_seed": s}))
+        try:
+            e11_run.install(str(cfg))
+            vq_s = og.load_vq(clone)
+            C, L = vq_s.gram_kmeans(X, G, 8, metric="gram", iters=5, device="cpu", chunk=1000)
+            assert torch.equal(C, direct[s][0]) and torch.equal(L, direct[s][1]), s
+        finally:
+            og.load_vq = real
+            vq_s.gram_kmeans = vq_s.gram_kmeans.__wrapped__  # the clone's module is cached by name: unwrap it
+
+
+def test_gn_e11_scene_puts_e11_in_e7s_job_and_checks_the_seed(tmp_path):
+    """kaggle/gn_e11_scene.py (Amendment 23 f): E7's job module runs with E11's scene module, wrapper, process keys and
+    config names (the running OGC seed), high estimate and process; the seed check passes only on a call log whose
+    every call has seed v (and at least one call). kaggle/gn_e7_scene.py's file is not changed."""
+    import types
+
+    import e5
+    import e11_scenes as es
+    import gn_e11_scene as g
+
+    import gn_e7_scene
+
+    b = g.base
+    assert b is not gn_e7_scene and gn_e7_scene.es.__name__ == "e7_scenes" and gn_e7_scene.process is not g.process
+    assert b.es is es and b.WRAPPER.endswith(os.path.join("kaggle", "e11_run.py")) and b.process is g.process
+    assert b.estimate_high is g.estimate_high and b.SCENES == es.SCENES and b.e5 is not e5
+    es.CURRENT[0] = 1
+    try:
+        assert b.e5.process_key(0, 0) == "j0_p0_o1" and b.e5.config_name(0, 0, "ogc_gram") == "p0_o1_ogc_gram"
+        assert b.e5.threshold(0) == e5.threshold(0) and e5.process_key(0, 0) == "j0_p0"
+    finally:
+        es.CURRENT[0] = None
+    ctx = types.SimpleNamespace(scene="room", args=types.SimpleNamespace(work_dir=str(tmp_path)))
+    assert g.estimate_high(ctx, 2, "cuda") == es.HIGH_S["room"]
+    log = tmp_path / "j0_p0_o1_a0_fork_ogc_seed.json"
+    assert g.seed_check(ctx, "j0_p0_o1", 1, 0)["why"] == "no call log"
+    for calls, ok in (([], False), ([{"seed": 1}, {"seed": 1}], True), ([{"seed": 1}, {"seed": 8}], False)):
+        log.write_text(json.dumps({"ogc_seed": 1, "calls": calls}))
+        assert g.seed_check(ctx, "j0_p0_o1", 1, 0)["ok"] is ok, calls
+    repo = os.path.dirname(os.path.dirname(HERE))
+    import subprocess
+
+    diff = subprocess.run(["git", "-C", repo, "diff", "--quiet", "HEAD", "--", "kaggle/gn_e7_scene.py",
+                           "kaggle/e7_scenes.py", "kaggle/e7_hooks.py", "kaggle/e4p_ogc.py", "kaggle/e5_hooks.py",
+                           "kaggle/e4p_hooks.py", "kaggle/e3q_c3dgs_run.py"], capture_output=True)
+    assert diff.returncode in (0, 128)  # unchanged in the working tree (128: not a git checkout)
+
+
+def test_build_gn_e11_bench_notebooks():
+    """kaggle/build_gn_e11_bench.py (Amendment 23): E7's cells with E11's substitutions (each counted), the notebooks as
+    committed are the builder's output, no E7 directory or job is left, the deadline is 11 h, and S1's plan is the
+    draft's two lanes."""
+    import build_gn_e11_bench as b11
+
+    plan = json.load(open(os.path.join(os.path.dirname(os.path.dirname(HERE)), "kaggle", "e11_sessions.json")))["sessions"]
+    assert [[e["scene"] for e in lane] for lane in plan["S1"]["lanes"]] == [
+        ["bonsai", "counter", "truck", "playroom"], ["kitchen", "room", "drjohnson"]] and plan["S2"]["lanes"] == [[]]
+    for s in b11.SESSIONS:
+        cells = b11.cells_for(s)
+        path = os.path.join(os.path.dirname(os.path.dirname(HERE)), "kaggle", f"gn_e11_bench_{s}.ipynb")
+        assert [c["source"] for c in json.load(open(path, encoding="utf-8"))["cells"]] == [c["source"] for c in cells], s
+        code = "\n".join(c["source"] for c in cells if c["cell_type"] == "code")
+        for gone in ("gn7", "e7_inria", "gn_e7_scene", "e7_sessions", "E7_bundle"):
+            assert gone not in code, (s, gone)
+        assert "DEADLINE_S = 11.0 * 3600" in code and "kaggle/gn_e11_scene.py" in code and "import e11_scenes as es" in code
+        assert cells[0]["source"].startswith(f"# E11 OGC seed check {s}")

@@ -1,0 +1,7 @@
+{
+  "note": "kaggle/PREREG_GN.md Amendment 23 b, f: S1 runs two lanes at once, one per T4 (the draft's packing, 49c68cc7: lane 0 bonsai, counter, truck, playroom; lane 1 kitchen, room, drjohnson); S2 has one empty lane and runs only the scenes S1 left unsettled (E7's carry-over); every entry is half 0 (E11 has no split)",
+  "sessions": {
+    "S1": {"lanes": [[{"scene": "bonsai", "half": 0}, {"scene": "counter", "half": 0}, {"scene": "truck", "half": 0}, {"scene": "playroom", "half": 0}], [{"scene": "kitchen", "half": 0}, {"scene": "room", "half": 0}, {"scene": "drjohnson", "half": 0}]]},
+    "S2": {"lanes": [[]]}
+  }
+}
