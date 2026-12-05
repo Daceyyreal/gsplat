@@ -140,9 +140,11 @@ its wrap-up ("Follow-up steps 1-4b, stopped at 4c (2026-12-04/05)"). **Follow-up
 dated note (`d876010f`: "rule not applicable" on the fine-tuned decisions, "not below" on E5's), its results block and
 checker (`b8bf45c3`, `9bdb9023`), CLAIMS (`b0de4dcc`), the fine-tuned OGC-seed check drafted (`6bb56855`, not registered),
 paper wording (`d2f73bc0`), the sqrt(2) consistency (`f114ee04`), E9 item 4 closed (`ef1b595c`); the two gate
-interruptions were Start-menu restarts, not crashes ("Follow-up steps 1-8 after 4c"). **Next action: Dace reads the
-draft, the CLAIMS audit and the diagnostics; open: registering the seed check, E9 items 1-3, tightening the CLAIMS
-number test.**
+interruptions were Start-menu restarts, not crashes ("Follow-up steps 1-8 after 4c"); pushed `2b32df7b..b05391ea`.
+**Second follow-up (2026-12-05):** the re-draw wording (`d965e5ff`), the CLAIMS audit's records (`d785d818`,
+`audits/claims_numbers_20261205/`), the draft's arm-G cost row (`49c68cc7`) ("Second follow-up after 4c").
+**Next action: Dace decides the CLAIMS fixes and the test, and the seed check's registration (k, variant, arm G);
+open: E9 items 1-3. Run nothing heavy alongside a gate.**
 
 ## Context and rules
 
@@ -7725,6 +7727,61 @@ value in a document comes from committed output or FINDINGS.
   set-aside CLAIMS, `check_s35.py`'s first version, edit scripts, commit messages, the audit, `wording_diff.txt`,
   `sqrt2_diff.txt`, a LaTeX build in `texbuild\`), Dace's to delete after reading; `F:\pytest_tmp\paper_sqrt2_20261205_163456\`
   (the last failed gate's scratch, marked `GATE_FAILED`); the earlier items listed in the entry above stay as listed.
+
+### Second follow-up after 4c: push, the re-draw wording, check_tex's added numbers, 3.45's source, the CLAIMS audit's records, the draft's arm-G cost (2026-12-05)
+
+Dace's prompt (steps 1-8; no Kaggle session running). No GPU, no Kaggle; identity lists untouched (R33 `1d7ec069`,
+E10 `7a72fded`); no OGC file committed; no CLAIMS number changed.
+
+- **Step 1, push:** fork `2b32df7b` an ancestor of `b05391ea`; pushed `2b32df7b..b05391ea` (no force).
+- **Step 2, `d965e5ff`:** the sentence after `sec5_3_e7results.tex:9` separated two things: adding OGC's colour-VQ seed
+  variation to the standard error can only reinforce "not superior" (the statistic falls below its critical value from
+  a seed SD of 0.0082 dB; FINDINGS section 35, post hoc); a different draw of the seed could still change the count
+  (the nearest scenes of the other sign +0.273 and +0.555 `SD_pool` from zero). CLAIMS H1's basis of "not superior"
+  mirrors it. Same numbers and citations.
+- **Step 3, check_tex's pinned count 296 -> 313 (read-only):** the 17 numbers added, each with the cited source that
+  holds it: `sec3_replication.tex` Table 1's caption 0.004581769, 0.000237184, 77.66, 790.14 (s25), `:15` 77.7 (A2);
+  `sec5_3_e7results.tex` the re-draw sentence 0.0082, 0.273, 0.555 (s35, H1) and "section 35" (s35);
+  `sec5_finetuning.tex` Table 2a's caption 0.012304973 (s25) and 3.45 (s25, F1), Table 2b's caption 2.75 and 3.86 (s25,
+  F5), `:37` 2.75 and 3.86 (s25, F5), `:15` 3.45 (F1); `sec6_limits.tex` the new sentence's "section 35" (s35). The
+  increase is exactly these 17; none left the set (the dropped 0.0123 and 0.0246 were never committed). The abstract,
+  introduction and `sec2_setup.tex:63` clauses add no number. Lists: `F:\s35_followup\nums_old.json`, `nums_new.json`
+  (`tex_numbers.py`).
+- **Step 4, `sec5_finetuning.tex:15`'s 3.45:** verified against F1 alone (s21 holds no 3.45); both of F1's 3.45s are
+  the matching-SE value itself (the sqrt(2) note's "P_FT 3.45 x SE" and E29's "3.45 with `SD_pool` / sqrt(n), s25"), so
+  the match is not coincidental. No fix.
+- **Step 5a, `d785d818`:** `audits/claims_numbers_20261205/` (`claims_audit.py`, `claims_audit_full.md`,
+  `claims_audit_flagged.md`, README): records of a report-only audit, the script not a gate test. Tables as run at
+  `d965e5ff`: 760 numbers, 737 cited (the first run's 732 plus H12's five), 11 ACCIDENTAL, 9 ABSENT, 3 no citation; the
+  flagged table byte-identical to the first run. Checks as E10's (`35be98b8`): outside the four scanned trees, no code
+  names `audits`, no discovery call added since `35be98b8`; pytest collects nothing there; no "@", no credential, no OGC
+  source line (4,673 lines, 0 hits).
+- **Step 5b, the classification (report only; Dace decides the fixes and the test):**
+  - (i) roundings of a value in a cited section: 77.7 on A1, A2, B1, F1, F5 (s25 77.66); A2 0.0065 (s19 0.006479600);
+    C1 +0.111 (s5 +0.1109); D4 +0.127 (s15 0.1268); G1 0.0025 (s23 0.002488); G2 -0.0262 (s23 -0.026188), -0.0423
+    (s23 0.042281), -0.0066 (s23 -0.006562); G3 -0.0066 (the same) and +0.2209 (s23 0.220875).
+  - (i), a limit of the audit: C1 -0.10% is in its cited summary "Run 4" (FINDINGS:13); the script reads no summary
+    citation.
+  - (ii) identifiers, confirmed: E12's 1.0 and 1 (PolyForm Noncommercial 1.0.0, Amendment 18, `PREREG_GN.md:2813`) and 18
+    (Amendment 18 c); E12 is the provenance row and cites no FINDINGS section by design.
+  - (iii) unsourced in the cited sections: C2 1063 (an identifier, the PR number; source s7 "Open items", not cited);
+    E8 16.39 (Amendment 17 Note 3, `PREREG_GN.md:3224`, 3232: "15.95-16.39 GB on treehill"; not in FINDINGS); F1 1.4e-11
+    (s21's agreement table prints at most 1e-11, check_s21 prints none; nowhere else in the repository); G1 6.5e-12
+    (s23's table prints 6e-12 for BD-PSNR; nowhere else); H8 0.0373 (Amendment 20 f's power table, `PREREG_GN.md:4082`,
+    from s22 a, `kaggle/FINDINGS.md:4602`; H8 cites s26 and s35).
+- **Step 6, `49c68cc7`:** the draft's section 4: (a) and (b) together, already a row, gains its paragraph (6.29 and 10.09
+  session-hours, saving 9.65 and 13.38); a new row, (a) and (b) with E7's arm G, the cheapest variant that reaches
+  Δ_refit in full (both arms' OGC rows and their correlation): k = 3, 1 session, 8.29 session-hours; k = 5, 2 sessions,
+  13.74 (+2.00 and +3.65). Added row per process from E7's recorded `ogc_gram_ft_g` at `j0_p0`, 434-890 s; fits by E7's
+  peaks (VRAM 11.00 of 15.64 GB; two host peaks 19.79 of 31.69 GB). A lower bound; new runner code. Script:
+  `F:\s35_followup\cost_g.py` (reproduces every existing row).
+- **7b, checked:** `b05391ea`'s entry records every fact listed (Start-menu restarts, event 1074, not crashes; no memory
+  exhaustion event; the starvation hypothesis not supported; e3r unexplained; the 0xCE bugcheck of 2026-12-03 22:48 and
+  its minidump; C: 0.98 GB and F: 3.62 GB free). **The rule stays: run nothing heavy alongside a gate.** This session ran
+  every gate alone.
+- **Open, Dace's:** registering the seed check (k; the variant, with or without arm G); E9 section 7 items 1-3; the
+  CLAIMS fixes above and whether the number test gets tightened.
+- **Scratch:** `F:\s35_followup\` gains this session's scripts, lists and messages; Dace's to delete.
 
 ### E7 blind dry run on the real bundles (2026-10-26; no code change, no commit of outputs)
 
