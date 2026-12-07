@@ -5239,3 +5239,96 @@ the two largest host peaks 19.79 GB against 31.69 GB available.
 E11 does not re-draw any registered value, so it cannot change a count or an outcome; Delta_cb's OGC terms, OGC's
 `ogc_scalar` row and the j = -1 and +1 points stay unmeasured; GPU nondeterminism is not separated from the seed's
 effect; and the assumption that a j = 0 point's sigma_O stands for a BD's is kept.
+
+### Amendment 23 note 1 (2026-12-07, after E11's code and dry run (`4b9ce5bb`, `5d739340`) and the pre-flight of E11 S1, before any E11 run): the pin, the identity list, S2's resume, the call logs in the bundle, the guard, two added secondaries, a memory sampler and the smoke checklist
+
+The pre-flight of E11 S1 (2026-12-07, read-only) found three faults in the code at `5d739340`. None of them touches the
+fine-tuning, the evaluation or how a row is constructed, and no E11 data exists: (1) the notebooks check out the
+branch's head (`FETCH_HEAD`) and pin no commit, so 23 f and g's one pinned commit is not enforced; (2) in S2, a process
+that S1 settled has its seed check run again on a call log that S2 does not have, fails it and is rerun whole, with
+S1's rows left in the CSV beside the rerun's; (3) the call logs stay in the work directory, outside the bundle,
+although 23 i(7) bundles them and 23 c and e make them the seed record checked at ingest. This note declares their
+fixes, the guard's formula, two added secondaries, a memory sampler and the smoke checklist's changes, all before any
+E11 data; the code follows it. `kaggle/gn_e7_scene.py` and every file of E5's, E7's, R33's and E10's stay untouched.
+Nothing else in Amendment 23 changes.
+
+**a. The pin.** Both lanes of S1 and any S2 run one pinned commit. Each notebook holds `PIN`; its install step (step 3)
+fetches the branch, checks out `PIN` and asserts that the checked-out commit starts with it, before gsplat is installed
+and before any job starts (E10's form, `kaggle/build_gn_e10_bench.py`); a mismatch stops the notebook. S2 runs S1's
+pin, its notebook built by the same builder with the same pin. The pin is the last code commit of the fixes this note
+declares. Note 2 records it, with the wheel key's inputs (the `gsplat/` tree and the `setup.py` blob at the pin) and the
+expected GPU (2x Tesla T4): the record 23 g put in HANDOFF.
+
+**b. The identity list (23 g), by rule.** E11's identity list is:
+- every repository file in the import closure, at the pin, of the job (`kaggle/gn_e11_scene.py`, with
+  `kaggle/gn_e7_scene.py`, which it loads as a private copy under another name), the process wrapper
+  (`kaggle/e11_run.py`, with `kaggle/e3q_c3dgs_run.py` and the fork's hooks), the scene module and the notebook builder,
+  as `kaggle/e11_identity.py` computes it (Python's own and installed modules excluded; `gsplat/` counted by its tree);
+- the `gsplat/` tree and the `setup.py` blob at the pin;
+- the blob ids of the two notebooks as committed with `PIN` set to the pin.
+
+Note 2 records the list from the tool at the pin, never by hand. None of these files changes until E11's analysis
+(23 e) has run. R33's and E10's identity-list files stay imported only (23 g).
+
+**c. S2's resume (23 f).** A process that an earlier session settled is neither checked again nor rerun: the job checks
+only a process it settles in that run, and returns at once, as E7's job does, for a process settled before it (its
+check stays in the restored meta's `ogc_seed_checks`). S2 attaches the private dataset "E11 S1 bundle"
+(`E11_bundle_S1.zip` unchanged; Amendment 20 notes 3 and 4's practice), not S1's notebook output, and its restore
+copies, per carried scene, the meta, the results CSV and the bundled call logs (d); S2's bundle carries them unchanged,
+checked at ingest against S1's committed copies (Amendment 20 note 6). **Rows are never duplicated**, by this
+mechanism: each session writes rows only for the processes it runs; a process's rows are written once, by the attempt
+whose call log passes the check (a failed check's rows are moved out of the CSV before its rerun, as now); and the job
+refuses, stopping with an error, a second row of any process row's config (`p0_o<v>_<row>`) in the scene's CSV. The
+`uncompressed` row keeps E7's rule (written only while no ok row exists).
+
+**d. The call logs, bundled (23 i(7)).** After each process, the job copies the call log of every attempt it ran from the
+work directory to the output directory as `gn11/gn_e11_<scene>_<key>_a<k>_ogc_seed.json` (kept or not; a top-level
+JSON file, so the bundle takes it, through its guard). The seed check reads that copy, for the attempt whose rows are
+kept (the settled attempt, `final_attempt`, which the rows' `attempt` column names). At ingest the bundled call log is
+the seed record (23 c): per process, the kept attempt's log must exist, hold at least one call, have every call's seed
+and the log's `ogc_seed` equal to v, and agree with the meta's `ogc_seed_checks`.
+
+**e. The guard (23 f).** The high estimate is exactly 23 f's formula on every device: 1.5 x (E6's recorded `j0_p0`
+block + E7's recorded `ogc_gram_ft_g` row at `j0_p0`), per scene. The CPU ratio (1.0126) that the code at `5d739340`
+applied to a process whose images are on the CPU is dropped everywhere: drjohnson's E6 and E7 timings were already
+taken with its images on the CPU (their `data_device` is `cpu`), so it counted the CPU twice; for a process of a
+GPU-start scene moved to the CPU after a GPU out-of-memory (17 d), 23 f's formula likewise applies unchanged.
+
+**f. Two added secondaries (reporting only; declared before any E11 data).** Write C = `c3dgs` (unfine-tuned) and
+C_R = `c3dgs_ft` (fine-tuned, arm R); U, R and G are as in 23 e.
+1. **C3DGS's GPU nondeterminism, measured.** A scene's three processes run C3DGS with the same seeds (process seed 0;
+   OGC's seed does not reach C3DGS's pipeline, 23 c), so a C3DGS row's spread across them is the pipeline's GPU
+   nondeterminism within one session, image and lane. For each C3DGS row c in {C, C_R}: V_{s,c} = the sample variance
+   of its protocol ii PSNR over the three processes (2 degrees of freedom); sigma_c^2 = mean over s of V_{s,c}, with
+   df = 2 n_s and its 90% interval as in 23 e 2; both reported as SDs. 23 e 7 stands for OGC's rows: their own GPU
+   noise is not measured.
+2. **A secondary sigma_O.** For each OGC row r in {U, R, G}: sigma'_r = sqrt(max(0, sigma_r^2 - sigma_{c(r)}^2)), with
+   c(U) = C and c(R) = c(G) = C_R (C3DGS's arm G row is not run, 23 b, so arm R's C3DGS row stands for both fine-tuned
+   arms), under the stated assumption that an OGC row carries the same GPU noise as its C3DGS row. It is a point
+   estimate, with no interval. sigma'_U and sigma'_R are read against the break-evens that 23 e 5 reads sigma_U and
+   sigma_R against, as "below" or "not below", labelled secondary, beside the registered readings; sigma'_G is reported
+   only (E7's readings use sigma_eq). It decides nothing: no reading, disclosure, status or verdict follows from it.
+   **The registered sigma_O (23 e 2: conservative, GPU noise included) stays primary.** sigma_D and sigma_eq (23 e 4)
+   have no secondary form. Each quantity uses the scenes with all three processes' rows ok for both rows of its
+   difference, and 23 f's n_s >= 5 rule.
+
+**g. A memory sampler.** Each session's notebook starts, before its lanes, a sampler thread that every 30 s appends one
+line to `gn11/gn_e11_monitor_<session>.csv` (bundled): the time, the VM's available and total RAM
+(`psutil.virtual_memory()`) and each GPU's memory used and total (`nvidia-smi`). It takes a last sample and stops before
+the bundle is written. A failed sample writes its error in its line and the sampler goes on; a sampler that cannot
+start or dies is reported and the run goes on: it never stops a job or the notebook. 23 i(5)'s "the VM's available RAM
+never below 2 GB" is read from this file.
+
+**h. The smoke checklist (`kaggle/drafts/E11_SMOKE_CHECKLIST.md`, 23 i).** It changes as follows:
+- the seed-log item covers o0, o1 and o2, each tied to the kept attempt (the bundled call log of the attempt the rows
+  name);
+- arm G's rows (`ogc_gram_ft_g`: ok, arm G, `frozen_changed` empty) for o0, o1 and o2;
+- the c3dgs rows are not required to be equal across the three processes (seeded C3DGS runs do not reproduce on the
+  GPU): their spread is reported, and every row identical across the processes is an alarm (stop and report);
+- the call log, not a difference between rows, is the evidence that the seed was bound (23 i(4)'s row comparison is no
+  longer that evidence);
+- per process, the C3DGS process's VRAM peak from `meta.runs[...].wrapper.max_memory_reserved`, beside the steps'
+  `cuda_peak.reserved`; per lane, the host RSS; the VM's available RAM from the monitor CSV (g);
+- OGC's HEAD `49ccae72` and tree `9feebced`;
+- S2 reads the "E11 S1 bundle" dataset, not S1's notebook output (c);
+- the restore cell's comment that still says `"e7"` is corrected.
