@@ -10490,3 +10490,323 @@ def test_e11_identity_at_3ab24d0d():
     got = ei.closure_at("3ab24d0d", repo=repo)
     assert got == sorted(E11_IDENTITY_AT_3AB24D0D) and len(got) == 58
     assert "kaggle/gn_e7_scene.py" in got and not any(f.startswith("_") or "/" not in f for f in got)
+
+
+# ---------------------------------------------------------------- E11's analysis (bench/gn/e11.py), synthetic inputs only
+_E11_DELTA = {"ogc_gram": (0.00, 0.03, -0.02), "ogc_gram_ft": (0.01, -0.04, 0.02), "ogc_gram_ft_g": (0.015, -0.03, 0.008),
+              "c3dgs": (0.001, -0.002, 0.0015), "c3dgs_ft": (0.002, 0.0, -0.003)}
+
+
+def _e11_values(i, scale=1.0):
+    """Synthetic x[row][v] for the scene with index i (distinct spreads per scene)."""
+    return {row: {v: 25.0 + i + 0.5 * j + d[v] * scale * (1 + 0.1 * i) for v in range(3)}
+            for j, (row, d) in enumerate(_E11_DELTA.items())}
+
+
+def _e11_copy(root, session, scene, vals, procs=(0, 1, 2), seed_fail=(), row_fail=(), meta_extra=None, attempt=0,
+              row_session=None, wrong_log=(), frozen=()):
+    """One synthetic E11 bundle copy of ``scene`` in ``root/<session>/gn11``: for each settled process v in ``procs``
+    its five rows (ok with PSNR_ii vals[row][v]; failed "seed not bound" for v in ``seed_fail``; failed "oom" for (row,
+    v) in ``row_fail``), its meta record and check, and its bundled call log (seed v + 7 for v in ``seed_fail`` or
+    ``wrong_log``)."""
+    import csv
+
+    import e11
+
+    d = os.path.join(root, session, "gn11")
+    os.makedirs(d, exist_ok=True)
+    rs = row_session or {}
+    rows, processes, checks = [], {}, {}
+    for v in procs:
+        key = e11.process_key(v)
+        bad = v in seed_fail or v in wrong_log
+        processes[key] = {"settled": True, "final_attempt": attempt, "outcome": "keep", "ogc_seed": v}
+        if v in seed_fail:
+            processes[key]["outcome_e11"] = e11.SEED_FAIL
+        name = e11.call_log_name(scene, key, attempt)
+        checks[key] = [{"attempt": attempt, "ok": v not in seed_fail, "log": name}]
+        with open(os.path.join(d, name), "w", encoding="utf-8") as f:
+            json.dump({"ogc_seed": v, "calls": [{"seed": v + 7 if bad else v}]}, f)
+        for row in e11.ROWS.values():
+            r = {"scene": scene, "config": e11.config(row, v), "row": row, "attempt": attempt,
+                 "session": rs.get(v, session), "status": "ok", "reason": "", "PSNR_ii": repr(vals[row][v]),
+                 "e7_record": json.dumps({"frozen_changed": {"x": 1}} if (row, v) in frozen else {"frozen_changed": {}})}
+            if v in seed_fail:
+                r.update(status="failed", reason=e11.SEED_FAIL)
+            elif (row, v) in row_fail:
+                r.update(status="failed", reason="oom")
+            rows.append(r)
+    with open(os.path.join(d, f"gn5_results_{scene}.csv"), "w", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=list(rows[0]) if rows else ["scene", "config"])
+        w.writeheader()
+        w.writerows(rows)
+    with open(os.path.join(d, f"gn5_meta_{scene}.json"), "w", encoding="utf-8") as f:
+        json.dump({"scene": scene, "processes": processes, "ogc_seed_checks": checks, **(meta_extra or {})}, f)
+
+
+def _e11_breakeven(tmp_path):
+    p = tmp_path / "breakeven.json"
+    p.write_text(json.dumps({"decisions": [
+        {"decision": "E5 P1, criterion 3", "se_form": "registered", "k": 1, "sigma_star": 1.0},
+        {"decision": "E5 P2, criterion 3", "se_form": "SD_pool / sqrt(n)", "k": 2, "sigma_star": 1e-4},
+        {"decision": "E6 P_FT, criterion 3", "se_form": "registered", "k": 1, "sigma_star": 0.03},
+        {"decision": "E6 leave-one-out, bonsai out, criterion 3", "se_form": "registered", "k": 1, "sigma_star": None},
+        {"decision": "E7 tests of record (outcomes)", "se_form": "registered", "k": 2, "sigma_star": 0.5}]}))
+    return str(p)
+
+
+def _e11_refs(tmp_path, vals0):
+    """Synthetic E6 (S1, and a conflicting S4 outside part (b)) and E7 (two identical copies) j0_p0 rows for bonsai."""
+    import csv
+
+    e6, e7 = tmp_path / "e6", tmp_path / "e7"
+    for root, sub, sess, rows, off in ((e6, "gn6", "S1", ("c3dgs", "ogc_gram", "c3dgs_ft", "ogc_gram_ft"), 0.1),
+                                       (e6, "gn6", "S4", ("ogc_gram",), 9.0),
+                                       (e7, "gn7", "S1", tuple(_E11_DELTA), 0.2), (e7, "gn7", "S2", tuple(_E11_DELTA), 0.2)):
+        d = root / sess / sub
+        d.mkdir(parents=True)
+        with open(d / "gn5_results_bonsai.csv", "w", newline="") as f:
+            w = csv.DictWriter(f, fieldnames=["scene", "config", "status", "PSNR_ii"])
+            w.writeheader()
+            for row in rows:
+                w.writerow({"scene": "bonsai", "config": f"p0_{row}", "status": "ok", "PSNR_ii": vals0[row][0] - off})
+            w.writerow({"scene": "bonsai", "config": "m1_p0_ogc_gram", "status": "ok", "PSNR_ii": 1.0})
+    return str(e6), str(e7)
+
+
+def test_e11_analysis_quantities_readings_and_descriptive(tmp_path):
+    """bench/gn/e11.py (Amendment 23 e, note 1 f) on seven synthetic scenes: sigma_r and its chi-square interval, rho
+    and its Fisher interval, sigma_D and sigma_eq, C3DGS's spread (note 1 f.1, labelled same-session same-lane noise),
+    sigma'_r (note 1 f.2) with its floor at 0, 23 e 5's readings at the estimate and the upper bound (with the marks,
+    the disclosure flag, a decision with no break-even, and the secondary readings for U and R only), the descriptive
+    differences against E6 (part (b)'s sessions only) and E7, the mechanics clean, and the CLI's --out outside the
+    bundles. Every expected value is recomputed here with numpy and scipy."""
+    from scipy import stats
+
+    import e11
+
+    root = str(tmp_path / "gn_e11")
+    vals = {s: _e11_values(i) for i, s in enumerate(e11.SCENES)}
+    for s in e11.SCENES:
+        _e11_copy(root, "S1", s, vals[s])
+    e6, e7 = _e11_refs(tmp_path, vals["bonsai"])
+    res = e11.analyse(root, breakeven=_e11_breakeven(tmp_path), e6_root=e6, e7_root=e7)
+    assert res["mechanics_ok"] and res["excluded"] == {} and res["missing"] == {}
+
+    def arr(row):
+        return {s: np.array([vals[s][row][v] for v in range(3)]) for s in e11.SCENES}
+
+    def ci(s2, df):
+        return [df * s2 / stats.chi2.ppf(0.95, df), df * s2 / stats.chi2.ppf(0.05, df)]
+
+    want = {}
+    for row in _E11_DELTA:
+        s2 = np.mean([np.var(a, ddof=1) for a in arr(row).values()])
+        want[row] = s2
+        got = (res["sigma"].get(row) or res["c3dgs_spread"].get(row))
+        assert got["n_s"] == 7 and got["df"] == 14
+        assert math.isclose(got["pooled"]["sigma2"], s2, rel_tol=1e-12)
+        assert np.allclose(got["pooled"]["sigma2_ci90"], ci(s2, 14), rtol=1e-12)
+        assert np.allclose(got["pooled"]["sigma_ci90"], np.sqrt(ci(s2, 14)), rtol=1e-12)
+    assert "same-session, same-lane rerun noise only" in res["c3dgs_spread"]["c3dgs"]["what"]
+    R, G = arr("ogc_gram_ft"), arr("ogc_gram_ft_g")
+    covs = [np.cov(R[s], G[s], ddof=1)[0, 1] for s in e11.SCENES]
+    rho = np.mean(covs) / math.sqrt(want["ogc_gram_ft"] * want["ogc_gram_ft_g"])
+    cr = res["correlation_RG"]
+    assert math.isclose(cr["rho"], rho, rel_tol=1e-12) and math.isclose(cr["se_z"], 1 / math.sqrt(12))
+    z, q = math.atanh(rho), stats.norm.ppf(0.95)
+    assert np.allclose(cr["rho_ci90"], [math.tanh(z - q / math.sqrt(12)), math.tanh(z + q / math.sqrt(12))])
+    sd2 = np.mean([np.var(G[s] - R[s], ddof=1) for s in e11.SCENES])
+    t = res["refit_term"]
+    assert math.isclose(t["pooled"]["sigma2"], sd2, rel_tol=1e-12)
+    assert math.isclose(t["sigma_eq"], math.sqrt(sd2 / 2), rel_tol=1e-12)
+    assert np.allclose(t["sigma_eq_ci90"], np.sqrt(np.array(ci(sd2, 14)) / 2), rtol=1e-12)
+    sec = res["secondary_sigma_O"]
+    for r, c in (("ogc_gram", "c3dgs"), ("ogc_gram_ft", "c3dgs_ft"), ("ogc_gram_ft_g", "c3dgs_ft")):
+        assert math.isclose(sec[r]["sigma_prime"], math.sqrt(max(0.0, want[r] - want[c])), rel_tol=1e-12), r
+        assert sec[r]["c3dgs_row"] == c and not sec[r]["floored"]
+    reg = {d["decision"]: d for d in res["readings"]["registered"]}
+    sU, sR = math.sqrt(want["ogc_gram"]), math.sqrt(want["ogc_gram_ft"])
+    p1 = reg["E5 P1, criterion 3"]
+    assert p1["measured"] == "sigma_U" and math.isclose(p1["estimate"], sU) and p1["at_estimate"] == "below sigma_O*"
+    assert not p1["disclose_underestimated_se"] and p1["mark"] == ""
+    p2 = reg["E5 P2, criterion 3"]
+    assert p2["at_estimate"] == p2["at_upper90"] == "not below" and p2["disclose_underestimated_se"]
+    assert p2["mark"].startswith("partly")
+    ft = reg["E6 P_FT, criterion 3"]
+    assert ft["measured"] == "sigma_R" and math.isclose(ft["estimate"], sR)
+    assert ft["at_estimate"] == ("below sigma_O*" if sR < 0.03 else "not below")
+    assert ft["at_upper90"] == ("below sigma_O*" if ft["upper90"] < 0.03 else "not below")
+    assert reg["E6 leave-one-out, bonsai out, criterion 3"]["reading"] == "no break-even"
+    e7r = reg["E7 tests of record (outcomes)"]
+    assert e7r["measured"] == "sigma_eq" and math.isclose(e7r["estimate"], t["sigma_eq"]) and "Delta_cb" in e7r["mark"]
+    secr = res["readings"]["secondary"]
+    assert {d["measured"] for d in secr} == {"sigma'_U", "sigma'_R"} and len(secr) == 4  # none for E7 (sigma_eq)
+    assert all("decides nothing" in d["label"] for d in secr)
+    desc = res["descriptive_vs_e6_e7"]["bonsai"]
+    assert math.isclose(desc["ogc_gram"]["minus_e6"], 0.1) and math.isclose(desc["ogc_gram_ft_g"]["minus_e7"], 0.2)
+    assert desc["ogc_gram_ft_g"]["minus_e6"] is None and res["descriptive_vs_e6_e7"]["room"]["c3dgs"]["minus_e7"] is None
+    # the floor: C3DGS's spread above OGC's
+    root2 = str(tmp_path / "floor")
+    for i, s in enumerate(e11.SCENES):
+        v = _e11_values(i)
+        v["c3dgs"] = {k: v["c3dgs"][k] + 10 * _E11_DELTA["ogc_gram"][k] for k in range(3)}
+        _e11_copy(root2, "S1", s, v)
+    f2 = e11.analyse(root2, breakeven=_e11_breakeven(tmp_path), e6_root=e6, e7_root=e7)["secondary_sigma_O"]
+    assert f2["ogc_gram"]["floored"] and f2["ogc_gram"]["sigma_prime"] == 0.0
+    # the CLI: --out never inside the bundles
+    with pytest.raises(SystemExit):
+        e11.main([root, "--out", os.path.join(root, "x.json")])
+    out = tmp_path / "out" / "e11.json"
+    out.parent.mkdir()
+    old = (e11.BREAKEVEN, e11.E6_ROOT, e11.E7_ROOT)
+    try:
+        e11.analyse.__defaults__ = (_e11_breakeven(tmp_path), e6, e7)
+        assert e11.main([root, "--out", str(out)]) == 0
+    finally:
+        e11.analyse.__defaults__ = old
+    assert json.loads(out.read_text())["mechanics_ok"] is True
+
+
+def test_e11_analysis_n_s_rule_failed_processes_and_exclusions(tmp_path):
+    """Amendment 23 f, note 3 a: a process that failed its seed check twice (all five rows failed) takes its scene out
+    of every quantity, C3DGS's spread included, with no mechanics problem; a row failed alone takes its scene out of the
+    quantities that need that row only; each quantity counts its own scenes, and below n_s = 5 it reports per-scene values
+    only and no reading; a dropped or stopped scene leaves the analysis with its reason."""
+    import e11
+
+    root = str(tmp_path / "gn_e11")
+    S = e11.SCENES
+    for i, s in enumerate(S):
+        kw = {}
+        if s in ("bonsai", "counter"):
+            kw["seed_fail"] = (1,)
+        if s == "kitchen":
+            kw["row_fail"] = {("ogc_gram_ft", 2)}
+        _e11_copy(root, "S1", s, _e11_values(i), **kw)
+    res = e11.analyse(root, breakeven=_e11_breakeven(tmp_path), e6_root=str(tmp_path), e7_root=str(tmp_path))
+    assert res["mechanics_ok"], res["mechanics"]
+    n = {r: res["sigma"][r]["n_s"] for r in ("ogc_gram", "ogc_gram_ft", "ogc_gram_ft_g")}
+    assert n == {"ogc_gram": 5, "ogc_gram_ft": 4, "ogc_gram_ft_g": 5}
+    assert res["sigma"]["ogc_gram_ft"]["pooled"] is None and len(res["sigma"]["ogc_gram_ft"]["per_scene"]) == 4
+    assert "n_s = 4 < 5" in res["sigma"]["ogc_gram_ft"]["why"] and res["sigma"]["ogc_gram"]["pooled"] is not None
+    assert {k: v["n_s"] for k, v in res["c3dgs_spread"].items()} == {"c3dgs": 5, "c3dgs_ft": 5}  # note 3 a
+    assert "bonsai" not in res["c3dgs_spread"]["c3dgs"]["scenes"] and "kitchen" in res["c3dgs_spread"]["c3dgs"]["scenes"]
+    assert res["correlation_RG"]["rho"] is None and res["refit_term"]["pooled"] is None and "sigma_eq" not in res["refit_term"]
+    reg = {d["decision"]: d for d in res["readings"]["registered"]}
+    assert reg["E6 P_FT, criterion 3"]["reading"].startswith("not read") and "estimate" in reg["E5 P1, criterion 3"]
+    assert reg["E7 tests of record (outcomes)"]["reading"].startswith("not read")
+    sec = res["secondary_sigma_O"]
+    assert sec["ogc_gram"]["n_s"] == 5 and sec["ogc_gram_ft"]["sigma_prime"] is None and sec["ogc_gram_ft_g"]["n_s"] == 5
+    assert res["missing"]["bonsai ogc_gram o1"] == f"failed: {e11.SEED_FAIL}"
+    assert res["missing"]["kitchen ogc_gram_ft o2"] == "failed: oom"
+    # a dropped and a stopped scene, and a scene no bundle holds
+    root2 = str(tmp_path / "gn_e11_b")
+    for i, s in enumerate(S[:6]):
+        extra = {"dropped": {"reason": "cfg_args"}} if s == "truck" else (
+            {"stopped_17i": {"reason": "17 i"}} if s == "room" else None)
+        _e11_copy(root2, "S1", s, _e11_values(i), meta_extra=extra)
+    res2 = e11.analyse(root2, breakeven=_e11_breakeven(tmp_path), e6_root=str(tmp_path), e7_root=str(tmp_path))
+    assert res2["excluded"] == {"truck": "dropped: cfg_args", "room": "stopped (17 i): 17 i",
+                                "playroom": "no bundle holds the scene"}
+    assert res2["sigma"]["ogc_gram"]["n_s"] == 4 and res2["sigma"]["ogc_gram"]["pooled"] is None
+
+
+def test_e11_analysis_s2_carried_scene_and_bundle_rules(tmp_path):
+    """Note 1 c: a scene S1 left part-done (o2 deferred) and S2 carried over is read from S2's copy, which holds S1's rows
+    unchanged; read from S1 alone, its unsettled process is a mechanics problem and the scene is incomplete; a carried
+    copy that changed an S1 row, or a config twice in a copy, is a BundleError."""
+    import csv
+    import shutil
+
+    import e11
+
+    root = str(tmp_path / "gn_e11")
+    S = e11.SCENES
+    for i, s in enumerate(S):
+        _e11_copy(root, "S1", s, _e11_values(i), procs=(0, 1) if s == "kitchen" else (0, 1, 2))
+    s1 = e11.analyse(root, breakeven=_e11_breakeven(tmp_path), e6_root=str(tmp_path), e7_root=str(tmp_path))
+    assert s1["mechanics"] == ["kitchen j0_p0_o2: not settled (session S1)"]
+    assert s1["sigma"]["ogc_gram"]["n_s"] == 6 and "kitchen" not in s1["sigma"]["ogc_gram"]["scenes"]
+    ki = S.index("kitchen")
+    _e11_copy(root, "S2", "kitchen", _e11_values(ki), row_session={0: "S1", 1: "S1"})
+    s2 = e11.analyse(root, breakeven=_e11_breakeven(tmp_path), e6_root=str(tmp_path), e7_root=str(tmp_path))
+    assert s2["mechanics_ok"] and s2["scenes"]["kitchen"] == {"session": "S2", "copies": ["S1", "S2"]}
+    assert s2["scenes"]["room"] == {"session": "S1", "copies": ["S1"]}
+    assert all(s2["sigma"][r]["n_s"] == 7 for r in s2["sigma"])
+    p = os.path.join(root, "S2", "gn11", "gn5_results_kitchen.csv")
+    keep = open(p, newline="").read()
+    rows = list(csv.DictReader(open(p, newline="")))
+    for bad in ("changed", "duplicated"):
+        rr = [dict(r) for r in rows]
+        if bad == "changed":
+            rr[0]["PSNR_ii"] = "1.0"
+        else:
+            rr.append(dict(rr[0]))
+        with open(p, "w", newline="") as f:
+            w = csv.DictWriter(f, fieldnames=list(rr[0]))
+            w.writeheader()
+            w.writerows(rr)
+        with pytest.raises(e11.BundleError):
+            e11.load(root)
+    open(p, "w", newline="").write(keep)
+    shutil.rmtree(os.path.join(root, "S2"))
+    assert e11.load(root)["kitchen"]["copies"] == ["S1"]
+
+
+def test_e11_analysis_mechanics_problems(tmp_path):
+    """Note 1 d, 23 g: a missing bundled call log, a log with a wrong seed that the meta called ok, an ok row of another
+    attempt, and arm G's frozen values moved are each reported, and mechanics_ok is false; the quantities are still
+    computed."""
+    import csv
+
+    import e11
+
+    root = str(tmp_path / "gn_e11")
+    for i, s in enumerate(e11.SCENES):
+        kw = {}
+        if s == "counter":
+            kw["wrong_log"] = (2,)
+        if s == "truck":
+            kw["frozen"] = {("ogc_gram_ft_g", 0)}
+        _e11_copy(root, "S1", s, _e11_values(i), **kw)
+    d = os.path.join(root, "S1", "gn11")
+    os.remove(os.path.join(d, e11.call_log_name("bonsai", "j0_p0_o1", 0)))
+    p = os.path.join(d, "gn5_results_room.csv")
+    rows = list(csv.DictReader(open(p, newline="")))
+    rows[0]["attempt"] = "3"
+    with open(p, "w", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=list(rows[0]))
+        w.writeheader()
+        w.writerows(rows)
+    res = e11.analyse(root, breakeven=_e11_breakeven(tmp_path), e6_root=str(tmp_path), e7_root=str(tmp_path))
+    m = "\n".join(res["mechanics"])
+    assert not res["mechanics_ok"] and len(res["mechanics"]) == 6, res["mechanics"]
+    assert "bonsai j0_p0_o1 attempt 0: the seed record fails (no bundled call log)" in m
+    assert "counter j0_p0_o2 attempt 0: the seed record fails" in m and "counter j0_p0_o2: the meta's last seed check" in m
+    assert "bonsai j0_p0_o1: the meta's last seed check" in m
+    assert "room p0_o0_ogc_gram: ok row of attempt 3, not the kept 0" in m
+    assert "truck p0_o0_ogc_gram_ft_g: arm G's frozen values moved" in m
+    assert res["sigma"]["ogc_gram"]["pooled"] is not None
+
+
+def test_e11_analysis_names_and_registered_decisions():
+    """bench/gn/e11.py's names equal kaggle/e11_scenes.py's (scenes, seeds, process keys, config names, bundled call
+    logs), and every decision in kaggle/e29_breakeven/e29_breakeven.json maps to the quantity 23 e 5 names; an unknown
+    decision is refused. The file says it is frozen."""
+    import e11
+    import e11_scenes as es
+
+    assert e11.SCENES == es.SCENES and e11.SEEDS == es.OGC_SEEDS
+    for v in e11.SEEDS:
+        assert e11.process_key(v) == es.process_key_v(0, 0, v)
+        for row in e11.ROWS.values():
+            assert e11.config(row, v) == es.config_name_v(0, 0, row, v)
+        assert e11.call_log_name("room", e11.process_key(v), 2) == es.call_log_name("room", e11.process_key(v), 2)
+    assert set(e11.ROWS.values()) == set(es.process_rows("room", es.PROCESSES[0]))
+    be = json.load(open(e11.BREAKEVEN, encoding="utf-8"))
+    got = [e11._target(d["decision"])[0] for d in be["decisions"]]
+    assert len(got) == 24 and got.count("U") == 4 and got.count("R") == 16 and got.count("eq") == 4
+    with pytest.raises(ValueError):
+        e11._target("E9 something")
+    assert "**FROZEN.**" in e11.__doc__ and "dated note" in e11.__doc__
