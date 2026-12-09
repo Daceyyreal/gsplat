@@ -5332,3 +5332,82 @@ never below 2 GB" is read from this file.
 - OGC's HEAD `49ccae72` and tree `9feebced`;
 - S2 reads the "E11 S1 bundle" dataset, not S1's notebook output (c);
 - the restore cell's comment that still says `"e7"` is corrected.
+
+### Amendment 23 note 2 (2026-12-09, after note 1's fixes, before any E11 run): the pin, the identity list and the notebooks
+
+Recorded as note 1 a and b require, before E11 S1. Nothing in the design changes.
+
+- **The pin** (note 1 a): `498c2fe2e7e2c984eecbc5f61a57c4f7f2265ed8`, the last code commit of note 1's fixes.
+  S1's two lanes and any S2 run this commit.
+- **The notebooks:** `kaggle/gn_e11_bench_S1.ipynb` (blob `f67a2f0045bd3d7c613f90f22efccba363a302ec`) and
+  `kaggle/gn_e11_bench_S2.ipynb` (blob `6a2f6bbed4f69e5c6a6e3ae816e1312f8526a1f3`), as committed in `9de115cd`,
+  both holding `PIN = "498c2fe2e7e2c984eecbc5f61a57c4f7f2265ed8"`. They are the output of
+  `kaggle/build_gn_e11_bench.py` at that pin. Their step 3 checks the pin out and asserts it before the install. Kaggle
+  imports them from `9de115cd`.
+- **The wheel key's inputs and the GPU** (23 g, note 1 a): at the pin, the `gsplat/` tree is
+  `33734f894b0ae35d94d212a293adff814041bb90` and the `setup.py` blob is `95f8de51f1f430e1d114b14688979142856fe710`;
+  the expected GPU is 2x Tesla T4.
+- **The identity list** (note 1 b): from `python kaggle/e11_identity.py --at 498c2fe2 --blobs`, not written by hand.
+  It holds 58 repository files, each with its blob id at the pin; with them come the `gsplat/` tree, the `setup.py` blob
+  and the two notebooks' blob ids above. None of them changes until E11's analysis (23 e) has run.
+
+```
+40292e5c92c762f0f61f59880eabc10563fd00c2  bench/gn/batched.py
+ab68d26a712465a8987600ce28e01069ceda0d30  bench/gn/diagnostics.py
+95d87f60a4fcde6e26266c85c49630f8720a726f  bench/gn/e2b.py
+5c6fee88b4737858efed6c5d03bc98922a941091  bench/gn/e2c.py
+a1b7e9d25f853cfbc9a6187ae5a5d4bf160413b6  bench/gn/e3r.py
+312f97def6c9f0dc497dfd4d2ed6a8fca3857ec3  bench/gn/e4p.py
+701225dbb98213aae7466554f454a058da7ee9f1  bench/gn/e4q.py
+f07d3204651971e0c0d914c59e34341a2e858492  bench/gn/e5.py
+62ba504ee9e12b1928cc57d4a616b43aab1bf82a  bench/gn/e5_estimate.py
+7c42a3427eea4e0fd34731246846fcb02fd163a6  bench/gn/e5_verdict.py
+c9d7f98a6707fc3ea9f6dd83c1dd62b039ff6b21  bench/gn/e6_estimate.py
+547ae3915b72d14b1eec9b149ecdd30e4eab50d6  bench/gn/e7.py
+50ceafa6dba59ac0d0e2325e711d95c5d15d6859  bench/gn/e7_estimate.py
+23746fd3b972f0955e857ccad7b43e2359f64fe7  bench/gn/g1.py
+797a3d4a535bcc58e7118b0c91eacad9685370a8  bench/gn/g2.py
+4e64b7a23d39d66990850e5c91dc79a3320133fb  bench/gn/gn_metric.py
+ec96f2a2f9ca2b76db989a8621cfba3f77531d48  bench/gn/gn_vq.py
+860ba5fce51547627a07fa106904b339652da871  bench/gn/metric_store.py
+67a63f93cfa1ca87aa10c3c2b798a51d5ef4ccb8  bench/gn/ogc_derived.py
+1078681f2b7442d45b3a28c423df30b5b7e50449  bench/gn/sh_basis.py
+db9003b2dbab4750856cf2b0eca147e3c52a3607  kaggle/build_gn_e11_bench.py
+8c88a81f967f7fcae1a2a5d7e5bc5abc1d33fcd4  kaggle/build_gn_e5_bench.py
+bb2607279130477ba954c8dfc8e839e4b93ae65c  kaggle/build_gn_e7_bench.py
+2a5cb835af66c817cfc9dfb754cb3140003bb3b8  kaggle/e11_run.py
+0d2204fa27c2c43607e571ed612704035b021359  kaggle/e11_scenes.py
+43ab561f4d9a6d9b5a67b78530222d61e7f8c526  kaggle/e3p_inria.py
+a9e9f515f687221c8752c86de5071ca76fb3589b  kaggle/e3q_c3dgs.py
+e489d71bb498542e6a2fbe55452afaf92ac4148b  kaggle/e3q_c3dgs_run.py
+4bdf941b48e79073cd344cc80ca6d78b39e15275  kaggle/e3r_hooks.py
+f40b9c758af3d3317ef4604cc1da1a99d40e3606  kaggle/e4p_hooks.py
+a47c6f59968b2dbfb59c31ce6dcd60a2f42ffe87  kaggle/e4p_ogc.py
+8df7aa10f1e602a0250dfcda93e6b6fa35792302  kaggle/e5_data.py
+ab1d8efebe3d660ac6811fce50f29c205da0f501  kaggle/e5_hooks.py
+e8dc3b33659ad3c1b4e7da926d3d73ed5bbaf2d1  kaggle/e5_scenes.py
+1d4a4f2a8362757f624ea79b9187f5e1a9df8837  kaggle/e6_scenes.py
+90c79d103a33e6fa93ee3a0f8f322d1ef75315c4  kaggle/e7_hooks.py
+530bc389c3a6ae1b98407097e42874541b2a440b  kaggle/e7_scenes.py
+f8b92f1b55fab9c36c72e8bc479b691e7e9357bd  kaggle/gn_e0_scene.py
+730f298cd779939bd542e7259c22e22d8aacac4d  kaggle/gn_e11_scene.py
+0da8bef7f2204192ae7b00cf46e12fe8d471c8b8  kaggle/gn_e1_scene.py
+27b34603a0a0b87c5f903e6320ee5cf42521f594  kaggle/gn_e2_scene.py
+2c6bf029a18dccabfc8042084e0d9565069693c9  kaggle/gn_e2b_scene.py
+0f5174e7008e45cf351e809eb798aa1b843bdc1f  kaggle/gn_e2c_scene.py
+e66a62a21185d6d5e8a0de06f8fe35bd122aa7b3  kaggle/gn_e3p_scene.py
+091aaf59b631819b1fcfd81ca66f388b85c81b92  kaggle/gn_e3q_scene.py
+c8183b66eb527942e56432ea42eb463b5f9ca860  kaggle/gn_e3r_scene.py
+e42f5052e3d57eb7053b313de2bfd321145793fe  kaggle/gn_e4p_scene.py
+1859675ec16f9614864501592f9a469394e4c341  kaggle/gn_e5p_scene.py
+8eaa4549038768f4e4009a2f79bb5de58b59a8eb  kaggle/gn_e7_scene.py
+c7d4074a28a8221fe3270275e256b7cba2a1a099  kaggle/tilequant_analysis.py
+89a96411e9db1bde763d10f57863776023e75642  kaggle/tilequant_run3.py
+14c917ef945fd4540d4950ce22f35636bebec963  kaggle/tilequant_run3_analysis.py
+a2a422f88a5ca8c2275bfe77886c00ab2488f6a6  kaggle/tilequant_run4.py
+b994bacc6d90d8ef7e72c823b8aa8735234922ce  kaggle/tilequant_run4_analysis.py
+542096a25a6b60b022192a3853f87cd18cb7485a  kaggle/tilequant_run5_analysis.py
+6080ddb65485ece08cd8e05f6a531f8aadbff164  kaggle/tilequant_shn.py
+061c17cb5d8d5c53cf9ef49ec1a566f041174c58  kaggle/tilequant_shn_analysis.py
+ee2e85ed9968eb213a8fb6dedec70e62c0731ba8  kaggle/tilequant_sweep.py
+```
