@@ -149,8 +149,11 @@ interruptions were Start-menu restarts, not crashes ("Follow-up steps 1-8 after 
 pushed `705cf0e0..5d739340` ("E11 registered and built").
 Pushed `5d739340..0c0d1f2c`. **Dace's review of the E11 build (2026-12-06):** a read-only pre-flight before S1, and
 three local-only tasks while S1 runs ("Dace's review of the E11 build").
-**Next action: Dace's prompt after /clear carries the full step list (the pre-flight first; S1 waits for its report);
-open: E9 items 1-3. Run nothing heavy alongside a gate; no push while a Kaggle session runs.**
+**E11 before S1 (2026-12-07 to 12-09):** the pre-flight found three faults; **Amendment 23 notes 1-3** (`54b9fc81`,
+`9784195c`, `cfa95718`); **the pin `498c2fe2`** (the fixes; both dry runs passed alone); the notebooks with the pin
+(`9de115cd`); pushed through this entry's commit ("E11 before S1", with S1's run sheet).
+**Next action: Dace runs E11 S1 per "E11 before S1" (no push while it runs); while it runs, the local steps (a)-(e)
+listed there; open: E9 items 1-3. Run nothing heavy alongside a gate.**
 
 ## Context and rules
 
@@ -7870,6 +7873,87 @@ Recorded before /clear; nothing below is done yet. No value from Dace's readings
   - list the unsigned CLAIMS numbers whose only matching sources are negative (no rule change);
   - drop the allowlist entries of `bench/gn/check_claims_numbers.py` that already pass by citation.
 - **Next action:** Dace's prompt after /clear carries the full step list.
+
+### E11 before S1: the pre-flight, Amendment 23 notes 1-3, the pin and the S1 run sheet (2026-12-07 to 12-09)
+
+**The pre-flight (2026-12-07, read-only).** `kaggle/gn_e11_scene.py` loads E7's job (`kaggle/gn_e7_scene.py`, unchanged
+since `37836004`) as a private copy and replaces six names. Each is declared in 23 b, c or f, and none touches the
+fine-tuning, the evaluation or how a row is constructed. It found three faults: the notebooks pinned no commit
+(`FETCH_HEAD`); S2 would re-check, and rerun, every process S1 settled; and the call logs were not bundled. Note 1
+declares their fixes. **Correction:** the pre-flight's "59 files" counted a stray stdout line of gsplat's; the closure
+at `3ab24d0d` is 58 files.
+
+**Commits**, each through `kaggle/gated_commit.py` (every gate passed on its first try, 0 skipped):
+
+| Commit | What | Gate |
+|---|---|---|
+| `54b9fc81` | **Note 1**, alone. (a) the pin; (b) the identity list by rule; (c) S2's resume, no duplicate rows; (d) the call logs bundled and checked from the kept attempt; (e) the guard exactly 23 f's formula, no CPU ratio; (f) two added secondaries: f.1, C3DGS's spread across a scene's three processes; f.2, sigma'_r = sqrt(max(0, sigma_r^2 - sigma_c^2)), read "below" or "not below" for U and R, labelled secondary, deciding nothing; (g) the memory sampler; (h) the smoke checklist's changes | 282 passed |
+| `498c2fe2` | **The pin**: the code. The job's fixes, `kaggle/e11_identity.py`, the builder with `PIN`, the sampler, the checklist, seven new tests and three updated, the dry run's `--part s1\|s2`. Dry runs, each alone: s1 `F:\pytest_logs\dryrun_20261209_215409_e11_s1.log` (exit 0, 409 s); s2 `F:\pytest_logs\dryrun_20261209_220120_e11_s2.log` (exit 0, 108 s) | 289 passed |
+| `9de115cd` | The notebooks rebuilt with `PIN = 498c2fe2e7e2c984eecbc5f61a57c4f7f2265ed8`, alone | 289 passed |
+| `9784195c` | **Note 2**, alone. The pin; the wheel key's inputs (`gsplat/` tree `33734f89`, `setup.py` blob `95f8de51`, as at E7's sessions); the expected GPU (2x Tesla T4); the identity list from the tool at the pin (58 files with their blobs); the notebooks' blobs (S1 `f67a2f00`, S2 `6a2f6bbe`) | 289 passed |
+| `cfa95718` | **Note 3**, alone, no code. (a) A process failing its seed check after its rerun has all five rows failed, C3DGS's two included, and they leave f.1 for its scene. (b) The run-time import trace: the S1 dry run at the pin under an audit hook, `F:\pytest_logs\dryrun_20261209_232628_e11_s1_trace.log`, exit 0. It found no file E11's code loads outside note 2's 58; the two extra files it found are the dry run's own imports. Limit: paths only the GPU run takes (the runner's `examples/simple_trainer.py`, C3DGS's scripts) are fixed by the pin alone | 289 passed |
+
+Pushed `3ab24d0d..9784195c` on 2026-12-09 (fork head checked as an ancestor; no Kaggle session running); then this
+entry's commit, the same way.
+
+**E11 S1 run sheet (Dace)** (`kaggle/drafts/KAGGLE_RUN_SHEET.md`'s form; checklist `kaggle/drafts/E11_SMOKE_CHECKLIST.md`):
+- **Notebook:** File → Import Notebook → URL
+  `https://raw.githubusercontent.com/Daceyyreal/gsplat/9de115cd/kaggle/gn_e11_bench_S1.ipynb`; Kaggle title **"E11 OGC
+  seed check S1"**. Its `PIN` is `498c2fe2e7e2c984eecbc5f61a57c4f7f2265ed8`: step 3 fetches `bench/gn-vq`, checks the pin
+  out and asserts it before the install.
+- **Settings:** Accelerator **GPU T4 x2**, Internet **On**, the default (latest) environment; Save Version → Save & Run
+  All (Commit), so the output is kept.
+- **Inputs to attach** (as E10):
+  1. **The cached gsplat wheel:** any input holding `wheels/33734f894b0a-95f8de51-torch2.11.0_cu130-sm7.5/gsplat-*.whl`.
+     The simplest is the output of the notebook **"E7 OGC FT-dissection S11"** (Add Input → Your Work → Notebooks), from
+     which E10 S1 and S2 restored it. The notebook's own text names "E5p OGC dissection pilot", which holds an older
+     key. The notebook merges every attached `wheels/`, so attaching both is harmless. Without a matching wheel the
+     wheel is built (about 73 min in E7 S11), out of S1's margin (about 2.2 h by 23 h's lower-bound estimate).
+  2. **"E5p OGC source 49ccae72"** (private).
+
+  E11 adds nothing for S1.
+- **Expected in the first minutes:**
+  - the OGC preflight's `first_ok` is the URL or the dataset, with HEAD `49ccae72` and tree `9feebced`;
+  - `gsplat commit: 498c2fe2e7e2...`;
+  - the wheel key `33734f894b0a-95f8de51-torch2.11.0_cu130-sm7.5` (another key means Kaggle's image changed: S1 still
+    runs, but any S2 must print S1's key);
+  - "lanes in parallel": lane 0 `gn_e11_bonsai_h0` on GPU 0, lane 1 `gn_e11_kitchen_h0` on GPU 1;
+  - `gn11/gn_e11_monitor_S1.csv` begun.
+- **Expected run time:** lanes 8.15 h and 7.73 h (23 h, a lower bound). No new scene starts after 9.5 h, and no new
+  C3DGS run after 11 h less the reserve (1,800 s); the guard defers a process whose high estimate does not fit.
+- **Outputs:** `E11_bundle_S1.zip` (arcname `gn11/`). Per scene it holds `gn5_meta_<scene>.json`,
+  `gn5_results_<scene>.csv`, the call logs `gn_e11_<scene>_j0_p0_o<v>_a<k>_ogc_seed.json` and the log tail; it also
+  holds `gn_e11_monitor_S1.csv`, `gn5_summary_S1.json`, `timings_S1.json`, the preflight and the build record.
+- **Paste back:** the `OGC PREFLIGHT ...` lines, `gsplat commit: ...`, the `[<scene>] ...` lines (with any `SEED CHECK
+  FAILED` line), step 6's summary, the `exit codes:` line and the bundle line; and the zip, put on F:.
+- **No pushes from the repository while S1 runs.**
+
+**If S2 is needed** (a deferred or deadline-cut process; Amendment 20 notes 3-4, note 1 c):
+1. Make the private dataset **"E11 S1 bundle"** from `E11_bundle_S1.zip`, unchanged: Datasets → New Dataset → upload
+   the zip, private. Kaggle unpacks it, so its files land in `<dataset>/gn11/`, where S2's restore finds them by their
+   `gn5_attempt.json` (`"e11": true`, attempt 1). Its sha256 is the zip's, and after the ingest the committed bundle's.
+2. Import `https://raw.githubusercontent.com/Daceyyreal/gsplat/9de115cd/kaggle/gn_e11_bench_S2.ipynb` (title "E11 OGC
+   seed check S2"; the same pin).
+3. Use the same settings and inputs, plus "E11 S1 bundle", not S1's notebook output.
+4. S2's wheel key must be S1's.
+5. S2 restores each carried scene's meta, results and call logs and runs only the unsettled processes. A process S1
+   settled is neither re-checked nor rerun, and no config gets a second row.
+
+**Note 1 f.1's C3DGS spread is same-session, same-lane rerun noise only.** A scene's three processes run one after
+another in one lane, on one GPU, in one session and image. So the spread holds no between-session, between-image or
+between-GPU variation. Wherever f.1, or f.2's sigma' built on it, is used (FINDINGS, CLAIMS, the paper), say so.
+
+**While S1 runs (local commits only; no push until Dace says S1 has ended), in this order:**
+- (a) E11's analysis checker (e.g. `bench/gn/e11.py`), written from 23 and notes 1-3, with tests on synthetic inputs:
+  note 1 f's secondaries, the n_s >= 5 rule, failed processes, S2-carried scenes. Commit it before any E11 bundle
+  reaches this machine; after that it changes only through a dated note, and its header says so.
+- (b) check_tex sign-aware: commit only if it finds 0 mismatches; report any it finds.
+- (c) The list of unsigned CLAIMS numbers whose only matching sources are negative (no rule change).
+- (d) The allowlist cleanup.
+- (e) HANDOFF (local).
+
+**Scratch** (Dace's to delete): `F:\e11_preflight\` (the pre-flight files, the trace hook and its log, the drafts, the
+commit messages, `make_note2.py`).
 
 ### E7 blind dry run on the real bundles (2026-10-26; no code change, no commit of outputs)
 
