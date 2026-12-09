@@ -5411,3 +5411,91 @@ b994bacc6d90d8ef7e72c823b8aa8735234922ce  kaggle/tilequant_run4_analysis.py
 061c17cb5d8d5c53cf9ef49ec1a566f041174c58  kaggle/tilequant_shn_analysis.py
 ee2e85ed9968eb213a8fb6dedec70e62c0731ba8  kaggle/tilequant_sweep.py
 ```
+
+### Amendment 23 note 3 (2026-12-09, after note 2 (`9784195c`), before any E11 run): the rows of a process that fails its seed check twice, and the run-time imports by trace
+
+No code changes with this note: the pin (`498c2fe2`) and the notebooks (`9de115cd`) stand.
+
+**a. The rows of a process that fails its seed check after its rerun.** Since `4b9ce5bb` (and at the pin), when a
+process's seed check fails again after its one rerun (23 c), the job writes all five of the rerun's rows failed, reason
+"seed not bound (Amendment 23 c)": its two C3DGS rows (`c3dgs`, `c3dgs_ft`) as well as its three OGC rows, where 23 c
+says its OGC rows. The code's behaviour is the rule. (After a first failed check, every row of that attempt is moved
+out of the results, kept in the meta, before the rerun.) Consequence: such a process's C3DGS rows are not ok, so its
+scene drops out of note 1 f.1 for each of them (f's quantities use the scenes with all three processes' rows ok), and
+out of note 1 f.2's differences that use them; 23 f's rule for its OGC rows is unchanged.
+
+**b. Run-time imports, by trace.** Note 1 b's rule also covers repository files that E11's code imports only at run
+time, inside a function (for example `kaggle/gn_e3p_scene.py:268-269`: `build_runner` imports
+`examples/simple_trainer.py`, and with it what that imports), which the tool's import closure does not reach. They
+are enumerated by trace.
+- **The trace.** The S1 dry run (`bench/gn/dryrun/dryrun_gn_e11.py --part s1`), run alone at the pin, from a worktree
+  checked out at `498c2fe2`, with every Python process of the run (the dry run's own and its C3DGS stand-in processes)
+  loading, through `PYTHONPATH`, an audit hook that records each `.py` file under the worktree that the process opens (a
+  cached `.pyc` is mapped back to its source). The hook is not in the repository and no pinned file changes; its text
+  (`sitecustomize.py`, 32 lines, sha256 `69e24102ecabc570b63e2d818e52a59d095e48b915157fcc9084bc4b25c55c9c`):
+
+```python
+# Amendment 23 note 3 b: the run-time import trace. Loaded by every Python process of the dry run through PYTHONPATH,
+# it records each .py file under E11_TRACE_ROOT that the process opens (an audit hook on "open"; a cached .pyc is
+# mapped back to its source), one "<pid>\t<path>" line per file and process, appended to E11_TRACE_LOG.
+import os
+import sys
+
+_ROOT = os.path.normcase(os.path.realpath(os.environ["E11_TRACE_ROOT"])) + os.sep
+_OUT = open(os.environ["E11_TRACE_LOG"], "a", buffering=1, encoding="utf-8")
+_SEEN = set()
+
+
+def _hook(event, args):
+    if event != "open" or not args:
+        return
+    try:
+        p = args[0]
+        if isinstance(p, bytes):
+            p = p.decode(errors="replace")
+        if not isinstance(p, str):
+            p = os.fspath(p)
+        p = os.path.normcase(os.path.abspath(p))
+        d, f = os.path.split(p)
+        if f.endswith(".pyc") and os.path.basename(d) == "__pycache__":
+            p = os.path.join(os.path.dirname(d), f.split(".")[0] + ".py")
+        if p.endswith(".py") and p.startswith(_ROOT) and p not in _SEEN:
+            _SEEN.add(p)
+            _OUT.write(f"{os.getpid()}\t{p[len(_ROOT):]}\n")
+    except Exception:  # the hook never stops the process it traces
+        pass
+
+
+sys.addaudithook(_hook)
+```
+
+  The command (Git Bash; the hook in `F:/e11_preflight/trace/hook`, OGC's clone in `F:/ogc_restore/ogc-3dgs`):
+
+```
+git worktree add --detach F:/e11_trace_wt 498c2fe2e7e2c984eecbc5f61a57c4f7f2265ed8
+cd F:/e11_trace_wt && PYTHONPATH=F:/e11_preflight/trace/hook E11_TRACE_ROOT=F:/e11_trace_wt \
+    E11_TRACE_LOG=F:/e11_preflight/trace/trace_s1.log GN_DRYRUN_OGC_SRC=F:/ogc_restore/ogc-3dgs \
+    F:/gsplat/.venv/Scripts/python.exe bench/gn/dryrun/dryrun_gn_e11.py --part s1
+```
+
+- **The result** (2026-12-09; `F:\pytest_logs\dryrun_20261209_232628_e11_s1_trace.log`, exit 0, 247 s; 71 processes):
+  91 repository files were loaded:
+  - 53 of note 2's 58 (the five the dry run does not load are the three notebook builders, `bench/gn/e7.py` and
+    `bench/gn/e5_verdict.py`);
+  - 33 files under `gsplat/`, counted by its tree in note 2;
+  - the dry run's own three (`bench/gn/dryrun/dryrun_gn_e11.py`, `fake_env.py` and `fake_db.py`);
+  - two more, each loaded only by the dry run's own process and imported only by dry-run code, not by E11's job,
+    wrapper or hooks:
+
+  | File | Blob at the pin | Imported by |
+  |---|---|---|
+  | `kaggle/tilequant_run5.py` | `a52685bc2de23784b54538f2bb6eef6acd2a5abe` | `bench/gn/dryrun/dryrun_gn_e11.py:79` (and the other dry runs) |
+  | `bench/gn/toy_render.py` | `cb67d77f662a290350b3f554ea18a8d61d5390d5` | `bench/gn/dryrun/fake_env.py:30` |
+
+  So the trace finds **no file that E11's code loads at run time outside note 2's 58**, and neither of the two joins
+  the identity list.
+- **The limit.** The trace sees only the paths the CPU dry run takes. Paths only the GPU run takes are fixed by the pin
+  alone. Among them are the harness's runner, which the dry run replaces with a stand-in (`gn_e3p_scene.build_runner`,
+  so `examples/simple_trainer.py`, blob `4d9a178172de8544ccbb8da662fafc41f818f84d` at the pin, and what it imports
+  are not in the trace), and C3DGS's own scripts (outside the repository, at its pinned commit `2a234af5`). S1 and any
+  S2 check out the pin, so a change to such a file after the pin does not reach them.
