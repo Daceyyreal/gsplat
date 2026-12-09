@@ -10069,6 +10069,7 @@ def test_e11_scenes_processes_rows_and_names():
             es.parse_halves(bad)
     assert es.fork_flags(p) == {"e7": True, "own_rows": [], "e11": True, "ogc_seed": 1}
     assert es.seed_log_path("/w/j0_p0_o1_a0_fork.json") == "/w/j0_p0_o1_a0_fork_ogc_seed.json"
+    assert es.call_log_name("room", "j0_p0_o1", 2) == "gn_e11_room_j0_p0_o1_a2_ogc_seed.json"  # note 1 d: bundled
     assert es.HIGH_S["kitchen"] == 1.5 * (2382 + 890) and es.HIGH_S["truck"] == 1.5 * (1401 + 434)
     with pytest.raises(RuntimeError):
         es.CURRENT[0] = None
@@ -10137,9 +10138,10 @@ def test_e11_run_binds_the_seed_into_ogcs_function(tmp_path):
 
 
 def test_gn_e11_scene_puts_e11_in_e7s_job_and_checks_the_seed(tmp_path):
-    """kaggle/gn_e11_scene.py (Amendment 23 f): E7's job module runs with E11's scene module, wrapper, process keys and
-    config names (the running OGC seed), high estimate and process; the seed check passes only on a call log whose
-    every call has seed v (and at least one call). kaggle/gn_e7_scene.py's file is not changed."""
+    """kaggle/gn_e11_scene.py (Amendment 23 f, note 1): E7's job module runs with E11's scene module, wrapper, process
+    keys and config names (the running OGC seed), high estimate, append_row and process; the seed check reads the bundled
+    copy of the attempt's call log (note 1 d) and passes only when it holds at least one call and every call's seed and
+    the log's ogc_seed are v. kaggle/gn_e7_scene.py's file is not changed."""
     import types
 
     import e5
@@ -10152,19 +10154,23 @@ def test_gn_e11_scene_puts_e11_in_e7s_job_and_checks_the_seed(tmp_path):
     assert b is not gn_e7_scene and gn_e7_scene.es.__name__ == "e7_scenes" and gn_e7_scene.process is not g.process
     assert b.es is es and b.WRAPPER.endswith(os.path.join("kaggle", "e11_run.py")) and b.process is g.process
     assert b.estimate_high is g.estimate_high and b.SCENES == es.SCENES and b.e5 is not e5
+    assert b.append_row is g.append_row and gn_e7_scene.append_row is not g.append_row
     es.CURRENT[0] = 1
     try:
         assert b.e5.process_key(0, 0) == "j0_p0_o1" and b.e5.config_name(0, 0, "ogc_gram") == "p0_o1_ogc_gram"
         assert b.e5.threshold(0) == e5.threshold(0) and e5.process_key(0, 0) == "j0_p0"
     finally:
         es.CURRENT[0] = None
-    ctx = types.SimpleNamespace(scene="room", args=types.SimpleNamespace(work_dir=str(tmp_path)))
+    ctx = types.SimpleNamespace(scene="room", args=types.SimpleNamespace(work_dir=str(tmp_path / "work"),
+                                                                         out_dir=str(tmp_path)))
     assert g.estimate_high(ctx, 2, "cuda") == es.HIGH_S["room"]
-    log = tmp_path / "j0_p0_o1_a0_fork_ogc_seed.json"
+    log = tmp_path / es.call_log_name("room", "j0_p0_o1", 0)
     assert g.seed_check(ctx, "j0_p0_o1", 1, 0)["why"] == "no call log"
-    for calls, ok in (([], False), ([{"seed": 1}, {"seed": 1}], True), ([{"seed": 1}, {"seed": 8}], False)):
-        log.write_text(json.dumps({"ogc_seed": 1, "calls": calls}))
-        assert g.seed_check(ctx, "j0_p0_o1", 1, 0)["ok"] is ok, calls
+    for log_seed, calls, ok in ((1, [], False), (1, [{"seed": 1}, {"seed": 1}], True), (1, [{"seed": 1}, {"seed": 8}], False),
+                                (2, [{"seed": 1}], False)):
+        log.write_text(json.dumps({"ogc_seed": log_seed, "calls": calls}))
+        chk = g.seed_check(ctx, "j0_p0_o1", 1, 0)
+        assert chk["ok"] is ok and chk["log"] == log.name, (log_seed, calls)
     repo = os.path.dirname(os.path.dirname(HERE))
     import subprocess
 
@@ -10174,21 +10180,313 @@ def test_gn_e11_scene_puts_e11_in_e7s_job_and_checks_the_seed(tmp_path):
     assert diff.returncode in (0, 128)  # unchanged in the working tree (128: not a git checkout)
 
 
-def test_build_gn_e11_bench_notebooks():
-    """kaggle/build_gn_e11_bench.py (Amendment 23): E7's cells with E11's substitutions (each counted), the notebooks as
-    committed are the builder's output, no E7 directory or job is left, the deadline is 11 h, and S1's plan is the
-    draft's two lanes."""
+def test_build_gn_e11_bench_notebooks(tmp_path):
+    """kaggle/build_gn_e11_bench.py (Amendment 23, note 1): E7's cells with E11's substitutions (each counted); the pin in
+    E10's form (PIN, its checkout and the assertion before the install; a pin is 8-40 hex digits or UNPINNED); the restore
+    with the call logs; the memory sampler around the lanes, stopped before the bundle; S2 attaching "E11 S1 bundle"; no
+    E7 directory, job or "e7" flag left; the deadline 11 h; S1's plan the draft's two lanes; and every committed E11
+    notebook equals the builder's output at the pin it carries, both notebooks carrying one pin (a commit of this
+    branch's history when it is not UNPINNED)."""
+    import re
+    import subprocess
+
     import build_gn_e11_bench as b11
 
-    plan = json.load(open(os.path.join(os.path.dirname(os.path.dirname(HERE)), "kaggle", "e11_sessions.json")))["sessions"]
+    repo = os.path.dirname(os.path.dirname(HERE))
+    plan = json.load(open(os.path.join(repo, "kaggle", "e11_sessions.json")))["sessions"]
     assert [[e["scene"] for e in lane] for lane in plan["S1"]["lanes"]] == [
         ["bonsai", "counter", "truck", "playroom"], ["kitchen", "room", "drjohnson"]] and plan["S2"]["lanes"] == [[]]
+    for bad in ("", "abc", "0123ABCD", "main", "0123abc", "UNPINNED "):
+        with pytest.raises(ValueError):
+            b11.cells_for("S1", bad)
     for s in b11.SESSIONS:
-        cells = b11.cells_for(s)
-        path = os.path.join(os.path.dirname(os.path.dirname(HERE)), "kaggle", f"gn_e11_bench_{s}.ipynb")
-        assert [c["source"] for c in json.load(open(path, encoding="utf-8"))["cells"]] == [c["source"] for c in cells], s
+        out = tmp_path / f"{s}.ipynb"
+        b11.build(str(out), s, "0123abcd")
+        cells = json.load(open(out, encoding="utf-8"))["cells"]
         code = "\n".join(c["source"] for c in cells if c["cell_type"] == "code")
-        for gone in ("gn7", "e7_inria", "gn_e7_scene", "e7_sessions", "E7_bundle"):
+        for c in cells:
+            if c["cell_type"] == "code":
+                compile(c["source"], "<cell>", "exec")
+        for gone in ("gn7", "e7_inria", "gn_e7_scene", "e7_sessions", "E7_bundle", '"e7" true', "FETCH_HEAD"):
             assert gone not in code, (s, gone)
-        assert "DEADLINE_S = 11.0 * 3600" in code and "kaggle/gn_e11_scene.py" in code and "import e11_scenes as es" in code
-        assert cells[0]["source"].startswith(f"# E11 OGC seed check {s}")
+        for tok in ('PIN = "0123abcd"', "checkout -q {PIN} ", "assert COMMIT.startswith(PIN)", "DEADLINE_S = 11.0 * 3600",
+                    "kaggle/gn_e11_scene.py", "import e11_scenes as es", "MONITOR_S = 30.0", "def start_monitor(",
+                    'MONITOR_FILE = f"{GN5_OUT}/gn_e11_monitor_{SESSION}.csv"', "    MONITOR_STOP()",
+                    "MONITOR_STOP = start_monitor(MONITOR_FILE, MONITOR_S)", 'f"gn_e11_{scene}_*_ogc_seed.json"',
+                    '# "e11" true and the same attempt'):
+            assert tok in code, (s, tok)
+        assert code.index("assert COMMIT.startswith(PIN)") < code.index("wheel_key =")  # before the install
+        assert code.index("MONITOR_STOP = start_monitor") < code.index("run_lanes(lane_jobs")
+        assert code.index("    MONITOR_STOP()") < code.index("write_bundle(GN5_OUT, BUNDLE)")  # before the bundle
+        md = cells[0]["source"]
+        assert md.startswith(f"# E11 OGC seed check {s}") and "Pinned commit: `0123abcd`" in md
+        attach = md.split("| Step |")[0]  # the attach table: S2 reads the dataset "E11 S1 bundle" (note 1 c)
+        assert ('"E11 S1 bundle"' in attach) == (s != "S1") and ("not the notebook's output" in attach) == (s != "S1")
+    pins = set()
+    for s in b11.SESSIONS:
+        text = open(os.path.join(repo, "kaggle", f"gn_e11_bench_{s}.ipynb"), encoding="utf-8").read()
+        code = "\n".join(c["source"] for c in json.loads(text)["cells"] if c["cell_type"] == "code")
+        (pin,) = re.findall(r'^PIN = "([^"]*)"', code, re.M)
+        pins.add(pin)
+        out = tmp_path / f"committed_{s}.ipynb"
+        b11.build(str(out), s, pin)
+        assert open(out, encoding="utf-8").read() == text, s
+    assert len(pins) == 1, pins  # note 1 a: S1 and S2 run one pin
+    (pin,) = pins
+    if pin != b11.UNPINNED:
+        anc = subprocess.run(["git", "-C", repo, "merge-base", "--is-ancestor", pin, "HEAD"], capture_output=True)
+        assert anc.returncode in (0, 128), f"the pin {pin} is not in this branch's history"  # 128: not a git checkout
+
+
+def _e11_ctx(root, session, scene="kitchen", meta=None):
+    """A context for kaggle/gn_e11_scene.process on a stand-in: the session's output directory and its own work
+    directory under ``root``."""
+    import types
+
+    out, work = os.path.join(root, "gn11"), os.path.join(root, f"work_{session}")
+    os.makedirs(out, exist_ok=True)
+    os.makedirs(work, exist_ok=True)
+    return types.SimpleNamespace(args=types.SimpleNamespace(work_dir=work, out_dir=out, session=session), scene=scene,
+                                 meta=meta if meta is not None else {"processes": {}, "deviations": []},
+                                 save=lambda: None)
+
+
+def _e11_stub(g, es, runs, seed_of=lambda key, k, v: v):
+    """A stand-in for E7's ``process`` (the one gn_e11_scene wraps): a settled process returns at once; otherwise one
+    attempt k: the process wrapper's call log in the work directory (each call's seed ``seed_of(key, k, v)``, the log's
+    ogc_seed v), the process's five rows through the job's append_row, then settled."""
+
+    def stub(ctx, proc, csv_path=None, **kw):
+        key, v = es.process_key(proc), proc["ogc_seed"]
+        pr = ctx.meta["processes"].setdefault(key, {"attempts": [], "settled": False, "j": proc["j"],
+                                                    "seed": proc["seed"]})
+        if pr["settled"]:
+            return
+        k = len(pr["attempts"])
+        runs.append((key, k, ctx.args.session))
+        pr["rows"] = rows = es.process_rows(ctx.scene, proc)
+        cfg = os.path.join(ctx.args.work_dir, f"{key}_a{k}_fork.json")
+        with open(es.seed_log_path(cfg), "w") as f:
+            json.dump({"ogc_seed": v, "fork_config": os.path.basename(cfg),
+                       "calls": [{"seed": seed_of(key, k, v), "K": 16}]}, f)
+        pr["attempts"].append({"attempt": k, "session": ctx.args.session, "kind": pr.get("next_kind", "first")})
+        for r in rows:
+            g.base.append_row(csv_path, {"scene": ctx.scene, "config": es.config_name_v(0, 0, r, v), "j": 0,
+                                         "process_seed": 0, "row": r, "attempt": k, "status": "ok",
+                                         "session": ctx.args.session, "PSNR_ii": 30.0 + v})
+        pr.update(settled=True, outcome="keep", final_attempt=k, session=ctx.args.session)
+
+    return stub
+
+
+def test_e11_s2_resume_neither_rechecks_nor_reruns_settled_processes(tmp_path, monkeypatch):
+    """Amendment 23 note 1 c, d: S1 leaves a scene part-done (o0 and o1 settled, o2 deferred by the guard); S2 restores
+    the meta, the CSV and the bundled call logs from S1's bundle into a fresh output directory, with a new work
+    directory. Only o2 runs; o0 and o1 are neither checked again nor rerun; no config gets a second row (S1's rows stay
+    byte for byte); every call log in S2's output, the restored ones included, passes the seed check; and a settled
+    process whose call log is missing is still neither checked nor rerun."""
+    import csv
+    import shutil
+
+    import e11_scenes as es
+    import gn_e11_scene as g
+
+    runs = []
+    monkeypatch.setattr(g, "_process", _e11_stub(g, es, runs))
+    P = es.PROCESSES
+    s1 = _e11_ctx(str(tmp_path / "S1"), "S1")
+    csv1 = os.path.join(s1.args.out_dir, "gn5_results_kitchen.csv")
+    for p in P[:2]:
+        g.process(s1, p, csv_path=csv1)
+    s1.meta["processes"]["j0_p0_o2"] = {"attempts": [], "settled": False, "j": 0, "seed": 0,
+                                         "deferred": {"reason": "the guard (Note 4 a)", "session": "S1"}}
+    assert runs == [("j0_p0_o0", 0, "S1"), ("j0_p0_o1", 0, "S1")]
+    assert sorted(os.listdir(s1.args.out_dir)) == sorted(
+        ["gn5_results_kitchen.csv"] + [es.call_log_name("kitchen", k, 0) for k in ("j0_p0_o0", "j0_p0_o1")])
+    s2 = _e11_ctx(str(tmp_path / "S2"), "S2", meta=json.loads(json.dumps(s1.meta)))
+    for f in os.listdir(s1.args.out_dir):  # S1's bundle, restored
+        shutil.copy2(os.path.join(s1.args.out_dir, f), s2.args.out_dir)
+    assert os.listdir(s2.args.work_dir) == []  # S1's work directory (its call logs) is not there
+    csv2 = os.path.join(s2.args.out_dir, "gn5_results_kitchen.csv")
+    before, checks = open(csv2, "rb").read(), json.loads(json.dumps(s2.meta["ogc_seed_checks"]))
+    for p in P:
+        g.process(s2, p, csv_path=csv2)
+    m = s2.meta
+    assert runs[2:] == [("j0_p0_o2", 0, "S2")]  # only the unsettled process ran
+    assert {k: m["ogc_seed_checks"][k] for k in checks} == checks  # o0 and o1: their S1 checks only
+    assert [c["ok"] for c in m["ogc_seed_checks"]["j0_p0_o2"]] == [True] and not m["deviations"]
+    assert [len(m["processes"][es.process_key(p)]["attempts"]) for p in P] == [1, 1, 1]
+    assert open(csv2, "rb").read().startswith(before)  # S1's rows untouched
+    with open(csv2, newline="") as f:
+        rows = list(csv.DictReader(f))
+    configs = [r["config"] for r in rows]
+    assert len(configs) == len(set(configs)) == 15 and sorted(configs) == sorted(es.wanted_configs("kitchen"))
+    assert {r["session"] for r in rows if r["config"].startswith("p0_o2_")} == {"S2"}
+    assert {r["session"] for r in rows if not r["config"].startswith("p0_o2_")} == {"S1"}
+    for p in P:  # the restored call logs, and S2's own, pass the check
+        chk = g.seed_check(s2, es.process_key(p), p["ogc_seed"], 0)
+        assert chk["ok"] and chk["log"] == es.call_log_name("kitchen", es.process_key(p), 0), chk
+    os.remove(os.path.join(s2.args.out_dir, es.call_log_name("kitchen", "j0_p0_o0", 0)))
+    g.process(s2, P[0], csv_path=csv2)
+    assert len(runs) == 3 and m["ogc_seed_checks"]["j0_p0_o0"] == checks["j0_p0_o0"] and not m["deviations"]
+
+
+def test_e11_failed_seed_check_reruns_once_in_the_same_session(tmp_path, monkeypatch):
+    """Amendment 23 c, note 1 c, d: attempt 0's call log holds a wrong seed, so its check fails; its rows are moved out
+    and the process reruns once, whole, in the same session: no row is refused as a second one, the kept rows are
+    attempt 1's, the check that passes reads attempt 1's bundled call log, and both attempts' call logs are bundled."""
+    import csv
+
+    import e11_scenes as es
+    import gn_e11_scene as g
+
+    runs, key, p = [], "j0_p0_o1", es.PROCESSES[1]
+    monkeypatch.setattr(g, "_process", _e11_stub(g, es, runs, seed_of=lambda k_, k, v: v + 8 if k == 0 else v))
+    ctx = _e11_ctx(str(tmp_path), "S1", scene="room")
+    path = os.path.join(ctx.args.out_dir, "gn5_results_room.csv")
+    g.process(ctx, p, csv_path=path)
+    assert runs == [(key, 0, "S1"), (key, 1, "S1")]
+    chk = ctx.meta["ogc_seed_checks"][key]
+    assert [c["ok"] for c in chk] == [False, True] and chk[0]["seeds"] == [9] and chk[0]["attempt"] == 0
+    assert chk[1]["attempt"] == 1 and chk[1]["log"] == es.call_log_name("room", key, 1)
+    pr = ctx.meta["processes"][key]
+    assert pr["settled"] and pr["final_attempt"] == 1 and pr["e11_seed_rerun"] and "outcome_e11" not in pr
+    assert len(pr["seed_check_removed_rows"]["0"]) == 5 and len(ctx.meta["deviations"]) == 1
+    with open(path, newline="") as f:
+        rows = list(csv.DictReader(f))
+    assert len(rows) == 5 and {r["attempt"] for r in rows} == {"1"} and {r["status"] for r in rows} == {"ok"}
+    assert sorted(r["config"] for r in rows) == sorted(es.config_name_v(0, 0, r, 1) for r in es.process_rows("room", p))
+    for k, seed in ((0, 9), (1, 1)):
+        with open(os.path.join(ctx.args.out_dir, es.call_log_name("room", key, k))) as f:
+            assert [c["seed"] for c in json.load(f)["calls"]] == [seed], k
+
+
+def test_e11_wrong_seed_binding_fails_after_its_rerun(tmp_path, monkeypatch):
+    """Amendment 23 c: a binding that passes v + 7 on every attempt fails the check, reruns once, fails again, and the
+    rerun's five rows are written failed, "seed not bound (Amendment 23 c)", each config once."""
+    import csv
+
+    import e11_scenes as es
+    import gn_e11_scene as g
+
+    runs, key, p = [], "j0_p0_o2", es.PROCESSES[2]
+    monkeypatch.setattr(g, "_process", _e11_stub(g, es, runs, seed_of=lambda k_, k, v: v + 7))
+    ctx = _e11_ctx(str(tmp_path), "S1", scene="counter")
+    path = os.path.join(ctx.args.out_dir, "gn5_results_counter.csv")
+    g.process(ctx, p, csv_path=path)
+    assert runs == [(key, 0, "S1"), (key, 1, "S1")]
+    chk = ctx.meta["ogc_seed_checks"][key]
+    assert [c["ok"] for c in chk] == [False, False] and [c["seeds"] for c in chk] == [[9], [9]]
+    pr = ctx.meta["processes"][key]
+    assert pr["settled"] and pr["outcome_e11"] == g.SEED_FAIL and len(ctx.meta["deviations"]) == 2
+    with open(path, newline="") as f:
+        rows = list(csv.DictReader(f))
+    assert len(rows) == len({r["config"] for r in rows}) == 5 and {r["attempt"] for r in rows} == {"1"}
+    assert {(r["status"], r["reason"]) for r in rows} == {("failed", g.SEED_FAIL)}
+
+
+def test_e11_refuses_a_second_row_of_a_process_config(tmp_path):
+    """Amendment 23 note 1 c: the job's append_row refuses a second row of a process row's config in the scene's CSV
+    (any attempt, session or status); another config passes; the uncompressed row keeps E7's rule."""
+    import csv
+
+    import gn_e11_scene as g
+
+    path = str(tmp_path / "gn5_results_room.csv")
+    row = {"scene": "room", "config": "p0_o1_ogc_gram", "row": "ogc_gram", "attempt": 0, "status": "ok", "session": "S1"}
+    g.base.append_row(path, row)
+    for again in ({**row, "attempt": 1}, {**row, "session": "S2", "status": "failed"}):
+        with pytest.raises(g.DuplicateRow):
+            g.base.append_row(path, again)
+    g.base.append_row(path, {**row, "config": "p0_o2_ogc_gram"})
+    unc = {"scene": "room", "config": "uncompressed", "status": "failed"}
+    g.base.append_row(path, unc)
+    g.base.append_row(path, {**unc, "status": "ok"})
+    with open(path, newline="") as f:
+        assert [r["config"] for r in csv.DictReader(f)] == ["p0_o1_ogc_gram", "p0_o2_ogc_gram", "uncompressed",
+                                                             "uncompressed"]
+
+
+def test_e11_guard_is_23fs_formula_on_every_device():
+    """Amendment 23 f, note 1 e: the guard's high estimate is 1.5 x (E6's j0_p0 block + E7's arm G row), per scene, on
+    every device, with no CPU ratio: drjohnson, whose images start on the CPU, included."""
+    import types
+
+    import e11_scenes as es
+    import gn_e11_scene as g
+
+    want = {"bonsai": 1885 + 621, "counter": 1902 + 716, "kitchen": 2382 + 890, "room": 2028 + 697, "truck": 1401 + 434,
+            "drjohnson": 2055 + 711, "playroom": 1651 + 630}
+    assert set(want) == set(es.SCENES) and es.START_DEVICE["drjohnson"] == "cpu"
+    for s in es.SCENES:
+        for dev in ("cuda", "cpu"):
+            for i in range(len(es.PROCESSES)):
+                assert g.estimate_high(types.SimpleNamespace(scene=s), i, dev) == 1.5 * want[s] == es.HIGH_S[s], (s, dev)
+
+
+E11_IDENTITY_AT_3AB24D0D = (  # the pre-flight's hand-fixed list (2026-12-07), its stray stdout line removed: 58 files
+    "bench/gn/batched.py", "bench/gn/diagnostics.py", "bench/gn/e2b.py", "bench/gn/e2c.py", "bench/gn/e3r.py",
+    "bench/gn/e4p.py", "bench/gn/e4q.py", "bench/gn/e5.py", "bench/gn/e5_estimate.py", "bench/gn/e5_verdict.py",
+    "bench/gn/e6_estimate.py", "bench/gn/e7.py", "bench/gn/e7_estimate.py", "bench/gn/g1.py", "bench/gn/g2.py",
+    "bench/gn/gn_metric.py", "bench/gn/gn_vq.py", "bench/gn/metric_store.py", "bench/gn/ogc_derived.py",
+    "bench/gn/sh_basis.py", "kaggle/build_gn_e11_bench.py", "kaggle/build_gn_e5_bench.py", "kaggle/build_gn_e7_bench.py",
+    "kaggle/e11_run.py", "kaggle/e11_scenes.py", "kaggle/e3p_inria.py", "kaggle/e3q_c3dgs.py", "kaggle/e3q_c3dgs_run.py",
+    "kaggle/e3r_hooks.py", "kaggle/e4p_hooks.py", "kaggle/e4p_ogc.py", "kaggle/e5_data.py", "kaggle/e5_hooks.py",
+    "kaggle/e5_scenes.py", "kaggle/e6_scenes.py", "kaggle/e7_hooks.py", "kaggle/e7_scenes.py", "kaggle/gn_e0_scene.py",
+    "kaggle/gn_e11_scene.py", "kaggle/gn_e1_scene.py", "kaggle/gn_e2_scene.py", "kaggle/gn_e2b_scene.py",
+    "kaggle/gn_e2c_scene.py", "kaggle/gn_e3p_scene.py", "kaggle/gn_e3q_scene.py", "kaggle/gn_e3r_scene.py",
+    "kaggle/gn_e4p_scene.py", "kaggle/gn_e5p_scene.py", "kaggle/gn_e7_scene.py", "kaggle/tilequant_analysis.py",
+    "kaggle/tilequant_run3.py", "kaggle/tilequant_run3_analysis.py", "kaggle/tilequant_run4.py",
+    "kaggle/tilequant_run4_analysis.py", "kaggle/tilequant_run5_analysis.py", "kaggle/tilequant_shn.py",
+    "kaggle/tilequant_shn_analysis.py", "kaggle/tilequant_sweep.py",
+)
+
+
+def test_e11_identity_tool_rule(tmp_path):
+    """kaggle/e11_identity.py (Amendment 23 note 1 b): a module loaded under a private name and reachable only as an
+    attribute of a repository module counts (as gn_e11_scene's private copy of gn_e7_scene.py); torch's bare-name
+    pseudo paths (_classes.py, _ops.py), gsplat/ (counted by its tree), installed packages, files outside the root and
+    the tool itself do not."""
+    import importlib.util
+    import types
+
+    import e11_identity as ei
+
+    root = tmp_path / "repo"
+    for d in ("kaggle", "gsplat", ".venv/Lib/site-packages"):
+        (root / d).mkdir(parents=True)
+    for f in ("kaggle/a.py", "kaggle/b.py", "gsplat/x.py", ".venv/Lib/site-packages/pkg.py"):
+        (root / f).write_text("X = 1\n")
+    (tmp_path / "outside.py").write_text("X = 1\n")
+    spec = importlib.util.spec_from_file_location("b_private_name", str(root / "kaggle" / "b.py"))
+    bm = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(bm)
+
+    def mod(name, file):
+        m = types.ModuleType(name)
+        m.__file__ = file
+        return m
+
+    a = mod("a", str(root / "kaggle" / "a.py"))
+    a.base = bm  # only reachable as an attribute
+    others = [mod("torch._classes", "_classes.py"), mod("torch._ops", "_ops.py"), mod("gx", str(root / "gsplat" / "x.py")),
+              mod("pkg", str(root / ".venv" / "Lib" / "site-packages" / "pkg.py")), mod("o", str(tmp_path / "outside.py")),
+              mod("me", ei.__file__)]
+    assert ei.files_of([a] + others, str(root)) == ["kaggle/a.py", "kaggle/b.py"]
+    assert ei.files_of(others, str(root)) == [] and ei.counts("_ops.py", str(root)) is None
+
+
+def test_e11_identity_at_3ab24d0d():
+    """kaggle/e11_identity.py (note 1 b, Q4): its closure at 3ab24d0d (the commit the pre-flight read), computed in a
+    fresh interpreter from that commit's files, equals the pre-flight's hand-fixed list: 58 files, kaggle/gn_e7_scene.py
+    (the private-name load) among them, no pseudo path."""
+    import subprocess
+
+    import e11_identity as ei
+
+    repo = os.path.dirname(os.path.dirname(HERE))
+    if subprocess.run(["git", "-C", repo, "cat-file", "-e", "3ab24d0d^{commit}"], capture_output=True).returncode != 0:
+        pytest.skip("commit 3ab24d0d is not in this clone")
+    got = ei.closure_at("3ab24d0d", repo=repo)
+    assert got == sorted(E11_IDENTITY_AT_3AB24D0D) and len(got) == 58
+    assert "kaggle/gn_e7_scene.py" in got and not any(f.startswith("_") or "/" not in f for f in got)

@@ -14,7 +14,9 @@
   no split, so every entry is half 0 and runs the three processes.
 - **The guard's high estimate** (23 f): ``HIGH_S[scene]`` = 1.5 x (E6's recorded ``j0_p0`` block + E7's recorded
   ``ogc_gram_ft_g`` row cost at ``j0_p0``), from ``kaggle/gn_e6/S*/gn6/gn5_meta_<scene>.json`` and
-  ``kaggle/gn_e7/S*/gn7/`` (the draft's cost basis, ``kaggle/drafts/OGC_SEED_FT_DRAFT.md`` section 4).
+  ``kaggle/gn_e7/S*/gn7/`` (the draft's cost basis, ``kaggle/drafts/OGC_SEED_FT_DRAFT.md`` section 4), on every device
+  (note 1 e: no CPU ratio).
+- **The bundled call logs** (note 1 d): ``call_log_name(scene, key, attempt)``, in the output directory.
 """
 
 import os
@@ -134,6 +136,12 @@ def primary_rows(scene: str, proc: Dict) -> tuple:
 def seed_log_path(cfg_path: str) -> str:
     """The process wrapper's call log, beside its fork config (``<name>_fork.json`` -> ``<name>_fork_ogc_seed.json``)."""
     return (cfg_path[:-5] if cfg_path.endswith(".json") else cfg_path) + "_ogc_seed.json"
+
+
+def call_log_name(scene: str, key: str, attempt: int) -> str:
+    """Amendment 23 note 1 d: the bundled copy of process ``key``'s attempt ``attempt`` call log, in the output directory
+    (``gn11/``): a top-level JSON file with E11's prefix, so the bundle takes it."""
+    return f"gn_e11_{scene}_{key}_a{int(attempt)}_ogc_seed.json"
 
 
 def fork_flags(proc: Dict) -> Dict:

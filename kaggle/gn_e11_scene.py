@@ -1,5 +1,5 @@
-"""E11's scene job (kaggle/PREREG_GN.md Amendment 23 f): E7's scene job, ``kaggle/gn_e7_scene.py``, run unchanged with
-E11's scenes, processes, rows and process wrapper put in its place.
+"""E11's scene job (kaggle/PREREG_GN.md Amendment 23 f, note 1): E7's scene job, ``kaggle/gn_e7_scene.py``, run unchanged
+with E11's scenes, processes, rows and process wrapper put in its place.
 
     python kaggle/gn_e11_scene.py --scene <scene> --session S1 --halves 0 --data_root ... --c3dgs_dir ... \\
         --out_dir ... --deadline <epoch seconds> --keep_data          (every argument as gn_e7_scene.py's)
@@ -11,16 +11,25 @@ so the imported ``gn_e7_scene`` stays E7's), at import:
 - ``WRAPPER`` -> ``kaggle/e11_run.py`` (23 c: the seed bound into OGC's ``gram_kmeans``, its call log);
 - ``e5`` -> a copy of ``bench/gn/e5`` whose ``process_key`` and ``config_name`` add the running process's OGC seed
   (``j0_p0_o<v>``, ``p0_o<v>_<row>``), so E7's attempt records, deadline-cuts and rows keep the three processes apart;
-- ``estimate_high`` -> 23 f's high estimate (``e11_scenes.HIGH_S``, x the CPU ratio on the CPU);
-- ``process`` -> E7's ``process`` with the seed set around it and **the seed check** after it (23 c): the settled
-  attempt's call log must exist, hold at least one call, and every call's seed must be v. If not, that attempt's rows are
-  taken out of the results (kept in the meta, report only) and the process is rerun once, whole; if the rerun fails the
-  check too, its rows are written failed, reason "seed not bound (Amendment 23 c)".
+- ``estimate_high`` -> 23 f's high estimate, ``e11_scenes.HIGH_S``, on every device (note 1 e: no CPU ratio);
+- ``append_row`` -> E7's, refusing a second row of a process row's config in the scene's CSV (note 1 c; the
+  ``uncompressed`` row keeps E7's rule);
+- ``process`` -> E7's ``process`` with the seed set around it, and:
+  - a process settled before this run (by an earlier session, restored from its bundle, or by an earlier run of the job)
+    is left as E7's job leaves it: neither checked again nor rerun (note 1 c);
+  - after the process, the call log of every attempt it ran is copied from the work directory to the output directory
+    as ``gn_e11_<scene>_<key>_a<k>_ogc_seed.json`` (``e11_scenes.call_log_name``), so the bundle holds it (note 1 d);
+  - **the seed check** (23 c, note 1 d) reads the bundled copy of the settled attempt's call log (the attempt whose rows
+    are kept): it must exist and hold at least one call, and every call's seed and the log's ``ogc_seed`` must be v. If
+    not, that attempt's rows are taken out of the results (kept in the meta, report only) and the process is rerun once,
+    whole; if the rerun fails the check too, its rows are written failed, reason "seed not bound (Amendment 23 c)".
 E7's attempt rules, guard and deadline-cut (Note 4) apply unchanged. No file of E7's, E5's, R33's or E10's is edited.
 """
 
+import csv
 import json
 import os
+import shutil
 import sys
 import types
 
@@ -43,6 +52,10 @@ WRAPPER = os.path.join(HERE, "e11_run.py")
 SEED_FAIL = "seed not bound (Amendment 23 c)"
 
 
+class DuplicateRow(RuntimeError):
+    """A second row of a process row's config in a scene's results CSV (Amendment 23 note 1 c)."""
+
+
 def _e5_copy():
     m = types.ModuleType("e5_e11")
     m.__dict__.update(_e5.__dict__)
@@ -53,20 +66,55 @@ def _e5_copy():
 
 
 def estimate_high(ctx, index: int, device: str) -> float:
-    """23 f: 1.5 x (E6's j0_p0 block + E7's arm G row), per scene; x the CPU ratio when the images are on the CPU."""
-    h = es.HIGH_S[ctx.scene]
-    if device == "cpu":
-        h *= base.est.est.cpu_ratio()
-    return h
+    """23 f (note 1 e): 1.5 x (E6's j0_p0 block + E7's arm G row), per scene, on every device (no CPU ratio)."""
+    return es.HIGH_S[ctx.scene]
+
+
+_append_row = base.append_row
+
+
+def append_row(csv_path: str, row: dict) -> None:
+    """E7's ``append_row``; a second row of a process row's config in the scene's CSV is refused (note 1 c)."""
+    cfg = row.get("config", "")
+    if cfg != base.UNCOMPRESSED and os.path.exists(csv_path):
+        with open(csv_path, newline="") as f:
+            dup = [r for r in csv.DictReader(f) if r.get("config") == cfg and r.get("scene") == row.get("scene")]
+        if dup:
+            raise DuplicateRow(f"{row.get('scene')} {cfg}: {os.path.basename(csv_path)} already holds a row of this config "
+                               f"(attempt {dup[0].get('attempt')}, session {dup[0].get('session')}); a second one is "
+                               "refused (Amendment 23 note 1 c)")
+    _append_row(csv_path, row)
+
+
+def bundle_call_logs(ctx, key: str, pr: dict) -> list:
+    """Note 1 d: copy the call log of every attempt of process ``key`` that this run's work directory holds to the output
+    directory (bundled); returns the names copied. A copy that fails is recorded and does not stop the job (the seed
+    check then finds no call log)."""
+    out = []
+    for att in pr.get("attempts", []):
+        k = att.get("attempt")
+        src = es.seed_log_path(os.path.join(ctx.args.work_dir, f"{key}_a{k}_fork.json"))
+        if not os.path.exists(src):
+            continue
+        dst = os.path.join(ctx.args.out_dir, es.call_log_name(ctx.scene, key, k))
+        try:
+            shutil.copyfile(src, dst)
+            out.append(os.path.basename(dst))
+        except OSError as e:
+            ctx.meta.setdefault("deviations", []).append(f"process {key} attempt {k}: its call log was not copied to the "
+                                                         f"output directory ({e}; Amendment 23 note 1 d)")
+    return out
 
 
 def seed_check(ctx, key: str, v: int, attempt: int) -> dict:
-    path = es.seed_log_path(os.path.join(ctx.args.work_dir, f"{key}_a{attempt}_fork.json"))
+    """23 c, note 1 d: the bundled copy of attempt ``attempt``'s call log (the attempt whose rows are kept)."""
+    path = os.path.join(ctx.args.out_dir, es.call_log_name(ctx.scene, key, attempt))
     rec = {"attempt": attempt, "log": os.path.basename(path), "ogc_seed": v}
     if not os.path.exists(path):
         return {**rec, "ok": False, "why": "no call log"}
     try:
-        log = json.load(open(path))
+        with open(path) as f:
+            log = json.load(f)
     except (OSError, ValueError) as e:
         return {**rec, "ok": False, "why": f"unreadable call log: {e}"}
     seeds = [c.get("seed") for c in log.get("calls", [])]
@@ -83,14 +131,19 @@ _process = base.process
 
 def process(ctx, proc, **kw) -> None:
     v = int(proc["ogc_seed"])
+    key = es.process_key(proc)
+    meta, csv_path = ctx.meta, kw["csv_path"]
+    if (meta["processes"].get(key) or {}).get("settled"):
+        return  # note 1 c: settled before this run (an earlier session's, restored): neither checked again nor rerun
     es.CURRENT[0] = v
     try:
-        key = es.process_key(proc)
-        meta, csv_path = ctx.meta, kw["csv_path"]
         for _ in range(2):  # the process, then at most one rerun after a failed seed check (23 c)
-            _process(ctx, proc, **kw)
-            pr = meta["processes"].get(key) or {}
-            pr["ogc_seed"] = v
+            try:
+                _process(ctx, proc, **kw)
+            finally:
+                pr = meta["processes"].get(key) or {}
+                pr["ogc_seed"] = v
+                bundle_call_logs(ctx, key, pr)  # note 1 d: every attempt's call log, kept or not
             if not pr.get("settled") or "final_attempt" not in pr or pr.get("outcome") == "not_run":
                 ctx.save()
                 return
@@ -127,6 +180,7 @@ base.SCENES = es.SCENES
 base.WRAPPER = WRAPPER
 base.e5 = _e5_copy()
 base.estimate_high = estimate_high
+base.append_row = append_row
 base.process = process
 main = base.main
 summarize = base.summarize
