@@ -7,8 +7,8 @@ sections (``s19``, ``s21 secondary 1``) and its ``paper/CLAIMS.md`` rows (``A2``
 ``Am17 b`` so that they cannot be read as CLAIMS rows. For each line:
 
 1. **Numbers.** Every number in the line's text (comments, ``\\label``, ``\\ref``, ``\\cite``, ``\\input`` and
-   ``\\includegraphics`` arguments and lengths removed; a leading sign ignored; thousands separators kept, as FINDINGS
-   prints them) must be in ``ALLOW`` or appear, at the same rounding, as a number in the line's cited sources: the
+   ``\\includegraphics`` arguments and lengths removed; thousands separators kept, as FINDINGS prints them) must be in
+   ``ALLOW`` or appear, at the same rounding and with a matching sign (6), as a number in the line's cited sources: the
    cited FINDINGS sections and CLAIMS rows. A line that cites neither is checked against all of FINDINGS and CLAIMS.
    **Or by rounding, on a line that cites a source** (``rounded_match``): the number equals a more precise cited number
    rounded to the prose number's own decimals, has at least 2 significant digits, and is not ambiguous. The cited
@@ -39,6 +39,15 @@ sections (``s19``, ``s21 secondary 1``) and its ``paper/CLAIMS.md`` rows (``A2``
    Number cells (exactly as printed), besides the line's other sources; such an item stands in for the CLAIMS row of
    rule 3. ``\\code{...}`` spans that are a path with line numbers (``scene/gaussian_model.py:69``) state nothing and
    are not read.
+6. **Signs** (as ``bench/gn/check_claims_numbers.py`` reads CLAIMS). A number written negative in the paper (``$-x$``,
+   ``\\textminus x``, ``{-}x``, a Unicode minus) matches only a negative source number; one written with ``+`` only a
+   non-negative one; an unsigned number states a magnitude and matches either sign. A ``-`` or ``+`` is a sign only when
+   it stands right before the digits and is not itself preceded by a letter, a digit or ``.``, ``,``, ``)``, ``]``,
+   ``}``, ``-``, ``+`` or a plus-minus: so an en-dash range (``2.75--3.86``), a hyphen (``Llama-2``), a binary minus
+   after a closing brace and ``+-``, ``\\pm`` or ``\\mp`` are not signs. Source numbers (FINDINGS, CLAIMS, QUOTES and,
+   on a design line, amendment items) are read with their signs by the same rule. A signed number that would match a
+   source number of the other sign fails as a **sign mismatch**, naming the paper's value and the source's.
+   ``ALLOW``'s constants pass whatever their sign (``$j = -1$``).
 
 Every ``*.tex`` file in ``paper/tex/`` is read as its own file, so a file brought in by ``\\input`` (Section 5.2's
 ``sec5_2_e7design.tex``) is checked, and each failure names that file and its own line number; the ``\\input`` line
@@ -123,6 +132,51 @@ def numbers(text):
     return NUM.findall(text)
 
 
+# rule 6: LaTeX's sign spellings as single characters (\textminus and {-} a minus, {+} a plus, \pm and \mp plus-minus)
+SIGN_TEX = [(re.compile(r"\\textminus(?:\{\})?\s*"), "\u2212"), (re.compile(r"\{-\}"), "\u2212"),
+            (re.compile(r"\{\+\}"), "+"), (re.compile(r"\\pm(?![A-Za-z])\s*"), "\u00b1"),
+            (re.compile(r"\\mp(?![A-Za-z])\s*"), "\u2213")]
+NOT_BEFORE_SIGN = set("._,)]}-+\u00b1\u2213")
+
+
+def sign_before(text, i):
+    """Rule 6: '-' or '+' when a sign is written right before position ``i`` of ``text``, else ''."""
+    if i == 0:
+        return ""
+    c = text[i - 1]
+    if c == "\u2212":
+        return "-"
+    if c in "-+":
+        prev = text[i - 2] if i > 1 else ""
+        return "" if (prev.isalnum() or prev in NOT_BEFORE_SIGN) else c
+    return ""
+
+
+def signed_numbers(text):
+    """Rule 6: (sign, number) for every number of ``text``, sign '-', '+' or ''."""
+    for rx, rep in SIGN_TEX:
+        text = rx.sub(rep, text)
+    return [(sign_before(text, m.start()), m.group(0)) for m in NUM.finditer(text)]
+
+
+def merged(*maps):
+    """The union of {number: signs} maps."""
+    out = {}
+    for d in maps:
+        for k, v in d.items():
+            out.setdefault(k, set()).update(v)
+    return out
+
+
+def compatible(sign, signs):
+    """Rule 6: may a source number written with any of ``signs`` verify a paper number written with ``sign``?"""
+    if sign == "-":
+        return "-" in signs
+    if sign == "+":
+        return bool(set(signs) - {"-"})
+    return bool(signs)
+
+
 def _dec(x):
     return decimal.Decimal(x.replace(",", ""))
 
@@ -146,11 +200,13 @@ def rounds_to(src, x):
     return _dec(x) in (_dec(src).quantize(q, decimal.ROUND_HALF_UP), _dec(src).quantize(q, decimal.ROUND_HALF_EVEN))
 
 
-def rounded_match(x, tiers):
-    """Match ``x`` by rounding against ``tiers`` (token sets, the cited rows first, then the cited sections): the first
-    tier holding a candidate decides. Returns ("ok", [source]), ("ambiguous", [sources]), ("few", []) or (None, [])."""
+def rounded_match(x, tiers, sign=""):
+    """Match ``x`` (written with ``sign``) by rounding against ``tiers`` ({number: signs} maps, the cited rows first,
+    then the cited sections), only source numbers of a compatible sign (rule 6) counting: the first tier holding a
+    candidate decides. Returns ("ok", [source]), ("ambiguous", [sources]), ("few", []) or (None, [])."""
     for tier in tiers:
-        found = sorted((s for s in tier if rounds_to(s, x)), key=_decimals, reverse=True)
+        found = sorted((s for s, sg in tier.items() if compatible(sign, sg) and rounds_to(s, x)), key=_decimals,
+                       reverse=True)
         if not found:
             continue
         if significant(x) < 2:
@@ -214,13 +270,16 @@ def cited_items(comment):
 
 
 def quotes():
-    """``paper/QUOTES.md``'s Number cells by bib key (rule 5); the other columns are never sources."""
+    """``paper/QUOTES.md``'s Number cells by bib key (rule 5), as {number: signs} (rule 6); the other columns are never
+    sources."""
     out = {}
     if not os.path.exists(QUOTES):
         return out
     for m in re.finditer(r"^\| ([A-Za-z][\w-]*) \| ([^|]+?) \|", read(QUOTES), re.M):
         if m.group(1) != "Key":
-            out.setdefault(m.group(1), set()).update(numbers(m.group(2)))
+            d = out.setdefault(m.group(1), {})
+            for s, x in signed_numbers(m.group(2)):
+                d.setdefault(x, set()).add(s)
     return out
 
 
@@ -235,14 +294,23 @@ def counts(text):
 
 
 def tokens(text):
-    # FINDINGS and CLAIMS write ratios as "2.49x"; read them as the number
-    return set(numbers(re.sub(r"(\d)x\b", r"\1 x", text)))
+    """A source's numbers as {number: signs} (rule 6); FINDINGS and CLAIMS write ratios as "2.49x", read as the
+    number."""
+    out = {}
+    for s, x in signed_numbers(re.sub(r"(\d)x\b", r"\1 x", text)):
+        out.setdefault(x, set()).add(s)
+    return out
+
+
+def written(tier_or_pool, xs):
+    """The source values of ``xs`` as written, with their signs ("-0.0201", "0.0201")."""
+    return sorted({f"{s}{x}" for x in xs for s in tier_or_pool.get(x, ())})
 
 
 def run(tex_dir=HERE):
     f_all, sec_text, c_all, rows = sources()
     items = amendment_items()
-    all_tokens = tokens(f_all) | tokens(c_all)
+    all_tokens = merged(tokens(f_all), tokens(c_all))
     qs = quotes()
     bib_keys = set(re.findall(r"@\w+\{([^,\s]+),", read(BIB))) if os.path.exists(BIB) else set()
     fails, n_numbers, n_lines, n_result, n_rounded = [], 0, 0, 0, 0
@@ -262,7 +330,7 @@ def run(tex_dir=HERE):
                     fails.append(f"{name}:{i}: cites quoted {k}, which has no row in paper/QUOTES.md")
                 if k not in bib_keys:
                     fails.append(f"{name}:{i}: cites quoted {k}, which is not a references.bib entry")
-            quoted = set().union(*[qs.get(k, set()) for k in qkeys], set())
+            quoted = merged(*[qs.get(k, {}) for k in qkeys])
             for x in ambiguous:
                 fails.append(f"{name}:{i}: '{x}' in the comment is not a citation item; write it as its own "
                              f"';'-separated item, or reword (ambiguous ID)")
@@ -289,16 +357,12 @@ def run(tex_dir=HERE):
             for s in secs:
                 if s not in sec_text:
                     fails.append(f"{name}:{i}: cites FINDINGS section {s}, which does not exist")
-            cited = set()
-            for s in secs:
-                cited |= tokens(sec_text.get(s, ""))
-            for cid in ids:
-                cited |= tokens(rows.get(cid, ""))
+            cited = merged(*[tokens(sec_text.get(s, "")) for s in secs], *[tokens(rows.get(c, "")) for c in ids])
             if design:
                 pool, src = tokens(" ".join(am_text)), " ".join(am_text)
                 where = f"its cited amendment items {am_names}"
             else:  # amendment items are not sources here
-                pool = (cited if (secs or ids) else (set() if qkeys else all_tokens)) | quoted
+                pool = merged(cited if (secs or ids) else ({} if qkeys else all_tokens), quoted)
                 src = " ".join([sec_text.get(s, "") for s in secs] + [rows.get(c, "") for c in ids]) if (secs or ids) \
                     else f_all + " " + c_all
                 where = "its cited sources " + ", ".join([f"s{s}" for s in secs] + ids + [f"quoted {k}" for k in qkeys]) \
@@ -309,23 +373,30 @@ def run(tex_dir=HERE):
                 n_numbers += 1
                 if (k, n) not in src_counts:
                     fails.append(f"{name}:{i}: the count {k} of {n} is not in {where}")
-            checked = [x for x in numbers(text) if x not in ALLOW]
-            tiers = [] if design else [t for t in (set().union(*[tokens(rows.get(c, "")) for c in ids], set()),
-                                                   set().union(*[tokens(sec_text.get(s, "")) for s in secs], set())) if t]
-            for x in checked:
+            checked = [(sg, x) for sg, x in signed_numbers(text) if x not in ALLOW]
+            tiers = [] if design else [t for t in (merged(*[tokens(rows.get(c, "")) for c in ids]),
+                                                   merged(*[tokens(sec_text.get(s, "")) for s in secs])) if t]
+            for sg, x in checked:
                 n_numbers += 1
-                if x in pool:
+                if x in pool and compatible(sg, pool[x]):
                     continue
-                status, src_nums = rounded_match(x, tiers)
+                status, src_nums = rounded_match(x, tiers, sg)
                 if status == "ok":
                     n_rounded += 1
                 elif status == "ambiguous":
-                    fails.append(f"{name}:{i}: {x} is ambiguous: {', '.join(src_nums)} in {where} all round to it")
+                    fails.append(f"{name}:{i}: {sg}{x} is ambiguous: {', '.join(src_nums)} in {where} all round to it")
                 elif status == "few":
-                    fails.append(f"{name}:{i}: {x} is not in {where}, and has too few significant digits to match "
+                    fails.append(f"{name}:{i}: {sg}{x} is not in {where}, and has too few significant digits to match "
                                  f"{src_nums[0]} by rounding")
                 else:
-                    fails.append(f"{name}:{i}: {x} is not in {where}")
+                    other = [x] if x in pool else [s for s in rounded_match(x, tiers)[1]]  # its magnitude, either sign
+                    if sg and other:
+                        srcs = written(pool, other) if x in pool else sorted(
+                            {v for t in tiers for v in written(t, other)})
+                        fails.append(f"{name}:{i}: sign mismatch: the paper writes {sg}{x}, {where} hold "
+                                     f"{', '.join(srcs)}")
+                    else:
+                        fails.append(f"{name}:{i}: {sg}{x} is not in {where}")
             if (checked or line_counts or RESULT_WORDS.search(text)) and not design:
                 n_result += 1
                 if not ids and ams and not secs:

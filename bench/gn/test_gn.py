@@ -10810,3 +10810,50 @@ def test_e11_analysis_names_and_registered_decisions():
     with pytest.raises(ValueError):
         e11._target("E9 something")
     assert "**FROZEN.**" in e11.__doc__ and "dated note" in e11.__doc__
+
+
+def test_paper_tex_signs_rule_6(tmp_path):
+    """paper/tex/check_tex.py rule 6 (signs, as check_claims_numbers reads CLAIMS): $-x$, \\textminus, {-} and a Unicode
+    minus are negative, +x is positive, and an en-dash range, a hyphen, a binary minus after a brace, +-, \\pm and \\mp
+    are not signs. A signed number matches only a source number of a compatible sign; an unsigned one is a magnitude.
+    The committed paper passes; planted flips fail as sign mismatches naming both values: Section 5.3's -0.0201 written
+    +0.0201, and Section 5.4's +0.000612 written -0.000612; -0.0201 written with \\textminus or a Unicode minus, or
+    unsigned (a magnitude), passes."""
+    import importlib.util
+    import shutil
+
+    repo = os.path.dirname(os.path.dirname(HERE))
+    tex = os.path.join(repo, "paper", "tex")
+    if not os.path.isfile(os.path.join(tex, "check_tex.py")):
+        pytest.skip("paper/tex/ not present")
+    spec = importlib.util.spec_from_file_location("check_tex", os.path.join(tex, "check_tex.py"))
+    ct = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(ct)
+    sn = ct.signed_numbers
+    assert sn("$-0.0201$") == [("-", "0.0201")] and sn("$+0.000612$") == [("+", "0.000612")]
+    assert sn("$[-0.0332, -0.00694]$") == [("-", "0.0332"), ("-", "0.00694")] and sn("(+0.01)") == [("+", "0.01")]
+    assert sn("2.75--3.86") == [("", "2.75"), ("", "3.86")] and sn("2.75-3.86") == [("", "2.75"), ("", "3.86")]
+    assert sn("$\\pm 0.07$") == sn("$\\pm0.07$") == sn("+-0.07") == sn("$\\mp 0.07$") == [("", "0.07")]
+    assert sn("\\textminus 0.02") == sn("\\textminus{}0.02") == sn("${-}0.02$") == sn("−0.02") == [("-", "0.02")]
+    assert sn("${+}0.3$") == [("+", "0.3")] and sn("Llama-2") == [("", "2")] and sn("$j = -1$") == [("-", "1")]
+    assert sn("$x_{1}-1.5$") == [("", "1"), ("", "1.5")]
+    assert ct.compatible("-", {"-"}) and not ct.compatible("-", {"", "+"}) and ct.compatible("+", {""})
+    assert not ct.compatible("+", {"-"}) and ct.compatible("", {"-"}) and not ct.compatible("", set())
+    assert ct.run()["fails"] == []
+    for name in os.listdir(tex):
+        if name.endswith(".tex"):
+            shutil.copy(os.path.join(tex, name), tmp_path / name)
+    for fn, old, new, want in (
+            ("sec5_3_e7results.tex", "$\\bar\\Delta = -0.0201$", "$\\bar\\Delta = +0.0201$",
+             "sec5_3_e7results.tex:8: sign mismatch: the paper writes +0.0201, its cited sources s26, H1 hold -0.020086807"),
+            ("sec5_4_perceptual.tex", "$+0.000612$", "$-0.000612$",
+             "sec5_4_perceptual.tex:22: sign mismatch: the paper writes -0.000612, its cited sources s27, H15 hold "
+             "+0.000612"),
+            ("sec5_3_e7results.tex", "$\\bar\\Delta = -0.0201$", "$\\bar\\Delta = \\textminus 0.0201$", None),
+            ("sec5_3_e7results.tex", "$\\bar\\Delta = -0.0201$", "$\\bar\\Delta = −0.0201$", None),
+            ("sec5_3_e7results.tex", "$\\bar\\Delta = -0.0201$", "$\\bar\\Delta = 0.0201$", None)):
+        src = (tmp_path / fn).read_text(encoding="utf-8")
+        assert src.count(old) == 1, (fn, old)
+        (tmp_path / fn).write_text(src.replace(old, new), encoding="utf-8")
+        assert ct.run(str(tmp_path))["fails"] == ([want] if want else []), (fn, new)
+        (tmp_path / fn).write_text(src, encoding="utf-8")
