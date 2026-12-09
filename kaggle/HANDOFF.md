@@ -152,8 +152,13 @@ three local-only tasks while S1 runs ("Dace's review of the E11 build").
 **E11 before S1 (2026-12-07 to 12-09):** the pre-flight found three faults; **Amendment 23 notes 1-3** (`54b9fc81`,
 `9784195c`, `cfa95718`); **the pin `498c2fe2`** (the fixes; both dry runs passed alone); the notebooks with the pin
 (`9de115cd`); pushed through this entry's commit ("E11 before S1", with S1's run sheet).
-**Next action: Dace runs E11 S1 per "E11 before S1" (no push while it runs); while it runs, the local steps (a)-(e)
-listed there; open: E9 items 1-3. Run nothing heavy alongside a gate.**
+**While E11 S1 runs (2026-12-10), local commits only:** (a) E11's analysis checker `58396544` (`bench/gn/e11.py`, frozen:
+changed only through a dated note); (b) check_tex sign-aware `4bec833a` (0 sign mismatches); (c) one unsigned CLAIMS
+number matched only by negative sources (E13's 25.9); (d) the allowlist `1127c59e`; (e) this HANDOFF ("While E11 S1
+runs").
+**Next action: Dace says when S1 has ended; then push (ancestor check, fast-forward), ingest S1's bundle (data only,
+`kaggle/gn_e11/S1/`), run `bench/gn/e11.py`'s mechanics, and S2 only if a process was deferred; open: E9 items 1-3. Run
+nothing heavy alongside a gate.**
 
 ## Context and rules
 
@@ -7954,6 +7959,51 @@ between-GPU variation. Wherever f.1, or f.2's sigma' built on it, is used (FINDI
 
 **Scratch** (Dace's to delete): `F:\e11_preflight\` (the pre-flight files, the trace hook and its log, the drafts, the
 commit messages, `make_note2.py`).
+
+### While E11 S1 runs (2026-12-10): the analysis checker, check_tex's signs, the unsigned CLAIMS numbers, the allowlist (local commits only)
+
+Dace started E11 S1 on 2026-12-10 (the start time was not given). The steps below are local commits only, through
+`kaggle/gated_commit.py`, each passing its gate on its first try; **nothing is pushed until Dace says S1 has ended**
+(the fork stays at `af71fe02`).
+
+- **(a) `58396544`, `bench/gn/e11.py`: E11's analysis checker** (gate 294 passed, 0 skipped). It was committed before
+  any E11 bundle reached this machine and is **frozen**: from then on it changes only through a dated note of Amendment
+  23 that names the change, and its header says so.
+  - It computes 23 e 1-6, note 1 f.1 (C3DGS's spread, labelled same-session, same-lane rerun noise only), note 1 f.2
+    (sigma', read "below" / "not below" for U and R, labelled secondary, deciding nothing; none for sigma_D or
+    sigma_eq) and the n_s >= 5 rule (23 f) per quantity, each quantity over its own complete scenes.
+  - It reads note 3 a's failed processes and S2-carried scenes; a carried copy that changed a row, or a config twice
+    in a copy, is a `BundleError`.
+  - It lists the mechanics, without repairing them: the seed record, the kept attempt's rows, arm G's guard.
+  - Tests, on synthetic inputs only: `test_e11_analysis_quantities_readings_and_descriptive`,
+    `test_e11_analysis_n_s_rule_failed_processes_and_exclusions`, `test_e11_analysis_s2_carried_scene_and_bundle_rules`,
+    `test_e11_analysis_mechanics_problems`, `test_e11_analysis_names_and_registered_decisions`.
+  - After the ingest: `python bench/gn/e11.py kaggle/gn_e11 --out <a path outside the bundles>/e11_analysis.json`.
+- **(b) `4bec833a`, `paper/tex/check_tex.py` sign-aware (rule 6)** (gate 295 passed).
+  - On the committed paper it finds **0 sign mismatches**: 313 numbers, the same as before; of the checked numbers,
+    29 are written negative, 54 with `+` and 208 unsigned.
+  - The rule follows the CLAIMS test: `-` matches only negative sources and `+` only non-negative ones, and an unsigned
+    number is a magnitude, so a dropped minus still passes. En-dash ranges, hyphens, `+-`, `\pm` and `\mp` are not
+    signs.
+  - `test_paper_tex_signs_rule_6` plants two flips. Section 5.3's -0.0201 written +0.0201 fails as a sign mismatch
+    against the source's -0.020086807; Section 5.4's +0.000612 written -0.000612 fails against +0.000612.
+- **(c) The unsigned CLAIMS numbers whose only matching sources are negative** (report only, no rule change): **1** of
+  the 596 unsigned numbers checked. It is **E13's 25.9** ("OGC's `features_rest` compresses 25.9% to 10.0% smaller"),
+  where s20 prints -25.9%; the direction is in the words.
+- **(d) `1127c59e`, `bench/gn/check_claims_numbers.py`'s allowlist** (gate 295 passed).
+  - Removed, as their rows' citations verify them: E12's 18 and 1 (Am18's text) and C2's 1063 (s6, s7, summary).
+  - Kept: E7's 2.10, torch's version, which s14 prints only inside "2.10.0", where no number is read.
+  - The test now also asserts that no entry is one its row's citations verify. The check passes: 99 rows, 739
+    numbers, 0 failures.
+- **(e)** This entry, a local commit.
+
+**Next (Dace):** report when S1 has ended.
+1. Push the local commits (from `58396544` on), after the ancestor check, fast-forward only.
+2. Ingest S1's bundle as data only (`kaggle/gn_e11/S1/`, EOL-exact, through `gated_commit.py`). At the ingest the
+   bundled call logs are the seed record (note 1 d); `bench/gn/e11.py`'s mechanics list must be empty, or report it.
+3. If a process was deferred or deadline-cut, run S2 per "E11 before S1".
+
+The analysis is read only after the bundle is ingested; the FINDINGS section gets its own checker (23 e).
 
 ### E7 blind dry run on the real bundles (2026-10-26; no code change, no commit of outputs)
 
