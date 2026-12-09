@@ -21,7 +21,8 @@ sign. Thousands separators are ignored; a trailing ``%`` or ``x`` is not part of
 Small integers pass trivially (nearly every section holds 0-10), so for them this check says little: counts ("6 of 7",
 "5 needed") are verified by the section checkers (``check_s##.py``), not here. Identifiers that are not values (a
 version, a PR number, an amendment or section number written without its citation form) are in ``ALLOW``, one reason
-each.
+each, and only those the row's citations cannot verify: on 2026-12-10 E12's 18 and 1 and C2's 1063, which their rows'
+citations already verify, were removed, and the gate test keeps it so.
 """
 
 from __future__ import annotations
@@ -45,9 +46,6 @@ STRIP = [
 
 # (row, number as CLAIMS writes it): why it is no value to verify
 ALLOW = {
-    ("E12", "18"): "the amendment number in 'PREREG Amendment 18 c', the row's provenance source",
-    ("E12", "1"): "a section number, 'kaggle/RELATED_WORK_OGC.md' section 1 (the licence version 1.0.0 is not read as a number)",
-    ("C2", "1063"): "the upstream PR's number (nerfstudio-project/gsplat#1063), in s7 'Open items'",
     ("E7", "2.10"): "torch's version on Kaggle's T4 image, 2.10.0+cu128 (s14's session table)",
 }
 

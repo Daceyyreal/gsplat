@@ -4111,6 +4111,11 @@ def test_claims_numbers_in_their_cited_sources():
     rows = dict(cn.rows(claims))
     for (rid, tok), why in cn.ALLOW.items():  # every allowlist entry is used, and says why
         assert why and (None, tok) in {(None, v) for s, v in cn.numbers(rows[rid])}, (rid, tok)
+    secs, front = cn.findings_parts()
+    amends = cn.prereg_amendments()
+    for rid, tok in cn.ALLOW:  # and only an identifier its row's citations cannot verify stays (2026-12-10)
+        src, names = cn.cited_text(rows[rid], secs, front, amends)
+        assert not (names and cn.matches("", tok, cn.numbers(src))), (rid, tok)
 
     def plant(old, new):
         assert claims.count(old) == 1, old
