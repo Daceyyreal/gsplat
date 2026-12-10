@@ -156,9 +156,11 @@ three local-only tasks while S1 runs ("Dace's review of the E11 build").
 changed only through a dated note); (b) check_tex sign-aware `4bec833a` (0 sign mismatches); (c) one unsigned CLAIMS
 number matched only by negative sources (E13's 25.9); (d) the allowlist `1127c59e`; (e) this HANDOFF ("While E11 S1
 runs").
-**Next action: Dace says when S1 has ended; then push (ancestor check, fast-forward), ingest S1's bundle (data only,
-`kaggle/gn_e11/S1/`), run `bench/gn/e11.py`'s mechanics, and S2 only if a process was deferred; open: E9 items 1-3. Run
-nothing heavy alongside a gate.**
+**E11 S1 ended (2026-12-10):** pushed `af71fe02..6d44ad85` and then this wrap-up; `E11_bundle_S1.zip` is on this
+machine, not opened and not hash-verified ("Wrap-up after E11 S1").
+**Next action: Dace's prompt after /clear carries the full step list: the E11 mechanics checker first, committed before
+the bundle is opened; then the bundle (verify, check); then Dace's findings (a) and (b), to confirm or refute; no S2
+until (b) is settled; open: E9 items 1-3. Run nothing heavy alongside a gate; no push while a Kaggle session runs.**
 
 ## Context and rules
 
@@ -8004,6 +8006,59 @@ Dace started E11 S1 on 2026-12-10 (the start time was not given). The steps belo
 3. If a process was deferred or deadline-cut, run S2 per "E11 before S1".
 
 The analysis is read only after the bundle is ingested; the FINDINGS section gets its own checker (23 e).
+
+### Wrap-up after E11 S1 (2026-12-10): S1 ended, the bundle not opened, Dace's two findings open, the next session's order
+
+Recorded before /clear. Qualitative only: the only values below are the bundle facts Dace gave, each marked **to
+verify** or **to confirm**.
+
+- **Pushed** `af71fe02..6d44ad85` on 2026-12-10, after S1 ended (ancestor check against the live fork head;
+  fast-forward):
+  - `58396544`: E11's analysis checker, frozen;
+  - `4bec833a`: check_tex made sign-aware;
+  - `1127c59e`: the allowlist cleanup;
+  - `6d44ad85`: HANDOFF "While E11 S1 runs".
+
+  This entry's commit was pushed the same way.
+- **E11 S1 has ended** (Dace, 2026-12-10). `E11_bundle_S1.zip` is on this machine; its path is in Dace's next prompt.
+  Claude has **not opened it and not hash-verified it**.
+  - Dace's hash, **to verify**: sha256 `03faa2531839b3e35fce5d644ef185bdb804b63980c47b18b81fdcc3b7fe7ad1`, 433,090 bytes.
+  - Per Dace's reading, **to confirm**: S1 left kitchen partly done, and room and drjohnson not started.
+- **Dace's two review findings, to confirm or refute** (not read here):
+  - **(a)** GPU 1 sat idle because the notebook's Note 2 C11 RAM threshold (`NOTE1_SESSION_RAM`, E7's exact VM total)
+    tripped, so step 5 ran one scene at a time.
+  - **(b)** S2's carry-over skips a scene with no restored meta, so room and drjohnson would never run.
+
+  Where to look (pointers only, not readings): the lanes cell (step 5) of `kaggle/gn_e11_bench_S1.ipynb` and `S2`,
+  made by `kaggle/build_gn_e11_bench.py` from E7's (and so E5's) cells. There, `SEQUENTIAL` compares the VM's RAM
+  with `NOTE1_SESSION_RAM`, and `carried_scenes` reads each scene's restored `gn5_meta_<scene>.json`.
+- **The next session, in order** (Dace's prompt after /clear carries the full step list):
+  1. The E11 mechanics checker, committed **before** the bundle is opened, with its provenance note.
+     `bench/gn/e11.py` (`58396544`) is frozen and changes only through a dated note, so the checker leaves it
+     unchanged.
+  2. Open the bundle, verify it against Dace's hash and size, and run the checker.
+  3. Dace's findings (a) and (b): confirm or refute each.
+  4. If (b) holds:
+     - note 4, alone;
+     - a fix to the builder and the S2 notebook only (the job's pin `498c2fe2` unchanged; S1's notebook untouched);
+     - a dry run of the never-started case;
+     - note 5, alone.
+  5. Then:
+     - ingest S1 (data only, `kaggle/gn_e11/S1/`, EOL-exact, through `gated_commit.py`);
+     - a FINDINGS mechanics note, alone;
+     - HANDOFF;
+     - push;
+     - S2's run sheet.
+  - **Do not start S2 until (b) is settled.**
+- **A process gotcha found this session:** the Bash tool halves `\\` inside heredocs. A file that holds backslashes
+  (LaTeX strings, Windows paths, regexes) is written with the Write tool, or by a script reading a file, never through
+  a heredoc. Note 3's committed text was checked and is intact.
+- **Scratch for Dace to delete:**
+  - `F:\e11_preflight\`: the pre-flight files, the trace hook and its log, the drafts, the commit messages and the
+    check scripts;
+  - the session scratchpad on C: (the pre-flight copies; small).
+
+  The trace worktree (`F:\e11_trace_wt`) is already removed.
 
 ### E7 blind dry run on the real bundles (2026-10-26; no code change, no commit of outputs)
 
