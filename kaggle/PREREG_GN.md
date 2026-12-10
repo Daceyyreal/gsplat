@@ -5570,3 +5570,20 @@ note 1 b's list for the builder and S2's notebook, with their new blob ids.
 
 **(iv) S2 stays one lane**, as `kaggle/e11_sessions.json` at the pin plans it (`"S2": {"lanes": [[]]}`): the carried
 scenes run one after another on GPU 0.
+
+### Amendment 23 note 6 (2026-12-11, after note 5's code, before any E11 S2 run): the changed files' blobs
+
+Recorded as note 1 b requires, for the two files note 5 (iii) changes, from `git ls-files -s` at `df95b065`, not by
+hand. Nothing else in note 2 changes: the pin `498c2fe2e7e2c984eecbc5f61a57c4f7f2265ed8`, the wheel key's inputs, the
+expected GPU (2x Tesla T4), and the other 57 files of note 2's list with their blobs.
+
+- `kaggle/build_gn_e11_bench.py`: `db9003b2dbab4750856cf2b0eca147e3c52a3607` at the pin (note 2), now
+  `69e1ac25a675192491f8bf1cae62e7448552646f` (`df95b065`).
+- `kaggle/gn_e11_bench_S2.ipynb`: `6a2f6bbed4f69e5c6a6e3ae816e1312f8526a1f3` (note 2), now
+  `3a7dc896a55ba65abe54d68a97023cce84302b9d` (`df95b065`), the builder's output at the pin, still holding
+  `PIN = "498c2fe2e7e2c984eecbc5f61a57c4f7f2265ed8"`. Kaggle imports S2 from `df95b065`.
+- `kaggle/gn_e11_bench_S1.ipynb`: unchanged, `f67a2f0045bd3d7c613f90f22efccba363a302ec`, the notebook S1 ran.
+
+The job code S2 runs is the pin's (note 1 a): S2's step 3 checks out `498c2fe2`, so the job, the wrapper, the scene
+module and their imports are note 2's files at their blobs. The builder is not loaded at run time, and the notebook is
+what Kaggle imports.
