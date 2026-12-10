@@ -15,8 +15,10 @@ appear in a source the row cites:
 
 A number matches a source number when it is equal, or when the source number rounded (half up or half even) to the
 decimals the CLAIMS number prints is equal. **Signs:** a number CLAIMS writes with ``-`` matches only a negative source
-number, and one written with ``+`` only a non-negative one; an unsigned number states a magnitude and matches either
-sign. Thousands separators are ignored; a trailing ``%`` or ``x`` is not part of the number.
+number, and one written with ``+`` or unsigned only a non-negative one (from 2026-12-11, Dace: an unsigned number had
+matched either sign, so a dropped minus passed). An unsigned number whose sign the row's words carry instead ("25.9%
+smaller") is in ``MAGNITUDE``, one reason each, and matches either sign; only an entry that needs it stays. Thousands
+separators are ignored; a trailing ``%`` or ``x`` is not part of the number.
 
 Small integers pass trivially (nearly every section holds 0-10), so for them this check says little: counts ("6 of 7",
 "5 needed") are verified by the section checkers (``check_s##.py``), not here. Identifiers that are not values (a
@@ -47,6 +49,11 @@ STRIP = [
 # (row, number as CLAIMS writes it): why it is no value to verify
 ALLOW = {
     ("E7", "2.10"): "torch's version on Kaggle's T4 image, 2.10.0+cu128 (s14's session table)",
+}
+
+# (row, unsigned number as CLAIMS writes it): why the row's words carry its sign, so it may match a negative source
+MAGNITUDE = {
+    ("E13", "25.9"): "\"compresses 25.9% to 10.0% smaller\": the word \"smaller\" carries the sign (s20 prints -25.9%)",
 }
 
 
@@ -107,14 +114,15 @@ def _places(v):
     return len(v.split(".")[1]) if "." in v else 0
 
 
-def matches(sign, val, pool):
-    """``pool``: (sign, value) pairs of the cited sources."""
+def matches(sign, val, pool, magnitude=False):
+    """``pool``: (sign, value) pairs of the cited sources. ``-`` matches a negative source number only; ``+`` and
+    unsigned a non-negative one only; ``magnitude`` (an unsigned ``MAGNITUDE`` entry) either sign."""
     want = _dec(val)
     places = _places(val)
     for s, v in pool:
         if sign == "-" and s != "-":
             continue
-        if sign == "+" and s == "-":
+        if sign != "-" and s == "-" and not (magnitude and sign == ""):
             continue
         got = _dec(v)
         if got == want:
@@ -157,7 +165,7 @@ def run(claims_text=None, findings_text=None, prereg_text=None):
                 continue
             if not names:
                 fails.append(f"{rid}: {sign}{val}: the row cites no FINDINGS section, summary or amendment")
-            elif not matches(sign, val, pool):
+            elif not matches(sign, val, pool, magnitude=not sign and (rid, val) in MAGNITUDE):
                 fails.append(f"{rid}: {sign}{val} is not in its cited sources {', '.join(names)}")
     return {"fails": fails, "n_numbers": n, "n_rows": len(rs)}
 

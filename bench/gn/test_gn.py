@@ -4100,9 +4100,11 @@ def test_claims_numbers_in_their_cited_sources():
     """bench/gn/check_claims_numbers.py (2026-12-05, from the report-only audit in audits/claims_numbers_20261205/):
     every number in every CLAIMS row of groups A-H is, sign included, in a FINDINGS section, the summary or a PREREG
     amendment the row cites, exactly or as the cited value rounded to the decimals CLAIMS prints; identifiers are in an
-    allowlist with a reason each. Small integers pass trivially; counts are verified by the section checkers. It passes
-    on the committed CLAIMS and fails on a planted wrong digit, a flipped sign and a number from an uncited section;
-    the summary citation is read (C1's -0.10% needs it)."""
+    allowlist with a reason each. Small integers pass trivially; counts are verified by the section checkers. From
+    2026-12-11 an unsigned number matches only a non-negative source, unless its row's words carry its sign (MAGNITUDE,
+    a reason each, every entry used and needed; today E13's 25.9, "25.9% smaller"). It passes on the committed CLAIMS
+    and fails on a planted wrong digit, a flipped sign, a dropped minus and a number from an uncited section; the
+    summary citation is read (C1's -0.10% needs it)."""
     import check_claims_numbers as cn
 
     res = cn.run()
@@ -4116,6 +4118,18 @@ def test_claims_numbers_in_their_cited_sources():
     for rid, tok in cn.ALLOW:  # and only an identifier its row's citations cannot verify stays (2026-12-10)
         src, names = cn.cited_text(rows[rid], secs, front, amends)
         assert not (names and cn.matches("", tok, cn.numbers(src))), (rid, tok)
+    assert cn.MAGNITUDE  # 2026-12-11: E13's 25.9 is the one unsigned number only a negative source matches
+    for (rid, tok), why in cn.MAGNITUDE.items():  # each entry used (unsigned in its row), says why, and is needed
+        src, names = cn.cited_text(rows[rid], secs, front, amends)
+        pool = cn.numbers(src)
+        assert why and ("", tok) in cn.numbers(rows[rid]), (rid, tok)
+        assert names and not cn.matches("", tok, pool) and cn.matches("", tok, pool, magnitude=True), (rid, tok)
+    saved = dict(cn.MAGNITUDE)
+    try:  # without its entry, E13's 25.9 fails: the stricter rule reaches it
+        cn.MAGNITUDE.clear()
+        assert cn.run()["fails"] == ["E13: 25.9 is not in its cited sources s20, Am18"]
+    finally:
+        cn.MAGNITUDE.update(saved)
 
     def plant(old, new):
         assert claims.count(old) == 1, old
@@ -4127,6 +4141,9 @@ def test_claims_numbers_in_their_cited_sources():
     # a flipped sign (s23 b prints -0.042281; the magnitude alone would pass)
     bad = plant("(-0.0262; -0.0423 with j = 0 seed 1)", "(-0.0262; +0.0423 with j = 0 seed 1)")
     assert bad == ["G2: +0.0423 is not in its cited sources s23"], bad
+    # a dropped minus (2026-12-11): unsigned, 0.0423 must match a non-negative source, and s23 has none
+    bad = plant("(-0.0262; -0.0423 with j = 0 seed 1)", "(-0.0262; 0.0423 with j = 0 seed 1)")
+    assert bad == ["G2: 0.0423 is not in its cited sources s23"], bad
     # a number from an uncited section: 0.006479600 is E5's 2 x SE_noise, in section 19 only
     secs, front = cn.findings_parts()
     assert [k for k, v in secs.items() if "0.006479600" in v] == ["19"] and "0.006479600" not in front
@@ -4137,7 +4154,9 @@ def test_claims_numbers_in_their_cited_sources():
     assert any(b.startswith("C1: -0.10 is not in its cited sources s5") for b in bad), bad
     # the matcher: rounding to the printed decimals, the sign rules, sentence-final numbers
     assert cn.matches("-", "0.0423", [("-", "0.042281")]) and not cn.matches("+", "0.0423", [("-", "0.042281")])
-    assert cn.matches("", "0.0423", [("-", "0.042281")]) and not cn.matches("-", "0.0423", [("", "0.042281")])
+    assert not cn.matches("", "0.0423", [("-", "0.042281")]) and not cn.matches("-", "0.0423", [("", "0.042281")])
+    assert cn.matches("", "0.0423", [("-", "0.042281")], magnitude=True) and cn.matches("", "0.0423", [("", "0.042281")])
+    assert cn.matches("", "0.0423", [("+", "0.042281")]) and not cn.matches("-", "0.0423", [("+", "0.042281")])
     assert cn.matches("", "77.7", [("", "77.66")]) and not cn.matches("", "77.6", [("", "77.66")])
     assert cn.numbers("t = 6.16. And 1,063 runs; -0.10%") == [("", "6.16"), ("", "1,063"), ("-", "0.10")]
 
