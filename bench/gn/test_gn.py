@@ -10817,6 +10817,390 @@ def test_e11_analysis_names_and_registered_decisions():
     assert "**FROZEN.**" in e11.__doc__ and "dated note" in e11.__doc__
 
 
+# ------------------------------------------------------ E11's mechanics (bench/gn/e11_mechanics.py), synthetic inputs only
+_E11M_T0 = 1797000000.0  # a synthetic notebook start (epoch seconds, UTC)
+_E11M_S1 = [[("bonsai", 7000.0, ("done",) * 3), ("counter", 7200.0, ("done",) * 3), ("truck", 5600.0, ("done",) * 3),
+             ("playroom", 6500.0, ("done",) * 3), ("kitchen", 8498.0, ("done", "guard", "behind"))]]
+
+
+def _e11m_utc(t):
+    import time
+
+    return time.strftime("%Y-%m-%dT%H:%M:%S", time.gmtime(t))
+
+
+def _e11m_write_csv(path, rows):
+    import csv
+
+    cols = []
+    for r in rows:
+        cols += [k for k in r if k not in cols]
+    with open(path, "w", newline="", encoding="utf-8") as f:
+        w = csv.DictWriter(f, fieldnames=cols)
+        w.writeheader()
+        w.writerows(rows)
+
+
+def _e11m_psnr(scene, row, v):
+    """A synthetic PSNR_ii, distinct per scene, row and seed (the tests check that none is ever printed)."""
+    import e11_mechanics as mm
+
+    return 25.0 + 0.123456789 * (mm.ROWS.index(row) + 1) + 0.0101 * v + 0.00037 * (mm.SCENES.index(scene) + 1)
+
+
+def _e11m_bundle(root, S="S1", queues=_E11M_S1, skipped=((0, "room"), (0, "drjohnson")), ram=None, prev=None,
+                 T0=_E11M_T0, setup=(50.0, 20.0, 300.0, 230.0)):
+    """One synthetic E11 session bundle in root/S/gn11, in the job's and the notebook's formats. ``queues``: one list per
+    GPU of (scene, run_s, kinds), kinds per process v: 'done', 'guard' (deferred by the guard once the processes before
+    it are done), 'behind' (deferred behind it) or 'prev' (settled in the earlier session ``prev``, whose bundle's
+    scenes are all restored into this one, note 1 c). ``skipped``: (queue, scene) never started (the start cutoff).
+    Each queue's jobs run one after another from the sampler's start, queue i on GPU i. Returns the bundle's dir."""
+    import shutil
+
+    import e11
+    import e11_mechanics as mm
+
+    g = os.path.join(root, S, "gn11")
+    os.makedirs(g, exist_ok=True)
+    pin12, D, R = mm.PIN[:12], T0 + mm.DEADLINE_S, mm.RESERVE_S
+    ram = mm.note1_threshold(S) - 163840 if ram is None else ram
+    if prev:
+        pdir = os.path.join(root, prev, "gn11")
+        for n in os.listdir(pdir):
+            if n.startswith(("gn5_meta_", "gn5_results_")) or n.endswith("_ogc_seed.json"):
+                shutil.copyfile(os.path.join(pdir, n), os.path.join(g, n))
+    timings = dict(zip(mm.SETUP_KEYS, setup))
+    mon_t0 = T0 + sum(setup) + 10.0
+    busy, tails = [], {}
+    for qi, q in enumerate(queues):
+        t = mon_t0
+        for scene, run_s, kinds in q:
+            start, harness_end = t + 20.0, t + 620.0
+            busy.append((qi, t, t + run_s))
+            timings[f"gn_e11_{scene}_h0_s"] = run_s
+            mp, cp = os.path.join(g, f"gn5_meta_{scene}.json"), os.path.join(g, f"gn5_results_{scene}.csv")
+            m = json.load(open(mp)) if os.path.exists(mp) else {
+                "scene": scene, "sessions": [], "processes": {}, "runs": {}, "steps": [], "ogc_seed_checks": {},
+                "ogc_clone": {"ok": True, "verified": True, "head": mm.OGC_HEAD, "tree": mm.OGC_TREE, "ogc_source": "url"},
+                "ogc_source": "url", "ogc_commit": mm.OGC_HEAD, "ogc_sources": [], "deviations": [], "deadline_cuts": [],
+                "failed_steps": []}
+            rows = e11._read_csv(cp) if os.path.exists(cp) else [
+                {"scene": scene, "config": "uncompressed", "row": "", "attempt": "", "session": S, "status": "ok",
+                 "reason": "", "PSNR_ii": "31.5", "checks_ok": "", "arm": "", "e7_record": "", "gsplat_commit": pin12,
+                 "ogc_source": "url", "ogc_commit": mm.OGC_HEAD}]
+            m["sessions"].append({"session": S, "started": _e11m_utc(start), "commit": pin12,
+                                  "session_ram": {"total_bytes": ram}})
+            m["ogc_sources"].append({"session": S, "ogc_source": "url"})
+            m.update(deadline=D, reserve_s=R)
+            m["steps"].append({"name": "fetch_inria", "status": "ok", "timestamp": _e11m_utc(start), "time_s": 30.0,
+                               "cuda_peak": {"reserved": 0}, "host_rss": {"rss_peak_bytes": 2.0e9}})
+            P = (run_s - 650.0) / max(1, kinds.count("done"))
+            tp, first_def = harness_end, None
+            for v, kind in enumerate(kinds):
+                key = e11.process_key(v)
+                if kind == "prev":
+                    continue
+                pr = m["processes"].setdefault(key, {"attempts": [], "settled": False, "j": 0, "seed": 0})
+                pr["ogc_seed"] = v
+                if kind in ("guard", "behind"):
+                    if kind == "guard":
+                        left = D - R - tp
+                        pr["deferred"] = {"reason": f"deadline guard (Note 4 a): high estimate {mm.high_s()[scene]:,.0f}"
+                                                    f" s > {left:,.0f} s left", "session": S,
+                                          "high_s": mm.high_s()[scene], "left_s": left, "device": "cuda"}
+                        first_def = key
+                    else:
+                        pr["deferred"] = {"reason": f"an earlier process of the scene ({first_def}) is deferred "
+                                                    f"(Note 4 a; 17 d's order)", "session": S}
+                    m["steps"].append({"name": f"process_{key}", "status": "skipped", "reason": pr["deferred"]["reason"],
+                                       "timestamp": _e11m_utc(tp)})
+                    continue
+                k = len(pr["attempts"])
+                name = f"{key}_a{k}"
+                pr["attempts"].append({"attempt": k, "name": name, "session": S, "device": "cuda", "kind": "first",
+                                       "oom": False, "results_exist": True, "primary_missing": False, "status": "ok"})
+                pr.pop("deferred", None)
+                pr.update(settled=True, outcome="done", final_attempt=k, session=S, rows=list(mm.ROWS))
+                m["runs"][name] = {"wrapper": {"max_memory_reserved": 10.0e9 + 1e7 * v,
+                                               "host_rss": {"rss_peak_bytes": 6.0e9}}, "session": S}
+                for st, dt in ((f"c3dgs_{name}", 0.0), (f"eval_ii_{name}_ogc_gram", 0.6 * P)):
+                    m["steps"].append({"name": st, "status": "ok", "timestamp": _e11m_utc(tp + dt), "time_s": 0.3 * P,
+                                       "cuda_peak": {"reserved": 9.0e9}, "host_rss": {"rss_peak_bytes": 5.5e9}})
+                log = e11.call_log_name(scene, key, k)
+                with open(os.path.join(g, log), "w", encoding="utf-8") as f:
+                    json.dump({"ogc_seed": v, "fork_config": f"{name}_fork.json",
+                               "calls": [{"seed": v, "seed_given": "absent", "K": 4096}]}, f)
+                m["ogc_seed_checks"].setdefault(key, []).append({"attempt": k, "log": log, "ogc_seed": v, "n_calls": 1,
+                                                                 "seeds": [v], "log_seed": v, "ok": True})
+                for row in mm.ROWS:
+                    rows.append({"scene": scene, "config": e11.config(row, v), "row": row, "attempt": k, "session": S,
+                                 "status": "ok", "reason": "", "PSNR_ii": repr(_e11m_psnr(scene, row, v)),
+                                 "checks_ok": "" if row in mm.ARM else "True", "arm": mm.ARM.get(row, ""),
+                                 "e7_record": json.dumps({"e7": {"arm": mm.ARM[row]}, "frozen_changed": {}})
+                                 if row in mm.ARM else "", "gsplat_commit": pin12, "ogc_source": "url",
+                                 "ogc_commit": mm.OGC_HEAD})
+                tp += P
+            unsettled = sorted(k_ for k_, p in m["processes"].items() if not p.get("settled"))
+            m.update(unsettled_processes=unsettled, done=not unsettled,
+                     missing_or_failed=[e11.config(r, int(k_[-1])) for k_ in unsettled for r in mm.ROWS],
+                     skipped_steps=[s_["name"] for s_ in m["steps"] if s_["status"] == "skipped"])
+            json.dump(m, open(mp, "w"))
+            _e11m_write_csv(cp, rows)
+            last = (f"[{scene}] E5 job DONE" if not unsettled else
+                    f"[{scene}] E5 job FINISHED: missing or failed {m['missing_or_failed']}; unsettled {unsettled}")
+            tails[scene] = {"name": f"gn_e11_{scene}_h0", "exit_code": 0, "session": S, "skipped_by_cutoff": False,
+                            "lines_total": 900, "lines_kept": 2, "tail": ["...", last]}
+            t += run_s
+    for qi, scene in skipped:
+        tails[scene] = {"name": f"gn_e11_{scene}_h0", "exit_code": None, "session": S, "skipped_by_cutoff": True,
+                        "lines_total": 0, "lines_kept": 0, "tail": []}
+    for scene, tl in tails.items():
+        json.dump(tl, open(os.path.join(g, f"gn_e11_{scene}_h0_log_tail.json"), "w"))
+    H, T = mm.OGC_HEAD, mm.OGC_TREE
+    session_files = {
+        "gn5_attempt.json": {"e11": True, "session": S, "attempt": 1, "amendment": "PREREG_GN.md Amendment 23"},
+        "gn5_c3dgs_build.json": {"ok": True, "commit": "2a234af55fbe8b90c8829c1436ce80088c4b622b", "failed_step": None,
+                                 "steps": [{"name": "clone", "returncode": 0},
+                                           {"name": "diff_gaussian_rasterization", "returncode": 1},
+                                           {"name": "diff_gaussian_rasterization_cstdint", "returncode": 0}],
+                                 "deviations": ["retried with #include <cstdint>"]},
+        f"gn5_env_{S}.json": {"gsplat_commit": mm.PIN, "session": S, "wheel_key": mm.WHEEL_KEY, "wheel_restored": True,
+                              "torch": "2.11.0+cu130", "gpu": {"name": "Tesla T4", "capability": "7.5",
+                                                               "total_memory": 15636037632, "count": 2}},
+        "gn5_ogc_preflight.json": {
+            "lines": [f"OGC PREFLIGHT url     ok   HEAD {H} tree {T} url https://example.invalid/ogc.git",
+                      f"OGC PREFLIGHT dataset ok   HEAD {H} tree {T} dir /kaggle/input/ogc",
+                      f"OGC PREFLIGHT the chain will use: url (pinned HEAD {H}, tree {T})"],
+            "first_ok": "url", "commit_pinned": H, "tree_pinned": T,
+            "sources": [{"source": "url", "ok": True, "head": H, "tree": T},
+                        {"source": "dataset", "ok": True, "head": H, "tree": T}]},
+        f"timings_{S}.json": timings}
+    metas = sorted(n[len("gn5_meta_"):-5] for n in os.listdir(g) if n.startswith("gn5_meta_"))
+    session_files[f"gn5_summary_{S}.json"] = {"session": S, "note": "per-scene parts only",
+                                              "scenes": {s: {"per_scene_parts": {}} for s in metas}}
+    for n, d in session_files.items():
+        json.dump(d, open(os.path.join(g, n), "w"))
+    span = max((b[2] for b in busy), default=mon_t0) - mon_t0 + 15.0
+    mon, ts = [], 0.0
+    while True:
+        at = mon_t0 + ts
+        used = [9000 if any(b[0] == i and b[1] <= at < b[2] for b in busy) else 0 for i in range(2)]
+        mon.append({"time": _e11m_utc(at), "t_s": round(ts, 1), "vm_available_bytes": int(21e9 - ts),
+                    "vm_total_bytes": ram, "gpu_used_mib": json.dumps(used), "gpu_total_mib": "[15360, 15360]",
+                    "error": ""})
+        if ts >= span:
+            break
+        ts = min(ts + 30.4, span)
+    _e11m_write_csv(os.path.join(g, f"gn_e11_monitor_{S}.csv"), mon)
+    return g
+
+
+def _e11m_e7(tmp_path):
+    """A one-file stand-in for E7's committed rows with E7's checks_ok convention."""
+    d = tmp_path / "e7" / "S1" / "gn7"
+    d.mkdir(parents=True)
+    _e11m_write_csv(str(d / "gn5_results_room.csv"), [
+        {"config": "uncompressed", "status": "ok", "checks_ok": "", "arm": ""},
+        {"config": "p0_c3dgs", "status": "ok", "checks_ok": "True", "arm": ""},
+        {"config": "p0_ogc_gram_ft_g", "status": "ok", "checks_ok": "", "arm": "G"}])
+    return str(tmp_path / "e7")
+
+
+def test_e11_mechanics_clean_s1_c11_fallback_deferrals_and_cutoff(tmp_path):
+    """bench/gn/e11_mechanics.py on a synthetic S1 as the job and the notebook write it: one queue on GPU 0 because the
+    VM's RAM is 160 KiB below NOTE1_SESSION_RAM (C11's fallback, item h), four scenes done, kitchen's j0_p0_o1 deferred
+    by the guard (23 f's HIGH_S exactly, more than the time left) and o2 behind it, room and drjohnson skipped by the
+    9.5 h cutoff after kitchen's job freed the queue: no check fails; 37 files, 13 call logs; the E7 convention read
+    from the committed E7 rows; no PSNR value anywhere in the output (no analysis value); the CLI writes outside the
+    bundle only; the file says it is frozen and how it was written."""
+    import e11_mechanics as mm
+
+    root = str(tmp_path / "b")
+    g = _e11m_bundle(root)
+    before = sorted(os.listdir(g))
+    r = mm.run(root, "S1")
+    assert r["fails"] == [] and r["ok"], r["fails"]
+    it = r["items"]
+    assert it["d"]["facts"]["files"] == 37 and len(it["d"]["facts"]["call_logs"]) == 13
+    h = it["h"]["facts"]
+    assert h["c11_sequential"] and h["ram_below_threshold_by"] == 163840 and "C11's fallback" in h["verdict"]
+    assert h["gpu_carried_work"] == [True, False] and h["overlapping_scenes"] == []
+    assert h["start_order"] == ["bonsai", "counter", "truck", "playroom", "kitchen"]
+    c = it["c"]["facts"]
+    assert [(d["scene"], d["process"]) for d in c["deferred_for_a_later_session"]] == [
+        ("kitchen", "j0_p0_o1"), ("kitchen", "j0_p0_o2")]
+    assert c["e11_mechanics_accepted_as_deferred"] == ["kitchen j0_p0_o1: not settled (session S1)",
+                                                       "kitchen j0_p0_o2: not settled (session S1)"]
+    cut = {(s, w): v for s, w, v, _ in c["cutoff_9_5h"]}
+    assert cut[("room", "skipped")] == cut[("drjohnson", "skipped")] == cut[("kitchen", "started")] == "honoured"
+    ko1 = c["processes"]["kitchen"]["processes"]["j0_p0_o1"]
+    assert ko1["deferred"]["high_s"] == 4908.0 and round(ko1["deferred"]["left_s"]) == 2422
+    assert round(ko1["deferred_at_h"], 3) == round((mm.DEADLINE_S - mm.RESERVE_S - ko1["deferred"]["left_s"]) / 3600, 3)
+    assert all(not e["alarm"] for e in it["e"]["facts"]["per_scene"].values())
+    assert it["i"]["facts"]["e7_files"] >= 56 and set(it["i"]["facts"]["e7"]) == {"uncompressed", "fine-tuned",
+                                                                                   "unfine-tuned"}
+    out = tmp_path / "out"
+    with pytest.raises(SystemExit):
+        mm.main([root, "--session", "S1", "--out", os.path.join(root, "S1", "x")])
+    assert mm.main([root, "--session", "S1", "--out", str(out)]) == 0
+    text = (out / "e11_mechanics_S1.json").read_text(encoding="utf-8") + (out / "e11_mechanics_S1.txt").read_text(
+        encoding="utf-8")
+    for s in mm.SCENES:
+        for row in mm.ROWS:
+            for v in range(3):
+                assert repr(_e11m_psnr(s, row, v)) not in text and f"{_e11m_psnr(s, row, v):.4f}" not in text
+    assert "not mechanized" in text and "C11's fallback" in text
+    assert "**FROZEN**" in mm.__doc__ and "had not opened it" in mm.__doc__ and "lane" in mm.__doc__
+    assert sorted(os.listdir(g)) == before  # nothing written into the bundle
+
+
+def test_e11_mechanics_flags_each_fault(tmp_path):
+    """Each planted fault in the synthetic S1 fails its item's check (and nothing passes silently): the pin, the wheel
+    key, the GPU; the chain at derived, a tree that does not verify; a guard deferral not at HIGH_S, an attempt started
+    with its high estimate over the time left, a C3DGS run after 10.5 h, a job skipped before 9.5 h; a missing or
+    wrong-seeded call log, an extra .py file, an OGC marker, an e-mail address; a config twice, an *_own row; every row
+    identical across the processes (the alarm); a reserved peak over 15 GB; the VM below 2 GB; one GPU used with the
+    RAM not below the threshold; checks_ok on a fine-tuned row; arm G's frozen values moved; a time base off by hours; a
+    skipped job with an exit code. Failed samples and a gap are reported, not failed (note 1 g)."""
+    import shutil
+
+    import e11
+    import e11_mechanics as mm
+
+    base = str(tmp_path / "base")
+    _e11m_bundle(base)
+    e7 = _e11m_e7(tmp_path)
+    D = _E11M_T0 + mm.DEADLINE_S
+    R = mm.RESERVE_S
+
+    def jedit(g, name, fn):
+        p = os.path.join(g, name)
+        d = json.load(open(p))
+        fn(d)
+        json.dump(d, open(p, "w"))
+
+    def redit(g, name, fn):
+        p = os.path.join(g, name)
+        rows = e11._read_csv(p)
+        out = fn(rows)  # edits rows in place, or returns the new list of rows
+        _e11m_write_csv(p, out if isinstance(out, list) and out and isinstance(out[0], dict) else rows)
+
+    def step_at(scene, step, t):
+        return lambda g: jedit(g, f"gn5_meta_{scene}.json", lambda m: [
+            s.update(timestamp=_e11m_utc(t)) for s in m["steps"] if s["name"] == step])
+
+    def same_rows(rows):
+        for r in rows:
+            if r["config"] != "uncompressed":
+                r["PSNR_ii"] = repr(_e11m_psnr("truck", r["row"], 0))
+
+    def low_ram(rows):
+        rows[5]["vm_available_bytes"] = "1500000000"
+
+    def shift(rows):
+        for r in rows:
+            r["time"] = _e11m_utc(mm._utc(r["time"]) + 6 * 3600)
+
+    faults = [
+        ("a: gn5_env_S1.json: gsplat commit", lambda g: jedit(g, "gn5_env_S1.json",
+                                                             lambda d: d.update(gsplat_commit="0" * 40))),
+        ("a: wheel key", lambda g: jedit(g, "gn5_env_S1.json", lambda d: d.update(wheel_key="x"))),
+        ("a: GPU", lambda g: jedit(g, "gn5_env_S1.json", lambda d: d["gpu"].update(count=1))),
+        ("b: the chain uses derived", lambda g: jedit(g, "gn5_ogc_preflight.json", lambda d: d.update(first_ok="derived"))),
+        ("b: the chain's source url verified", lambda g: jedit(g, "gn5_ogc_preflight.json", lambda d: d["lines"].__setitem__(
+            0, d["lines"][0].replace(mm.OGC_TREE, "0" * 40)))),
+        ("c: kitchen j0_p0_o1: the guard deferred it", lambda g: jedit(g, "gn5_meta_kitchen.json", lambda m: m[
+            "processes"]["j0_p0_o1"]["deferred"].update(high_s=4000.0, reason="deadline guard (Note 4 a): high estimate "
+                                                                              "4,000 s > 2,422 s left"))),
+        ("the guard at its start", step_at("bonsai", "c3dgs_j0_p0_o2_a0", D - R - 1000.0)),
+        ("C3DGS started at", step_at("bonsai", "c3dgs_j0_p0_o2_a0", D - R + 600.0)),
+        ("9.5 h cutoff: room skipped", lambda g: jedit(g, "timings_S1.json", lambda d: d.update(gn_e11_kitchen_h0_s=3000.0))),
+        ("d: no expected file missing", lambda g: os.remove(os.path.join(g, e11.call_log_name("bonsai", "j0_p0_o1", 0)))),
+        ("bench/gn/e11.py mechanics: counter j0_p0_o2 attempt 0: the seed record fails",
+         lambda g: jedit(g, e11.call_log_name("counter", "j0_p0_o2", 0), lambda d: d["calls"][0].update(seed=9))),
+        ("CSV and JSON only", lambda g: open(os.path.join(g, "gn_e11_x.py"), "w").write("print(1)\n")),
+        ("no OGC marker", lambda g: jedit(g, "gn5_summary_S1.json", lambda d: d.update(note="def gram_kmeans(X):"))),
+        ("no e-mail address", lambda g: jedit(g, "gn5_summary_S1.json", lambda d: d.update(note="a@b.example.org"))),
+        ("c: bonsai: no config twice", lambda g: redit(g, "gn5_results_bonsai.csv", lambda rr: rr + [dict(rr[1])])),
+        ("c: bonsai: no *_own row", lambda g: redit(g, "gn5_results_bonsai.csv", lambda rr: rr + [
+            {**rr[1], "config": "p0_o0_c3dgs_own"}])),
+        ("e: truck: not every row identical", lambda g: redit(g, "gn5_results_truck.csv", same_rows)),
+        ("f: bonsai j0_p0_o0_a0: the C3DGS process's reserved peak", lambda g: jedit(g, "gn5_meta_bonsai.json", lambda m: m[
+            "runs"]["j0_p0_o0_a0"]["wrapper"].update(max_memory_reserved=15.2e9))),
+        ("g: the VM's available RAM never below 2 GB", lambda g: redit(g, "gn_e11_monitor_S1.csv", low_ram)),
+        ("h: the lanes: NOT AS PLANNED", lambda g: redit(g, "gn_e11_monitor_S1.csv", lambda rr: [
+            r.update(vm_total_bytes=str(mm.note1_threshold("S1"))) for r in rr])),
+        ("i: E11's ok rows follow it", lambda g: redit(g, "gn5_results_room.csv" if os.path.exists(
+            os.path.join(g, "gn5_results_room.csv")) else "gn5_results_playroom.csv", lambda rr: [
+            r.update(checks_ok="True") for r in rr if r["row"] == "c3dgs_ft"])),
+        ("arm G's frozen values moved", lambda g: redit(g, "gn5_results_counter.csv", lambda rr: [
+            r.update(e7_record=json.dumps({"e7": {"arm": "G"}, "frozen_changed": {"grid": 1}}))
+            for r in rr if r["row"] == "ogc_gram_ft_g"])),
+        ("c: the time base", lambda g: redit(g, "gn_e11_monitor_S1.csv", shift)),
+        ("c: room: skipped by the start cutoff, never started", lambda g: jedit(
+            g, "gn_e11_room_h0_log_tail.json", lambda d: d.update(exit_code=0))),
+    ]
+    for want, plant in faults:
+        root = str(tmp_path / "f")
+        shutil.rmtree(root, ignore_errors=True)
+        shutil.copytree(base, root)
+        plant(os.path.join(root, "S1", "gn11"))
+        r = mm.run(root, "S1", e7_root=e7)
+        assert any(want in f for f in r["fails"]), (want, r["fails"])
+    # reported, not failed: failed samples and a gap (note 1 g)
+    root = str(tmp_path / "n")
+    shutil.copytree(base, root)
+    redit(os.path.join(root, "S1", "gn11"), "gn_e11_monitor_S1.csv", lambda rr: [
+        r.update(error="gpu: nvidia-smi exit 9", gpu_used_mib="", gpu_total_mib="") for r in rr[3:5]] and (
+        rr[:7] + rr[9:]))
+    r = mm.run(root, "S1", e7_root=e7)
+    assert r["fails"] == [] and any("2 failed samples" in n for n in r["notes"]) and any("gaps" in n for n in r["notes"])
+
+
+def test_e11_mechanics_two_lanes_as_planned_and_s2_carry_over(tmp_path):
+    """Two lanes in parallel, as kaggle/e11_sessions.json plans S1 (the VM's RAM at the threshold): both GPUs carry
+    work and scenes overlap, no check fails. S2 (one lane): kitchen carried with its S1 process and call log unchanged and
+    its two deferred processes run, room and drjohnson started for the first time (note 4), S1's other scenes restored
+    unchanged: no check fails, and the S2 checks see S1's committed copy; a changed S1 row or call log in S2's copy
+    fails them."""
+    import shutil
+
+    import e11
+    import e11_mechanics as mm
+
+    e7 = _e11m_e7(tmp_path)
+    root = str(tmp_path / "par")
+    lanes = [[(s, 6000.0, ("done",) * 3) for s in ("bonsai", "counter", "truck", "playroom")],
+             [(s, 6000.0, ("done",) * 3) for s in ("kitchen", "room", "drjohnson")]]
+    _e11m_bundle(root, queues=lanes, skipped=(), ram=mm.note1_threshold("S1"))
+    r = mm.run(root, "S1", e7_root=e7)
+    assert r["fails"] == [], r["fails"]
+    h = r["items"]["h"]["facts"]
+    assert h["verdict"].startswith("as planned") and h["gpu_carried_work"] == [True, True] and h["overlapping_scenes"]
+    root = str(tmp_path / "s2")
+    _e11m_bundle(root)
+    _e11m_bundle(root, "S2", queues=[[("kitchen", 5000.0, ("prev", "done", "done")), ("room", 7000.0, ("done",) * 3),
+                                      ("drjohnson", 7000.0, ("done",) * 3)]], skipped=(), prev="S1",
+                 T0=_E11M_T0 + 86400)
+    r = mm.run(root, "S2", e7_root=e7)
+    assert r["fails"] == [], r["fails"]
+    assert r["items"]["s2"]["facts"]["earlier_copies"] == ["S1"]
+    assert r["items"]["h"]["facts"]["verdict"].startswith("as planned: one lane")
+    assert r["items"]["d"]["facts"]["files"] == 45 and r["items"]["c"]["facts"]["deferred_for_a_later_session"] == []
+    g2 = os.path.join(root, "S2", "gn11")
+    keep = str(tmp_path / "keep")
+    shutil.copytree(g2, keep)
+    rows = e11._read_csv(os.path.join(g2, "gn5_results_kitchen.csv"))
+    next(x for x in rows if x["config"] == "p0_o0_c3dgs")["PSNR_ii"] = "1.0"
+    _e11m_write_csv(os.path.join(g2, "gn5_results_kitchen.csv"), rows)
+    assert any(f.startswith("s2: bench/gn/e11.py load") for f in mm.run(root, "S2", e7_root=e7)["fails"])
+    shutil.rmtree(g2)
+    shutil.copytree(keep, g2)
+    log = os.path.join(g2, e11.call_log_name("kitchen", "j0_p0_o0", 0))
+    open(log, "a").write(" ")
+    assert any("byte for byte" in f for f in mm.run(root, "S2", e7_root=e7)["fails"])
+
+
 def test_paper_tex_signs_rule_6(tmp_path):
     """paper/tex/check_tex.py rule 6 (signs, as check_claims_numbers reads CLAIMS): $-x$, \\textminus, {-} and a Unicode
     minus are negative, +x is positive, and an en-dash range, a hyphen, a binary minus after a brace, +-, \\pm and \\mp
