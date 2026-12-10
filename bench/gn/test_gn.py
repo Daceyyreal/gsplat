@@ -10243,6 +10243,77 @@ def test_build_gn_e11_bench_notebooks(tmp_path):
         assert anc.returncode in (0, 128), f"the pin {pin} is not in this branch's history"  # 128: not a git checkout
 
 
+def _e11_s2_carry(tmp_path, code, with_s1=True, dropped=()):
+    """S2's notebook (code cells ``code``): its restore cell (step 2) and the carry-over part of its lanes cell (step 5,
+    up to the RAM line), run on a stub of S1's bundle mounted as the dataset "E11 S1 bundle": bonsai, counter, truck and
+    playroom settled; kitchen's j0_p0_o0 settled and o1, o2 deferred; room and drjohnson never started (no file);
+    ``dropped`` scenes' metas record a drop. Returns the cells' namespace."""
+    repo = os.path.dirname(os.path.dirname(HERE))
+    inp = tmp_path / "input"
+    g1 = inp / "e11-s1-bundle" / "gn11"
+    g1.mkdir(parents=True)
+    if with_s1:
+        json.dump({"e11": True, "session": "S1", "attempt": 1}, open(g1 / "gn5_attempt.json", "w"))
+        for scene in ("bonsai", "counter", "truck", "playroom", "kitchen"):
+            procs = {}
+            for v in range(3):
+                k = f"j0_p0_o{v}"
+                if scene == "kitchen" and v > 0:
+                    procs[k] = {"attempts": [], "settled": False, "deferred": {"reason": "stub", "session": "S1"}}
+                    continue
+                procs[k] = {"attempts": [{"attempt": 0, "session": "S1"}], "settled": True, "final_attempt": 0}
+                json.dump({"ogc_seed": v, "calls": [{"seed": v}]},
+                          open(g1 / f"gn_e11_{scene}_{k}_a0_ogc_seed.json", "w"))
+            meta = {"scene": scene, "processes": procs, **({"dropped": {"reason": "stub"}} if scene in dropped else {})}
+            json.dump(meta, open(g1 / f"gn5_meta_{scene}.json", "w"))
+            (g1 / f"gn5_results_{scene}.csv").write_text("scene,config,status\n")
+    work = tmp_path / "working"
+    ns = {"__name__": "e11_s2_carry"}
+    exec("import glob, hashlib, json, os, re, shutil, subprocess, sys, time", ns)
+    ns.update(SESSION="S2", ATTEMPT=1, INPUT_ROOT=str(inp), GN5_OUT=str(work / "gn11"), INRIA_DIR=str(work / "e11_inria"),
+              WHEEL_ROOT=str(work / "wheels"), SRC_DIR=repo.replace(os.sep, "/"), record_timing=lambda *a: None,
+              NOTE1_SESSION_RAM=33_658_318_848, NOTEBOOK_T0=0.0, DEADLINE_S=11.0 * 3600)  # cell 1's, as the cells read them
+    ns["ATTEMPT_FILE"] = os.path.join(ns["GN5_OUT"], "gn5_attempt.json")
+    ns["ASSIGNMENT"] = f"{ns['SRC_DIR']}/kaggle/e11_sessions.json"
+    os.makedirs(ns["GN5_OUT"])
+    os.makedirs(ns["INRIA_DIR"])
+    exec(next(c for c in code if c.startswith("# Step 2: restore")), ns)
+    lanes = next(c for c in code if c.startswith("# Step 5: the lanes"))
+    exec(lanes[:lanes.index("\ndef e5_job(")], ns)
+    return ns
+
+
+def test_e11_s2_carries_scenes_s1_never_started(tmp_path):
+    """Amendment 23 note 5 (ii): S2's notebook carries every (scene, half) planned for S1 and not settled, in the plan's
+    order: kitchen (part-done), then room and drjohnson (never started: no restored meta), into its one lane; S1's
+    settled scenes are not carried, nor a dropped one; with no S1 output restored, S2 stops before any job. The pinned
+    carry-over (the old function) carried kitchen alone. S1's notebook stays the builder's output byte for byte (the
+    blob note 2 records), with the old function; only sessions after S1 get the new one. (That S2 neither checks again
+    nor reruns a process S1 settled is the job's: test_e11_s2_resume_neither_rechecks_nor_reruns_settled_processes.)"""
+    import hashlib
+
+    import build_gn_e11_bench as b11
+
+    pin = "498c2fe2e7e2c984eecbc5f61a57c4f7f2265ed8"
+    out = tmp_path / "S1.ipynb"
+    b11.build(str(out), "S1", pin)
+    data = out.read_bytes()
+    assert hashlib.sha1(b"blob %d\0" % len(data) + data).hexdigest() == "f67a2f0045bd3d7c613f90f22efccba363a302ec"
+    code = {s: [c["source"] for c in b11.cells_for(s, pin) if c["cell_type"] == "code"] for s in b11.SESSIONS}
+    s1, s2 = "\n".join(code["S1"]), "\n".join(code["S2"])
+    assert b11.CARRY_OLD in s1 and b11.CARRY_NEW not in s1 and b11.CARRY_NEW in s2 and b11.CARRY_OLD not in s2
+    want = [{"scene": s, "half": 0} for s in ("kitchen", "room", "drjohnson")]
+    ns = _e11_s2_carry(tmp_path / "a", code["S2"])
+    assert [o["session"] for o in ns["FOUND"]["outputs"]] == ["S1"]
+    assert ns["RESTORED"] == ["bonsai", "counter", "kitchen", "playroom", "truck"]
+    assert ns["CARRIED"] == want and ns["LANES"] == [want]
+    assert _e11_s2_carry(tmp_path / "b", code["S2"], dropped=("kitchen",))["CARRIED"] == want[1:]
+    with pytest.raises(RuntimeError, match="no earlier session's output was restored"):
+        _e11_s2_carry(tmp_path / "c", code["S2"], with_s1=False)
+    old = [c.replace(b11.CARRY_NEW, b11.CARRY_OLD) for c in code["S2"]]  # the pinned S2's carry-over
+    assert _e11_s2_carry(tmp_path / "d", old)["CARRIED"] == want[:1]
+
+
 def _e11_ctx(root, session, scene="kitchen", meta=None):
     """A context for kaggle/gn_e11_scene.process on a stand-in: the session's output directory and its own work
     directory under ``root``."""

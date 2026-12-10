@@ -22,7 +22,10 @@ times, so a change in E7's (or E5's) builder breaks this one instead of passing 
   (``gn_e11_<scene>_*_ogc_seed.json``) from an earlier session's bundle (the dataset "E11 S# bundle");
 - **the memory sampler** (note 1 g): ``start_monitor`` (step 1) appends the VM's available RAM and each GPU's memory to
   ``gn11/gn_e11_monitor_<session>.csv`` every 30 s, from before the lanes until just before the bundle; it never stops
-  the run.
+  the run;
+- **S2's carry-over** (note 5 ii; S2 only, so S1's notebook stays the one that ran, blob ``f67a2f00``): every (scene,
+  half) planned for an earlier session whose output was restored, not settled there, in the plan's order, a scene with
+  no restored meta (never started) included; with no earlier session's output restored, S2 stops before any job.
 The lanes run at the same time, lane i on GPU i (E5's ``run_lanes``); a two-lane session runs no carried scene (E5's
 rule), so a carry-over goes to S2.
 """
@@ -114,12 +117,79 @@ def start_monitor(path, interval_s=30.0):
 '''
 
 
+# Amendment 23 note 5 (ii): S2's carry-over. E7's (E5's) function, as the pinned notebooks hold it, and its replacement
+CARRY_OLD = '''def carried_scenes(out_dir, lanes):
+    # Note 4 with Amendment 20 note 1: every half planned for an earlier session, not in this session's lane, of a
+    # restored scene neither dropped nor stopped, with a process of that half not settled (or never started)
+    plan = json.load(open(ASSIGNMENT))["sessions"]
+    when = {(e["scene"], e["half"]): sid for sid, d in plan.items() for lane in d["lanes"] for e in lane}
+    mine = {(e["scene"], e["half"]) for lane in lanes for e in lane}
+    out = []
+    for scene in es.SCENES:
+        mp = f"{out_dir}/gn5_meta_{scene}.json"
+        if not os.path.exists(mp):
+            continue
+        m = json.load(open(mp))
+        procs = m.get("processes") or {}
+        for half in es.HALVES:
+            sid = when.get((scene, half))
+            if (scene, half) in mine or sid is None or list(plan).index(sid) >= list(plan).index(SESSION):
+                continue
+            keys = [es.process_key(p) for _, p in es.half_processes(scene, (half,))]
+            if not m.get("dropped") and not m.get("stopped_17i") and not all((procs.get(k) or {}).get("settled")
+                                                                              for k in keys):
+                out.append({"scene": scene, "half": half})
+    return out
+'''
+CARRY_NEW = '''def carried_scenes(out_dir, lanes):
+    # Amendment 23 note 5 (ii): every (scene, half) planned for an earlier session whose output step 2 restored (FOUND),
+    # not in this session's lane, in the plan's order, unless the scene's restored meta records it dropped or stopped or
+    # every process of that half settled; a scene with no restored meta (never started) is carried. With no earlier
+    # session's output restored, this session stops here, before any job.
+    plan = json.load(open(ASSIGNMENT))["sessions"]
+    order = list(plan)
+    earlier = order[:order.index(SESSION)]
+    found = {o["session"] for o in FOUND["outputs"]}
+    restored = [sid for sid in earlier if sid in found]
+    if earlier and not restored:
+        raise RuntimeError(f"no earlier session's output was restored (planned before {SESSION}: {earlier}); attach the "
+                           f"dataset 'E11 {earlier[-1]} bundle' (Amendment 23 note 5)")
+    mine = {(e["scene"], e["half"]) for lane in lanes for e in lane}
+    out = []
+    for sid in restored:
+        for lane in plan[sid]["lanes"]:
+            for e in lane:
+                entry = {"scene": e["scene"], "half": e["half"]}
+                if (e["scene"], e["half"]) in mine or entry in out:
+                    continue
+                mp = f"{out_dir}/gn5_meta_{e['scene']}.json"
+                if not os.path.exists(mp):
+                    out.append(entry)  # never started (note 5 ii)
+                    continue
+                m = json.load(open(mp))
+                procs = m.get("processes") or {}
+                keys = [es.process_key(p) for _, p in es.half_processes(e["scene"], (e["half"],))]
+                if not m.get("dropped") and not m.get("stopped_17i") and not all((procs.get(k) or {}).get("settled")
+                                                                                  for k in keys):
+                    out.append(entry)
+    return out
+'''
+CARRY_MD_OLD = "session left unsettled; a process"
+CARRY_MD_NEW = ("session left unsettled or never started, in the plan's order, and stops if no earlier session's output "
+                "was restored\n(Amendment 23 note 5); a process")
+
+
 def title(session: str) -> str:
     return f"{TITLE} {session}"
 
 
 def subs(session: str, pin: str):
-    """(old, new, count) for E7's code cells (E7's substitutions already applied)."""
+    """(old, new, count) for E7's code cells (E7's substitutions already applied); S2's carry-over (note 5) for every
+    session after the first."""
+    return _subs(session, pin) + ([(CARRY_OLD, CARRY_NEW, 1)] if session != SESSIONS[0] else [])
+
+
+def _subs(session: str, pin: str):
     return [
         (f'SESSION = "{session}"  # Amendment 20 l: this notebook\'s session',
          f'SESSION = "{session}"  # Amendment 23: this notebook\'s session', 1),
@@ -207,6 +277,15 @@ def markdown(session: str, pin: str) -> str:
     rows = "\n".join(f"| {a} | {b} |" for a, b in attach)
     plan = "; ".join(f"lane {i} (GPU {i}): " + (", ".join(f"**{e['scene']}**" for e in lane) or "none")
                      for i, lane in enumerate(lanes))
+    md = _markdown(session, pin, rows, plan)
+    if session != SESSIONS[0]:  # Amendment 23 note 5 (S1's notebook unchanged)
+        if md.count(CARRY_MD_OLD) != 1:
+            raise RuntimeError(f"the markdown's carry-over sentence occurs {md.count(CARRY_MD_OLD)} times, expected 1")
+        md = md.replace(CARRY_MD_OLD, CARRY_MD_NEW)
+    return md
+
+
+def _markdown(session: str, pin: str, rows: str, plan: str) -> str:
     return rf"""
 # {title(session)}
 

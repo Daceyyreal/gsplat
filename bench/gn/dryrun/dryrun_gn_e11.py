@@ -5,7 +5,8 @@ C3DGS's ``compress.py`` / ``npz2ply.py`` are ``fake_c3dgs/`` through the **real*
 real ``vq.gram_kmeans``** on the CPU, ``GN_DRYRUN_OGC_SRC``; devices emulated; K is 16; the stand-in fine-tunes by
 gradients through its fake quantizers, ``E7_FAKE_FINETUNE=1``, so arm G's frozen grid and guard act on it).
 
-Two parts, each run alone (Amendment 23 note 1): ``--part s1`` runs stages (0)-(2), ``--part s2`` stages (0) and (3).
+Three parts, each run alone (Amendment 23 notes 1 and 5): ``--part s1`` runs stages (0)-(2), ``--part s2`` stages (0)
+and (3), ``--part s2n`` stages (0) and (4).
 (0) the notebooks ("E11 OGC seed check S1", "S2"): titles, cells in order and compiling, the deadline (11 h), the pin in
     E10's form (``PIN``, its checkout and the assertion; note 1 a), the memory sampler around the lanes (note 1 g), the
     restore taking the call logs (note 1 c), S2 attaching the dataset "E11 S1 bundle", S1's two lanes as
@@ -26,9 +27,17 @@ Two parts, each run alone (Amendment 23 note 1): ``--part s1`` runs stages (0)-(
     ``j0_p0_o2`` only), so S1 leaves it part-done; S1's bundle is extracted as the dataset "E11 S1 bundle" under S2's
     input; S2's notebook restores the scene (meta, results, call logs) from it and carries it over; S2's job runs only
     ``j0_p0_o2``: ``j0_p0_o0`` and ``o1`` are neither checked again nor rerun, no config has a second row, S1's rows and
-    call logs reach S2's bundle byte for byte, and every call log there passes the check.
+    call logs reach S2's bundle byte for byte, and every call log there passes the check;
+(4) S2's carry-over of scenes S1 never started (Amendment 23 note 5, ``--part s2n``): S1 plans kitchen, room and
+    drjohnson in one lane, runs kitchen with its ``j0_p0_o1`` deferred by a stand-in guard estimate (``o2`` behind it)
+    and never starts room and drjohnson (as the start cutoff leaves them: log tails ``skipped_by_cutoff``, no meta);
+    S2's notebook restores kitchen from the dataset "E11 S1 bundle" and carries kitchen, room and drjohnson, in the
+    plan's order; S2 runs kitchen's ``o1`` and ``o2`` and all three processes of room and drjohnson: kitchen's ``o0`` is
+    neither checked again nor rerun, no config has a second row (16 per scene), S1's rows and call log reach S2's bundle
+    byte for byte, every call log passes the check. Drjohnson's data comes from a stand-in Deep Blending zip through
+    E5's real download path and its runner parses the db layout, as in E5's dry run.
 
-    GN_DRYRUN_OGC_SRC=<a local clone of OGC at 49ccae72> python bench/gn/dryrun/dryrun_gn_e11.py --part s1|s2
+    GN_DRYRUN_OGC_SRC=<a local clone of OGC at 49ccae72> python bench/gn/dryrun/dryrun_gn_e11.py --part s1|s2|s2n
 
 Rebuild the notebooks (kaggle/build_gn_e11_bench.py) first after builder changes. Scratch files go to a fresh temp
 directory, deleted on exit; GN_DRYRUN_KEEP=1 keeps it. Never run it alongside the pytest gate.
@@ -51,8 +60,8 @@ import time
 import types
 import zipfile
 
-if len(sys.argv) != 3 or sys.argv[1] != "--part" or sys.argv[2] not in ("s1", "s2"):
-    raise SystemExit("usage: dryrun_gn_e11.py --part s1|s2 (each part run alone; never beside the pytest gate)")
+if len(sys.argv) != 3 or sys.argv[1] != "--part" or sys.argv[2] not in ("s1", "s2", "s2n"):
+    raise SystemExit("usage: dryrun_gn_e11.py --part s1|s2|s2n (each part run alone; never beside the pytest gate)")
 PART = sys.argv[2]
 os.environ["E3R_FAKE_DEVICES"] = "1"
 os.environ["E7_FAKE_FINETUNE"] = "1"  # the stand-in fine-tunes by gradients through its fake quantizers
@@ -71,6 +80,7 @@ import e3p_inria as ei  # noqa: E402
 import e3q_c3dgs as c3  # noqa: E402
 import e4p_ogc as og  # noqa: E402
 import e5  # noqa: E402
+import e5_data as ed  # noqa: E402  (the job's download path: Deep Blending from a local stand-in zip)
 import e11_scenes as es  # noqa: E402
 import gn_e3p_scene as e3pjob  # noqa: E402
 import gn_e4p_scene as e4pjob  # noqa: E402
@@ -91,8 +101,10 @@ OGC_SRC = os.environ.get("GN_DRYRUN_OGC_SRC", og.OGC_URL)
 FAKE_C3DGS = os.path.join(HERE, "fake_c3dgs")
 DATASET_ROOT = os.path.join(ROOT, "ogc_input_empty")
 os.makedirs(DATASET_ROOT)
-SCENES = ["room", "kitchen", "counter", "bonsai"]  # (1) S1's two lanes, (2) the seed check firing, (3) S2's resume
-CFG_SET = {s: "images_2" for s in SCENES}  # INRIA's MipNeRF360 indoor cfg_args (images_2, data factor 2)
+# (1) S1's two lanes, (2) the seed check firing, (3) S2's resume, (4) note 5's carry-over (with drjohnson, Deep Blending)
+SCENES = ["room", "kitchen", "counter", "bonsai", "drjohnson"]
+# INRIA's cfg_args: MipNeRF360 indoor images_2 (data factor 2); Deep Blending images (factor 1), as E5's dry run
+CFG_SET = {s: ("images_2" if es.DATASET[s] == "mipnerf360" else "images") for s in SCENES}
 
 
 def look_at(pos):
@@ -149,8 +161,18 @@ class FakeInriaRunner(fe.FakeRunner):
         self.n_eval = 0
 
 
+DB_PARSED = []
+
+
 def fake_build_runner(args, splats):
-    return FakeInriaRunner(args.work_dir, splats), 30000
+    parser = None
+    if es.DATASET.get(getattr(args, "scene", "")) == "db":  # E5's 17 j: the runner's parser on the db/<scene> layout
+        (w, h), poses = fake_db.read_colmap_bin(os.path.join(args.data_dir, "sparse", "0"))
+        names = sorted(poses)
+        assert names == NAMES and (w, h) == (W, H), (names, w, h)
+        parser = types.SimpleNamespace(image_names=names, camtoworlds=np.stack([poses[n] for n in names]))
+        DB_PARSED.append(args.scene)
+    return FakeInriaRunner(args.work_dir, splats, parser), 30000
 
 
 e3pjob.build_runner = fake_build_runner
@@ -212,11 +234,26 @@ for img in GT_RUNNER.gt:
     b = io.BytesIO()
     Image.fromarray((img.numpy() * 255).round().astype(np.uint8)).save(b, format="JPEG", quality=92)
     GT_JPEGS.append(b.getvalue())
+# Deep Blending only in a local zip in tandt_db's db/<scene> layout, through E5's real download path (E5's dry run)
+DB_ZIP = os.path.join(ROOT, "tandt_db.zip")
+fake_db.make_db_zip(DB_ZIP, {s: (W, H, len(NAMES)) for s in es.DB_META},
+                    views={s: (NAMES, [c.numpy().astype(np.float64) for c in CAMS]) for s in es.DB_META},
+                    images={s: GT_JPEGS for s in es.DB_META})
+DB_OPENED = []
+
+
+def local_db(url):
+    assert url == ed.TANDT_ZIP, url
+    DB_OPENED.append(url)
+    return zipfile.ZipFile(DB_ZIP)
+
+
+ed._remote = local_db
 
 
 def place_data(scene):
     dd = os.path.join(DATA_ROOT, scene)
-    if os.path.exists(os.path.join(dd, r4.DATA_MARKER)):
+    if es.DATASET[scene] == "db" or os.path.exists(os.path.join(dd, r4.DATA_MARKER)):
         return
     for sub in {"images", CFG_SET[scene]}:
         os.makedirs(os.path.join(dd, sub), exist_ok=True)
@@ -350,7 +387,9 @@ GN_E11 = os.path.join(ROOT, "gn_e11")
 ASSIGN_PATH = os.path.join(ROOT, "e11_sessions_dryrun.json")
 DRY_PLAN = {"s1": {"S1": {"lanes": [[{"scene": "room", "half": 0}], [{"scene": "kitchen", "half": 0}]]},
                    "S3": {"lanes": [[{"scene": "counter", "half": 0}]]}},
-            "s2": {"S1": {"lanes": [[{"scene": "bonsai", "half": 0}]]}, "S2": {"lanes": [[]]}}}[PART]
+            "s2": {"S1": {"lanes": [[{"scene": "bonsai", "half": 0}]]}, "S2": {"lanes": [[]]}},
+            "s2n": {"S1": {"lanes": [[{"scene": s, "half": 0} for s in ("kitchen", "room", "drjohnson")]]},
+                    "S2": {"lanes": [[]]}}}[PART]
 json.dump({"sessions": DRY_PLAN}, open(ASSIGN_PATH, "w"))
 HIGHS = []
 DEFER = set()  # (session, scene, process index) the stand-in guard defers: (3)'s S1 leaves bonsai's j0_p0_o2
@@ -366,7 +405,9 @@ def recorded_estimate(ctx, index, device):
 job.base.estimate_high = recorded_estimate
 
 
-def session(name, nb_session, input_root, keep_bundle=True):
+def session(name, nb_session, input_root, keep_bundle=True, never=()):
+    """One session's notebook cells, its jobs run here one after another; the scenes in ``never`` are not started, as
+    the start cutoff leaves them (their log tails ``skipped_by_cutoff``)."""
     base = os.path.join(ROOT, name)
     work = os.path.join(base, "working")
     e3pjob.environment = lambda: dict(ENV[name])
@@ -397,12 +438,15 @@ def session(name, nb_session, input_root, keep_bundle=True):
     for ln, jobs in zip(lanes, captured["lanes"]):  # the lanes run here one after the other (on Kaggle, at once)
         for s, j in zip(ln, jobs):
             assert "kaggle/gn_e11_scene.py" in j[1] and f"--session {name}" in j[1] and "--halves 0" in j[1], j[1]
-            assert job.main(argv(work, s, name, 0)) == 0
-    ns.update(JOB_FAILED=[], JOB_SKIPPED=[], JOB_EXITS={})
+            if s not in never:
+                assert job.main(argv(work, s, name, 0)) == 0
+    ns.update(JOB_FAILED=[], JOB_SKIPPED=[f"gn_e11_{s}_h0" for s in never], JOB_EXITS={})
     exec(srcs[nb_session][idx["summary"]], ns)
     ns.update(write_bundle=real_wb, write_log_tails=real_wl)
     jobs = [j for ln in captured["lanes"] for j in ln]
     for j in jobs:
+        if j[0] in ns["JOB_SKIPPED"]:
+            continue
         ns["JOB_EXITS"][j[0]] = 0
         open(j[3], "a").close()
     assert len(real_wl(jobs, ns["GN5_OUT"])) == len(jobs)
@@ -596,7 +640,77 @@ def part_s2():
     return {"bonsai": {"S1_rows": len(s1_rows), "S2_rows": len(proc_rows) - len(s1_rows)}}
 
 
-OUT = part_s1() if PART == "s1" else part_s2()
+def part_s2n():
+    # (4) note 5: S1 leaves kitchen part-done (o1 deferred by a stand-in guard, o2 behind it) and never starts room and
+    # drjohnson (the start cutoff); S2 carries all three, in the plan's order, and runs only what is not settled
+    keys = [es.process_key(p) for p in es.PROCESSES]
+    three = ["kitchen", "room", "drjohnson"]
+    DEFER.add(("S1", "kitchen", 1))
+    try:
+        W1, NS1, B1, L1 = session("S1", "S1", os.path.join(ROOT, "S1_input_empty"), never=("room", "drjohnson"))
+    finally:
+        DEFER.clear()
+    assert L1 == [three], L1
+    m1 = meta_of(W1, "kitchen")
+    assert [m1["processes"][k]["settled"] for k in keys] == [True, False, False] and not m1["done"], m1["processes"]
+    assert m1["processes"]["j0_p0_o1"]["deferred"]["high_s"] == 1e12 and not m1["processes"]["j0_p0_o1"].get("attempts")
+    assert m1["processes"]["j0_p0_o2"]["deferred"]["reason"].startswith("an earlier process of the scene (j0_p0_o1)")
+    for s in ("room", "drjohnson"):  # never started: no meta, no results, a log tail marked skipped by the cutoff
+        assert not any(n.startswith((f"gn11/gn5_meta_{s}", f"gn11/gn5_results_{s}")) for n in B1), sorted(B1)
+        t = json.load(open(os.path.join(W1, "gn11", f"gn_e11_{s}_h0_log_tail.json")))
+        assert t["skipped_by_cutoff"] and t["exit_code"] is None and t["lines_total"] == 0, t
+    s1_rows = sorted(c for c in rows_of(W1, "kitchen") if c != "uncompressed")
+    assert s1_rows == sorted(es.config_name_v(0, 0, r, 0) for r in es.process_rows("kitchen", es.PROCESSES[0]))
+    s1_log = f"gn11/{es.call_log_name('kitchen', 'j0_p0_o0', 0)}"
+    assert s1_log in B1 and not any("j0_p0_o1" in n or "j0_p0_o2" in n for n in B1), sorted(B1)
+    inp = os.path.join(ROOT, "S2_input")
+    with zipfile.ZipFile(NS1["BUNDLE"]) as z:  # the dataset "E11 S1 bundle", extracted as Kaggle mounts it
+        z.extractall(os.path.join(inp, "e11-s1-bundle"))
+        s1_bytes = {n: z.read(n) for n in z.namelist()}
+    n_highs = len(HIGHS)
+    W2, NS2, B2, L2 = session("S2", "S2", inp)
+    assert NS2["CARRIED"] == [{"scene": s, "half": 0} for s in three] and L2 == [three], (NS2["CARRIED"], L2)
+    assert [o["session"] for o in NS2["FOUND"]["outputs"]] == ["S1"] and NS2["RESTORED"] == ["kitchen"], NS2["FOUND"]
+    m2 = meta_of(W2, "kitchen")  # o0 settled in S1: neither checked again nor rerun
+    assert m2["processes"]["j0_p0_o0"]["attempts"] == m1["processes"]["j0_p0_o0"]["attempts"]
+    assert m2["ogc_seed_checks"]["j0_p0_o0"] == m1["ogc_seed_checks"]["j0_p0_o0"]
+    assert len(m2["ogc_seed_checks"]["j0_p0_o0"]) == 1
+    for s in three:
+        m = meta_of(W2, s)
+        run_here = keys[1:] if s == "kitchen" else keys
+        for k in run_here:
+            pr = m["processes"][k]
+            assert pr["settled"] and [a["session"] for a in pr["attempts"]] == ["S2"] and "deferred" not in pr, (s, k, pr)
+            assert [c["ok"] for c in m["ogc_seed_checks"][k]] == [True], (s, k, m["ogc_seed_checks"][k])
+        assert m["done"] and not m.get("deviations"), (s, m.get("missing_or_failed"), m.get("deviations"))
+        assert [x["session"] for x in m["sessions"]] == (["S1", "S2"] if s == "kitchen" else ["S2"]), m["sessions"]
+        with open(os.path.join(W2, "gn11", f"gn5_results_{s}.csv"), newline="") as f:
+            rows = list(csv.DictReader(f))
+        configs = [r["config"] for r in rows]
+        assert len(configs) == len(set(configs)) == 16, (s, configs)  # 15 process rows and the uncompressed row, once
+        assert sorted(c for c in configs if c != "uncompressed") == sorted(es.wanted_configs(s))
+        assert all(r["status"] == "ok" for r in rows if r["config"] != "uncompressed"), s
+        ctx = types.SimpleNamespace(scene=s, args=types.SimpleNamespace(out_dir=os.path.join(W2, "gn11")))
+        for p in es.PROCESSES:  # every call log in S2's output, the restored one included, passes the check
+            assert job.seed_check(ctx, es.process_key(p), p["ogc_seed"], 0)["ok"], (s, p)
+    assert DB_PARSED.count("drjohnson") >= 1 and DB_OPENED.count(ed.TANDT_ZIP) >= 1  # Deep Blending's path, as E5's
+    want_highs = [("S2", "kitchen", 1), ("S2", "kitchen", 2)] + [("S2", s, i) for s in three[1:] for i in range(3)]
+    assert [(s, sc, i) for s, sc, i, _, _ in HIGHS[n_highs:]] == want_highs, HIGHS[n_highs:]  # o0 never re-estimated
+    with open(os.path.join(W2, "gn11", "gn5_results_kitchen.csv"), "rb") as f:
+        assert f.read().startswith(s1_bytes["gn11/gn5_results_kitchen.csv"])  # S1's rows untouched, in front
+    with zipfile.ZipFile(NS2["BUNDLE"]) as z:  # S1's call log reaches S2's bundle byte for byte
+        assert z.read(s1_log) == s1_bytes[s1_log]
+    mon = (check_monitor(W1, "S1"), check_monitor(W2, "S2"))
+    print(f"(4) note 5's carry-over: S1 ran kitchen's j0_p0_o0, deferred o1 (the stand-in guard) and o2 behind it, and "
+          f"never started room and drjohnson (skipped_by_cutoff, no meta); S2 carried kitchen, room and drjohnson in the "
+          f"plan's order and ran kitchen's o1 and o2 and every process of room and drjohnson: kitchen's o0 neither "
+          f"checked again nor rerun (its S1 check only, never re-estimated), 16 configs per scene each once, S1's rows "
+          f"and call log byte for byte in S2's bundle, every call log passing the check; the sampler's CSVs "
+          f"({len(mon[0])} and {len(mon[1])} samples): ok", flush=True)
+    return {s: {"S2_processes": 2 if s == "kitchen" else 3} for s in three}
+
+
+OUT = {"s1": part_s1, "s2": part_s2, "s2n": part_s2n}[PART]()
 es.INRIA_PINS.update(REAL[0])
 es.N_SPLATS.update(REAL[1])
 ei.ARCHIVE_BYTES, ei.DIRECTORY = REAL[2], REAL[3]
