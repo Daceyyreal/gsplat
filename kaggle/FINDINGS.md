@@ -6940,3 +6940,82 @@ distance or reading there changes. What changes is how the declared rule's outco
   records, not shown to be small.
 - **e. A fine-tuned OGC-seed check** is a separate decision, openly post hoc (Dace, 2026-12-05), and is not decided by
   this section's rule.
+
+## 36. E11: OGC's colour-VQ seed check on the fine-tuned rows (Amendment 23; post hoc, sensitivity only) — in progress: S1's mechanics only; no value of 23 e is read until every session is ingested
+
+This section holds E11's dated notes until its write-up. E11's analysis (Amendment 23 e, `bench/gn/e11.py`) runs after
+every session's bundle is ingested, and its write-up gets its own checker. Nothing below reads a row's value.
+
+### Dated note (2026-12-11): E11 S1's mechanics; no analysis value
+
+**The bundle.** `E11_bundle_S1.zip`: sha256 `03faa2531839b3e35fce5d644ef185bdb804b63980c47b18b81fdcc3b7fe7ad1`, 433,090
+bytes, 37 files, all under `gn11/`, CSV and JSON only. It had that hash on this machine before the ingest, and again
+after archiving at `F:\bundles_archive\E11_bundle_S1.zip`. It is ingested as data only at `kaggle/gn_e11/S1/gn11/`
+(`80a45eb4`), with each file's sha256 in `kaggle/gn_e11/manifest.json`.
+
+**The checker and its provenance.** `bench/gn/e11_mechanics.py` scripts every item of
+`kaggle/drafts/E11_SMOKE_CHECKLIST.md` (with Amendment 23 note 1 h) that a bundle can show, and lists the items it
+cannot show. It was committed (`914e172e`) after the zip reached this machine and before the zip was opened. Dace's
+review had read the session's output and flagged the lane problem, so the checker was written knowing that flag. It
+decides mechanics only and computes no analysis value. It is frozen, like `bench/gn/e11.py`. Its first run on S1's
+bundle (2026-12-10, before the ingest) passed 276 of 277 checks. The one failure, item h, was a defect in the checker:
+it placed each job's end too late by the job's launch lag (2.00 to 2.80 s), so back-to-back jobs overlapped by 0.14 to
+0.20 s. Amendment 23 note 4 (`aebd9fcd`) records the defect and the fix (`7655c3d9`: a job's own recorded end, and a 60
+s overlap floor). Its second run, after the fix: 277 checks, none failed, on the extracted zip and on the ingested copy,
+with the same report; outside item h, it equals the first run's.
+
+**The mechanics**, all as the checker reports them:
+- **Environment and sources.** The pin `498c2fe2e7e2c984eecbc5f61a57c4f7f2265ed8` in full, on every job and row. The
+  wheel key `33734f894b0a-95f8de51-torch2.11.0_cu130-sm7.5`, restored, not built. 2 x Tesla T4, 15.64 GB each; torch
+  2.11.0+cu130. C3DGS built at `2a234af5`, the declared `<cstdint>` retry its only nonzero step. OGC's preflight: the
+  URL and the dataset both verified at HEAD `49ccae72` and tree `9feebced`; the chain used the URL, and every scene's
+  clone verified.
+- **Processes.** Bonsai, counter, truck and playroom: 3 of 3 processes settled and done, each in one attempt (attempt 0,
+  on the GPU), no out-of-memory, 16 rows ok per scene, no config twice. Kitchen: `j0_p0_o0` done (6 rows ok, with the
+  uncompressed row). `j0_p0_o1` was deferred by the guard: its high estimate, 4,908 s (`HIGH_S` in
+  `kaggle/e11_scenes.py`), against 2,422 s left, at 9.827 h. `j0_p0_o2` was deferred behind it. Room and drjohnson were
+  never started: the 9.5 h start cutoff, read when kitchen's job ended at 9.830 h. No deadline cut, no deviation and no
+  failed step. Every C3DGS run started before 10.5 h, and every attempt's high estimate fitted the time left at its
+  start.
+- **The seed record.** 13 call logs, one per attempt that ran. Each holds one `gram_kmeans` call with seed v (K 4096)
+  and `ogc_seed` v, and the meta's last seed check agrees (attempt 0, ok). Arm G's rows are arm G with `frozen_changed`
+  empty. No scene has every row identical across its processes (no alarm).
+- **Memory.** The C3DGS processes' reserved peak is at most 10.81 GB (kitchen `j0_p0_o0`), below 15 GB and the T4's
+  15.64 GB. The jobs' own steps reached 10.97 GB reserved (kitchen's `note_ii_coverage`, a scene step before its
+  processes). The host RSS of a job with its children, the checklist's per-lane quantity, reached 12.24 GB (playroom).
+- **The sampler.** 1,167 samples, none failed. The intervals were 30.0 s or 30.1 s (the period plus a sample's own
+  time), and the last was 3.4 s, so no sample was missed. The VM's available RAM never fell below 21.55 GB (20.07 GiB).
+  GPU 0 peaked at 10,613 MiB; GPU 1 was at 0 MiB in every sample.
+- **The lanes (item h).** The plan's two lanes (bonsai, counter, truck and playroom on GPU 0; kitchen, room and
+  drjohnson on GPU 1) did not run as two lanes. Note 2 C11's fallback explains it: the VM's total RAM, 33,658,155,008
+  bytes, is 163,840 bytes (160 KiB) below the notebook's `NOTE1_SESSION_RAM` (33,658,318,848). So the scenes ran in
+  series on GPU 0, in the plan's order (bonsai, counter, truck, playroom, kitchen). Each job recorded its start 6.1 to
+  14.9 s after the previous job's last step ended.
+- **checks_ok** is empty on `uncompressed` and the fine-tuned rows and `True` on `c3dgs` and `ogc_gram`, as on every E7
+  row (56 committed files).
+
+**Dace's two findings on the notebooks at `9de115cd`** (Amendment 23 note 5, `e66e4411`):
+- **The lanes:** confirmed. S1's step 5 sets `SEQUENTIAL` when `psutil`'s total is below `NOTE1_SESSION_RAM`, and
+  `run_lanes` then queues every scene on GPU 0. C11 worked as registered, but its threshold had no margin. That
+  threshold is Amendment 17 Note 1's figure, the RAM of E5p's and E4q's sessions (E7's sessions had the same). The same
+  fallback happened in E5 S1, 8,192 bytes short (section 19); it has now happened twice. The science is unaffected; only
+  time was lost.
+- **S2's carry-over:** confirmed. The pinned S2 notebook skipped any scene with no restored meta. Its own cells, run on
+  a stub of S1's output, carried kitchen alone, so room and drjohnson would never have run. The fix (`df95b065`, with
+  S2's notebook rebuilt at the same pin and S1's byte for byte what ran; the blobs in note 6, `fa37c9d9`): S2 carries
+  kitchen, room and drjohnson, in the plan's order, in its one lane, and stops if S1's bundle is not attached. The dry
+  run of this case passed (`--part s2n`).
+
+**S2's projection**, in series on GPU 0, from S1's records with E6's, E7's and E10's
+(`F:\e11_s1_work\s2_projection.py`):
+- **Inputs.** The notebook's time before its lanes, as in S1 (391 s). Kitchen's setup (501 s), and its two remaining
+  processes at its S1 process (3,327 s each). Room's and drjohnson's setups at their largest in E7 and E10 (943 s and
+  437 s). Their processes at 23 f's basis (E6's `j0_p0` block plus E7's arm G row: 2,725 s and 2,766 s), times S1's
+  measured ratio to that basis, 1.0168 to 1.0825 over its 13 processes.
+- **Result.** Drjohnson's last process starts at 6.36 to 6.61 h and ends at 7.14 to 7.44 h, with 14,003 to 14,904 s left
+  before 10.5 h against its high estimate of 4,149 s. Every job starts before 9.5 h.
+- **At the high estimate.** If every process ran at its 1.5 x high estimate, drjohnson's last process would start at
+  9.08 h with 5,119 s left (the guard passes) and end at 10.23 h.
+- **A wheel build** (4,035 s in E7 S11) still fits at S1's ratios: the last process starts at 7.48 to 7.73 h. Only
+  together with the high estimate would it defer drjohnson's last process (1,084 s left), which would need an S3. An S3
+  is not expected.
