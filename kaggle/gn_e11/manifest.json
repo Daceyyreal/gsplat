@@ -1,0 +1,161 @@
+{
+ "note": "E11 bundles (PREREG_GN.md Amendment 23), stored byte for byte from the zip entries (kaggle/gn_*/** -text); data only. bundle_sha256 is the zip's sha256 as found on this machine before the ingest (equal to Dace's) and after archiving in F:\\bundles_archive\\.",
+ "pin": "498c2fe2e7e2c984eecbc5f61a57c4f7f2265ed8",
+ "bundles": {
+  "S1": {
+   "zip_name": "E11_bundle_S1.zip",
+   "bundle_sha256": "03faa2531839b3e35fce5d644ef185bdb804b63980c47b18b81fdcc3b7fe7ad1",
+   "bundle_bytes": 433090,
+   "files": {
+    "gn11/gn5_attempt.json": {
+     "bytes": 96,
+     "sha256": "7e679c557e6b7d275f1cbae62d99348ebfb65cb057e6f4bc9f31b035819e50ad"
+    },
+    "gn11/gn5_c3dgs_build.json": {
+     "bytes": 30296,
+     "sha256": "d6845a417d4fe597c6515a99369c6128650bb62d28b85ab60a0f9f2214440f85"
+    },
+    "gn11/gn5_env_S1.json": {
+     "bytes": 739,
+     "sha256": "b73d4aa83ca3be5a67f71aa37bf11cccdb85e7e7d2421e54fdf753e21bfec191"
+    },
+    "gn11/gn5_meta_bonsai.json": {
+     "bytes": 488518,
+     "sha256": "f85522fb1cb3df93c4a085a7ccbe7c9fc9007cf2948f65124d699b467ee6347c"
+    },
+    "gn11/gn5_meta_counter.json": {
+     "bytes": 452870,
+     "sha256": "54b3ffdbc71164b17a66f917668582e7972a9f6e4c23067727539f319442d0d2"
+    },
+    "gn11/gn5_meta_kitchen.json": {
+     "bytes": 177180,
+     "sha256": "c0111bd6b761ed1508dc0acbc3ab8bfbd3c87fa2719180a9a36d40ad9da71d2b"
+    },
+    "gn11/gn5_meta_playroom.json": {
+     "bytes": 448276,
+     "sha256": "58b32c76b2929de56940060b32d831a8acccac879b73d4a7eae301b07e734e15"
+    },
+    "gn11/gn5_meta_truck.json": {
+     "bytes": 463217,
+     "sha256": "a6252076b7ca4d668d6fc5b47d3291bd30c90ecbbabc24f31e41b1ccad5e32bd"
+    },
+    "gn11/gn5_ogc_preflight.json": {
+     "bytes": 1595,
+     "sha256": "ed13344a1dc5429bfad6d55b73357e9aac91b26d6d4acbbf814a761e984d61a2"
+    },
+    "gn11/gn5_results_bonsai.csv": {
+     "bytes": 94616,
+     "sha256": "013e1a3b347322a999124251ad12dceed6c7df43683e670dcf5aba7deca18fbb"
+    },
+    "gn11/gn5_results_counter.csv": {
+     "bytes": 92395,
+     "sha256": "0a8f9dfe112c47d0f20b71b336ee704c9a931092285039a3da74e69175a28c40"
+    },
+    "gn11/gn5_results_kitchen.csv": {
+     "bytes": 32654,
+     "sha256": "0215502e109b76f9cd93edb98888317854d58558c5821fa0310f625d25fa50ab"
+    },
+    "gn11/gn5_results_playroom.csv": {
+     "bytes": 92349,
+     "sha256": "a84c8505769b075e55a41f7d461d96a68769613d18716d7d309b73bd09f8df41"
+    },
+    "gn11/gn5_results_truck.csv": {
+     "bytes": 93110,
+     "sha256": "7dec1ddfb5db612e0ef52c2584f03ae66921ca87aeada4c33d550bf69c067ad0"
+    },
+    "gn11/gn5_summary_S1.json": {
+     "bytes": 17350,
+     "sha256": "fb317fa46e688fd95472718150dfaafaa7debcbb3346e8add26cd45e50ec8116"
+    },
+    "gn11/gn_e11_bonsai_h0_log_tail.json": {
+     "bytes": 17323,
+     "sha256": "d0dabc65e0f017b45867c9251850c713729f29af0ee8fa7adbdcb05a3fd65f55"
+    },
+    "gn11/gn_e11_bonsai_j0_p0_o0_a0_ogc_seed.json": {
+     "bytes": 264,
+     "sha256": "9326727e6a5abf304875759bb79b41faf9a4604e83ea213cff21f202ac7d788d"
+    },
+    "gn11/gn_e11_bonsai_j0_p0_o1_a0_ogc_seed.json": {
+     "bytes": 264,
+     "sha256": "8bfffc11b8daff23471502b2f2791f58e38f0365215f2235be310bd0f8818906"
+    },
+    "gn11/gn_e11_bonsai_j0_p0_o2_a0_ogc_seed.json": {
+     "bytes": 264,
+     "sha256": "01a4500f6c31207627ba8ffcd8b5bcb149e66a7b4d98005bbb386ff94cf7f056"
+    },
+    "gn11/gn_e11_counter_h0_log_tail.json": {
+     "bytes": 17146,
+     "sha256": "6a5a98fbf6adec773f05d6ec71b3f0c885280b4029ca5d08c049adbbd9306662"
+    },
+    "gn11/gn_e11_counter_j0_p0_o0_a0_ogc_seed.json": {
+     "bytes": 264,
+     "sha256": "103c8faa6fd9daed9f50c7718ce178a02de69f6942d771d887aa418d4e59f580"
+    },
+    "gn11/gn_e11_counter_j0_p0_o1_a0_ogc_seed.json": {
+     "bytes": 264,
+     "sha256": "1d025ffd6a85b29f31b02a92f8ffb252f5dea8ed2b0d5f8197162934f083f362"
+    },
+    "gn11/gn_e11_counter_j0_p0_o2_a0_ogc_seed.json": {
+     "bytes": 264,
+     "sha256": "286561ba8bf108cd5158dca2bb1953ea4546e8326c293e7704fbe8429bd8de50"
+    },
+    "gn11/gn_e11_drjohnson_h0_log_tail.json": {
+     "bytes": 219,
+     "sha256": "03cb1ffec9b84c6173aaddbbea40c3e06642cb729834d3e9523d760459122167"
+    },
+    "gn11/gn_e11_kitchen_h0_log_tail.json": {
+     "bytes": 17992,
+     "sha256": "95c37e329698c2ce74234d9fd89a29b8862e0cb124e3a4d9fca26d2a013c3a59"
+    },
+    "gn11/gn_e11_kitchen_j0_p0_o0_a0_ogc_seed.json": {
+     "bytes": 265,
+     "sha256": "421a4cd69d6b8facc5611320544e583f4f6a62f75422ca1b1064c8a2fd64e893"
+    },
+    "gn11/gn_e11_monitor_S1.csv": {
+     "bytes": 96491,
+     "sha256": "44657b9d4e8e2222802794d766f9618153156cd2be92bc11810986f36a17db6d"
+    },
+    "gn11/gn_e11_playroom_h0_log_tail.json": {
+     "bytes": 2727,
+     "sha256": "7bd42f58dc5c3cac5308a9b9995dacf667602741fa89a273823d78ecc7ceefc8"
+    },
+    "gn11/gn_e11_playroom_j0_p0_o0_a0_ogc_seed.json": {
+     "bytes": 265,
+     "sha256": "396d6fe0fc0981e8a2ed3ba1b9709f16555f1851857bd8e3f37c42f661bd93af"
+    },
+    "gn11/gn_e11_playroom_j0_p0_o1_a0_ogc_seed.json": {
+     "bytes": 265,
+     "sha256": "75ee94fd71dc24c3a7e8ce3e6db45c106c913f7e7036d960911881960cf93278"
+    },
+    "gn11/gn_e11_playroom_j0_p0_o2_a0_ogc_seed.json": {
+     "bytes": 265,
+     "sha256": "c34daf383ab88787c9e4b96467bcdd6d2ee1bb18179be10c9185aad93c402127"
+    },
+    "gn11/gn_e11_room_h0_log_tail.json": {
+     "bytes": 209,
+     "sha256": "99acfadc6aefe4b7e1058e68375276b9f1ae09f8d9f0363414568e2fe1852172"
+    },
+    "gn11/gn_e11_truck_h0_log_tail.json": {
+     "bytes": 2725,
+     "sha256": "7015e73b4861abd51030f6eea56120a4516eea9e0031bcc7dad988a6482c789e"
+    },
+    "gn11/gn_e11_truck_j0_p0_o0_a0_ogc_seed.json": {
+     "bytes": 265,
+     "sha256": "feaba33cf26d6c6d7fc275bcdd41f4f03a8041e2e13ee4b222163a230c059bce"
+    },
+    "gn11/gn_e11_truck_j0_p0_o1_a0_ogc_seed.json": {
+     "bytes": 265,
+     "sha256": "91401286820e9307c3398d446d446aa29496e1332640d5cc8a8c2ce9355f3f88"
+    },
+    "gn11/gn_e11_truck_j0_p0_o2_a0_ogc_seed.json": {
+     "bytes": 265,
+     "sha256": "3938efd8d575899ca2c6fe559d2f32d2a96fcd85ffc55cc8e11f3ea0e0e6b833"
+    },
+    "gn11/timings_S1.json": {
+     "bytes": 364,
+     "sha256": "37f8cebaf7345be5526d88e873e86c4306e935b4b9b269b937cacb0704065d7f"
+    }
+   }
+  }
+ }
+}
