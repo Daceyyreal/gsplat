@@ -5499,3 +5499,25 @@ cd F:/e11_trace_wt && PYTHONPATH=F:/e11_preflight/trace/hook E11_TRACE_ROOT=F:/e
   so `examples/simple_trainer.py`, blob `4d9a178172de8544ccbb8da662fafc41f818f84d` at the pin, and what it imports
   are not in the trace), and C3DGS's own scripts (outside the repository, at its pinned commit `2a234af5`). S1 and any
   S2 check out the pin, so a change to such a file after the pin does not reach them.
+
+### Amendment 23 note 4 (2026-12-11, after E11 S1's bundle was checked and before its ingest): the mechanics checker's lane item (h), a defect and its fix
+
+E11's mechanics checker, `bench/gn/e11_mechanics.py` (`914e172e`), is frozen: it changes only through a dated note of
+this amendment that names the change. This note names one. No code changes with it; the fix follows it.
+
+- **How it was found.** On 2026-12-10 the checker ran on E11 S1's bundle (`E11_bundle_S1.zip`, sha256
+  `03faa2531839b3e35fce5d644ef185bdb804b63980c47b18b81fdcc3b7fe7ad1`, extracted before its ingest) and passed 276 of its
+  277 checks. The one failure was item h (the lanes): "not as planned and not explained by C11", because it found three
+  pairs of scenes overlapping.
+- **The defect.** Item h took a job's end as its recorded start (the job's `sessions[...]["started"]`) plus the
+  notebook's run time for it (`timings_<S>.json`). That run time counts from the job's launch, which comes 2 to 3 s
+  before the job records its start (2.00 to 2.80 s in S1). So a job's end was placed that much too late, and each pair
+  of back-to-back jobs where the earlier job's lag was the longer showed an overlap of under a second (S1: counter and
+  truck 0.20 s, truck and playroom 0.14 s, playroom and kitchen 0.16 s). The jobs' own records show them in series:
+  each job recorded its start 6 to 15 s after the previous job's last step ended, and GPU 1 used 0 MiB in every
+  sample.
+- **The fix.** A job's end is its own recorded end: the end of its last step in the session (the step's timestamp
+  plus its time). Two jobs overlap only if their intervals intersect by more than a floor of 60 s, declared here. The
+  floor is far above the records' one-second resolution and a job's start-up, and far below a scene's length (hours).
+- **Nothing else changes:** no other item or check, no threshold other than item h's new floor, and no analysis
+  value (the checker computes none). Item c's time rules keep the notebook's run times, as before.
