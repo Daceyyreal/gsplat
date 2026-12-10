@@ -15,7 +15,8 @@ analysis value: no PSNR is printed, pooled or compared with a reference, and C3D
 as zero or not (item e), its size being ``bench/gn/e11.py``'s quantity, computed after the ingest.
 
 **FROZEN** from its commit, like ``bench/gn/e11.py``: it changes only through a dated note of Amendment 23 that names the
-change. Its tests (``bench/gn/test_gn.py``, ``test_e11_mechanics_*``) use synthetic inputs only.
+change. Its tests (``bench/gn/test_gn.py``, ``test_e11_mechanics_*``) use synthetic inputs only. **Changed once, by
+Amendment 23 note 4 (2026-12-11):** item h's job end and overlap floor (below); nothing else.
 
 The items (Dace's list of 2026-12-10; the checklist's sections in brackets):
 - **a. The environment** [1, 2]: ``gn5_env_<S>.json``'s gsplat commit is the pin (note 2, the full hash), its wheel key
@@ -52,6 +53,9 @@ The items (Dace's list of 2026-12-10; the checklist's sections in brackets):
 - **h. The lanes** [2, 5]: whether both GPUs carried work (a sample over 1,024 MiB used) and scenes overlapped, as
   ``kaggle/e11_sessions.json`` plans the session; if not, whether Amendment 17 Note 2 C11's fallback explains it: the
   VM's total RAM below the notebook's ``NOTE1_SESSION_RAM``, one GPU used, no overlap, the scenes in the plan's order.
+  A job runs from its recorded start to its own recorded end, its last step's end in the session; two jobs overlap
+  only if they intersect by more than 60 s (note 4: start plus the notebook's run time, which counts from the launch a
+  few seconds earlier, made back-to-back jobs overlap by under a second).
 - **i. ``checks_ok``** [3]: empty on ``uncompressed`` and the fine-tuned rows, ``True`` on the others, as on E7's
   committed rows (every ``kaggle/gn_e7/S*/gn7/gn5_results_*.csv``, its ok rows).
 - **S2 and later** [7]: ``bench/gn/e11.py``'s ``load`` (every earlier copy's rows unchanged in the latest, no config
@@ -104,6 +108,7 @@ VRAM_BOUND = 15e9  # the checklist's section 5
 VM_MIN = 2e9  # 23 i(5); the checklist's section 5
 MONITOR_S = 30.0  # note 1 g
 WORK_MIB = 1024  # item h: a GPU carried work if a sample shows more than this used
+OVERLAP_FLOOR_S = 60.0  # item h (Amendment 23 note 4): two jobs overlap only if they intersect by more than this
 SETUP_KEYS = ("ogc_preflight_s", "restore_s", "install_s", "c3dgs_build_s")  # the notebook's timed steps before the lanes
 BASE_TOL_S = (-5.0, 600.0)  # item c: the sampler's start less (deadline - 11 h) less the timed setup steps
 STARTUP_TOL_S = (-5.0, 900.0)  # item c: a job's recorded start less its reconstructed launch
@@ -267,6 +272,14 @@ def _steps_of(m: Dict, att_name: str) -> List[Dict]:
 
 def _step(m: Dict, name: str) -> Optional[Dict]:
     return next((s for s in m.get("steps", []) if s.get("name") == name), None)
+
+
+def job_end(m: Dict, start: float) -> float:
+    """Item h (Amendment 23 note 4): a job's own recorded end, the end (timestamp + time) of its last step recorded from
+    its start on (an earlier session's steps of a carried scene come before it); its start if it recorded none."""
+    ends = [_utc(s["timestamp"]) + float(s.get("time_s") or 0.0) for s in m.get("steps", [])
+            if s.get("timestamp") and _utc(s["timestamp"]) >= start - 1.0]
+    return max(ends, default=start)
 
 
 # ------------------------------------------------------------------------------------------------------- the checks
@@ -715,8 +728,9 @@ def run(root: str, session: str, e7_root: str = E7_ROOT, plan_path: str = PLAN, 
 
     # ------------------------------------------------------------------------------------------------ h. the lanes
     worked = [bool(p) and max(p) > WORK_MIB for p in per_gpu]
-    iv = {s: (start_of[s], start_of[s] + float(elapsed[s] or 0.0)) for s in ran}
-    overlaps = sorted((a, b) for a, b in combinations(ran, 2) if iv[a][0] < iv[b][1] and iv[b][0] < iv[a][1])
+    iv = {s: (start_of[s], job_end(metas[s], start_of[s])) for s in ran}  # note 4: each job's own recorded end
+    inter = {(a, b): min(iv[a][1], iv[b][1]) - max(iv[a][0], iv[b][0]) for a, b in combinations(ran, 2)}
+    overlaps = sorted(p for p, x in inter.items() if x > OVERLAP_FLOOR_S)
     in_order = sorted(ran, key=lambda s: start_of[s])
     plan_order = [s for s in flat + carried if s in ran]
     if len(lanes) >= 2:
@@ -734,6 +748,9 @@ def run(root: str, session: str, e7_root: str = E7_ROOT, plan_path: str = PLAN, 
     fact("h", "plan_lanes", lanes)
     fact("h", "gpu_carried_work", worked)
     fact("h", "overlapping_scenes", overlaps)
+    fact("h", "overlap_floor_s", OVERLAP_FLOOR_S)
+    fact("h", "intersections_s", {f"{a} {b}": x for (a, b), x in inter.items() if x > -OVERLAP_FLOOR_S})
+    fact("h", "job_intervals_h", None if T0 is None else {s: [(a - T0) / 3600, (b - T0) / 3600] for s, (a, b) in iv.items()})
     fact("h", "start_order", in_order)
     fact("h", "vm_total_bytes", ram_totals)
     fact("h", "note1_session_ram", threshold)
@@ -851,7 +868,9 @@ def report(r: Dict) -> str:
              f"{g['vm_total_bytes']}; GPU used max {g['gpu_used_mib_max']} MiB; samples above 0 MiB "
              f"{g['gpu_samples_above_0_mib']}; GPU total {g['gpu_total_mib']}")
     L.append(f"h. {h['verdict']}; plan {h['plan_lanes']}; GPUs carried work {h['gpu_carried_work']}; overlaps "
-             f"{h['overlapping_scenes']}; start order {h['start_order']}; VM total {h['vm_total_bytes']} against "
+             f"{h['overlapping_scenes']} (over {h['overlap_floor_s']:.0f} s; intersections of the jobs' recorded "
+             f"intervals within the floor: " + ", ".join(f"{k} {v:+.1f} s" for k, v in h["intersections_s"].items())
+             + f"); start order {h['start_order']}; VM total {h['vm_total_bytes']} against "
              f"NOTE1_SESSION_RAM {h['note1_session_ram']} (below by {h['ram_below_threshold_by']} B); C11 sequential "
              f"{h['c11_sequential']}")
     i = it["i"]["facts"]

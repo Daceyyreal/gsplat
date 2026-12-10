@@ -10849,12 +10849,13 @@ def _e11m_psnr(scene, row, v):
 
 
 def _e11m_bundle(root, S="S1", queues=_E11M_S1, skipped=((0, "room"), (0, "drjohnson")), ram=None, prev=None,
-                 T0=_E11M_T0, setup=(50.0, 20.0, 300.0, 230.0)):
+                 T0=_E11M_T0, setup=(50.0, 20.0, 300.0, 230.0), lag=None):
     """One synthetic E11 session bundle in root/S/gn11, in the job's and the notebook's formats. ``queues``: one list per
     GPU of (scene, run_s, kinds), kinds per process v: 'done', 'guard' (deferred by the guard once the processes before
     it are done), 'behind' (deferred behind it) or 'prev' (settled in the earlier session ``prev``, whose bundle's
     scenes are all restored into this one, note 1 c). ``skipped``: (queue, scene) never started (the start cutoff).
-    Each queue's jobs run one after another from the sampler's start, queue i on GPU i. Returns the bundle's dir."""
+    Each queue's jobs run one after another from the sampler's start, queue i on GPU i; a job records its start
+    ``lag(scene)`` seconds after its launch (20 s if no ``lag``). Returns the bundle's dir."""
     import shutil
 
     import e11
@@ -10875,7 +10876,7 @@ def _e11m_bundle(root, S="S1", queues=_E11M_S1, skipped=((0, "room"), (0, "drjoh
     for qi, q in enumerate(queues):
         t = mon_t0
         for scene, run_s, kinds in q:
-            start, harness_end = t + 20.0, t + 620.0
+            start, harness_end = t + (lag(scene) if lag else 20.0), t + 620.0
             busy.append((qi, t, t + run_s))
             timings[f"gn_e11_{scene}_h0_s"] = run_s
             mp, cp = os.path.join(g, f"gn5_meta_{scene}.json"), os.path.join(g, f"gn5_results_{scene}.csv")
@@ -11155,6 +11156,61 @@ def test_e11_mechanics_flags_each_fault(tmp_path):
         rr[:7] + rr[9:]))
     r = mm.run(root, "S1", e7_root=e7)
     assert r["fails"] == [] and any("2 failed samples" in n for n in r["notes"]) and any("gaps" in n for n in r["notes"])
+
+
+def test_e11_mechanics_lane_overlap_uses_each_jobs_recorded_end(tmp_path):
+    """Amendment 23 note 4 (item h's fix): a job runs from its recorded start to its own last step's end, and two jobs
+    overlap only above a 60 s floor. S1 as it ran: back-to-back jobs at S1's run times, each recording its start 2.00
+    to 2.80 s after its launch (S1's lags); start plus the notebook's run time, the old end, makes at least one pair
+    overlap by under a second (the defect, reproduced), while item h finds no overlap, C11 explains the series and no
+    check fails. A job's recorded end 30 s into the next job's recorded start stays under the floor; 300 s is an
+    overlap, and the series is no longer explained. Two lanes truly concurrent for hours overlap, as planned."""
+    import e11_mechanics as mm
+
+    e7 = _e11m_e7(tmp_path)
+    lags = {"bonsai": 2.0, "counter": 2.8, "truck": 2.61, "playroom": 2.47, "kitchen": 2.31}
+    runs = {"bonsai": 8475.195, "counter": 8955.196, "truck": 6240.139, "playroom": 7485.158, "kitchen": 3840.089}
+    q = [[(s, runs[s], ("done", "guard", "behind") if s == "kitchen" else ("done",) * 3) for s in lags]]
+    root = str(tmp_path / "b")
+    g = _e11m_bundle(root, queues=q, lag=lags.get, setup=(26.4253, 3.0497, 130.5755, 226.8199))
+    starts = {s: mm._utc(json.load(open(os.path.join(g, f"gn5_meta_{s}.json")))["sessions"][0]["started"]) for s in lags}
+    order = list(lags)
+    assert any(starts[a] + runs[a] > starts[b] for a, b in zip(order, order[1:]))  # the old end overlaps: the defect
+
+    def key(a, b):
+        return " ".join(sorted((a, b), key=mm.SCENES.index))
+
+    r = mm.run(root, "S1", e7_root=e7)
+    h = r["items"]["h"]["facts"]
+    assert r["fails"] == [], r["fails"]
+    assert h["overlapping_scenes"] == [] and "C11's fallback" in h["verdict"] and h["overlap_floor_s"] == 60.0
+    # a gap between each pair (the facts list the intersections within the floor; a gap over 60 s is not listed)
+    assert all(h["intersections_s"].get(key(a, b), -1.0) < 0 for a, b in zip(order, order[1:]))
+
+    def stretch(extra):  # bonsai's last step ends ``extra`` seconds after counter's recorded start
+        p = os.path.join(g, "gn5_meta_bonsai.json")
+        m = json.load(open(p))
+        last = max((s for s in m["steps"] if s.get("timestamp")),
+                   key=lambda s: mm._utc(s["timestamp"]) + s.get("time_s", 0.0))
+        last["time_s"] = starts["counter"] + extra - mm._utc(last["timestamp"])
+        json.dump(m, open(p, "w"))
+        return mm.run(root, "S1", e7_root=e7)
+
+    r30 = stretch(30.0)
+    h30 = r30["items"]["h"]["facts"]
+    assert r30["fails"] == [] and h30["overlapping_scenes"] == []
+    assert abs(h30["intersections_s"]["bonsai counter"] - 30.0) < 1e-6
+    r300 = stretch(300.0)
+    assert r300["items"]["h"]["facts"]["overlapping_scenes"] == [("bonsai", "counter")]
+    assert any(f.startswith("h: the lanes: NOT AS PLANNED") for f in r300["fails"]), r300["fails"]
+    root2 = str(tmp_path / "par")
+    lanes = [[(s, 6000.0, ("done",) * 3) for s in ("bonsai", "counter", "truck", "playroom")],
+             [(s, 6000.0, ("done",) * 3) for s in ("kitchen", "room", "drjohnson")]]
+    _e11m_bundle(root2, queues=lanes, skipped=(), ram=mm.note1_threshold("S1"))
+    rp = mm.run(root2, "S1", e7_root=e7)
+    hp = rp["items"]["h"]["facts"]
+    assert rp["fails"] == [] and hp["verdict"].startswith("as planned")
+    assert ("bonsai", "kitchen") in hp["overlapping_scenes"] and hp["intersections_s"]["bonsai kitchen"] > 3600
 
 
 def test_e11_mechanics_two_lanes_as_planned_and_s2_carry_over(tmp_path):
