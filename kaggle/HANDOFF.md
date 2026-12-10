@@ -156,11 +156,14 @@ three local-only tasks while S1 runs ("Dace's review of the E11 build").
 changed only through a dated note); (b) check_tex sign-aware `4bec833a` (0 sign mismatches); (c) one unsigned CLAIMS
 number matched only by negative sources (E13's 25.9); (d) the allowlist `1127c59e`; (e) this HANDOFF ("While E11 S1
 runs").
-**E11 S1 ended (2026-12-10):** pushed `af71fe02..6d44ad85` and then this wrap-up; `E11_bundle_S1.zip` is on this
-machine, not opened and not hash-verified ("Wrap-up after E11 S1").
-**Next action: Dace's prompt after /clear carries the full step list: the E11 mechanics checker first, committed before
-the bundle is opened; then the bundle (verify, check); then Dace's findings (a) and (b), to confirm or refute; no S2
-until (b) is settled; open: E9 items 1-3. Run nothing heavy alongside a gate; no push while a Kaggle session runs.**
+**E11 S1 ended (2026-12-10):** pushed `af71fe02..6d44ad85` and then that wrap-up ("Wrap-up after E11 S1").
+**E11 S1 ingested, S2 ready (2026-12-11):** the mechanics checker (`914e172e`; item h fixed under Amendment 23 note 4,
+`aebd9fcd`, `7655c3d9`; S1 277/277); notes 5-6 and S2's carry-over of the scenes S1 never started (`e66e4411`,
+`df95b065`, `fa37c9d9`); S1's bundle ingested (`80a45eb4`) and archived; FINDINGS section 36's note (`7b566f9c`); the
+CLAIMS unsigned rule (`0283b514`); then this entry, pushed from `86039f27` ("E11 S1 ingested; ...", with S2's run sheet).
+**Next action: Dace runs E11 S2 from that run sheet; no push while S2 runs. After it: S2's bundle (verify, the
+mechanics checker), its ingest, then E11's analysis (`bench/gn/e11.py`, 23 e) and section 36's write-up with its
+checker. Open: E9 items 1-3; check_tex rule 6 still reads an unsigned number as a magnitude.**
 
 ## Context and rules
 
@@ -8059,6 +8062,96 @@ verify** or **to confirm**.
   - the session scratchpad on C: (the pre-flight copies; small).
 
   The trace worktree (`F:\e11_trace_wt`) is already removed.
+
+### E11 S1 ingested; the checker's item h and S2's carry-over fixed (notes 4-6); S2's run sheet (2026-12-11, Dace's steps 0-9)
+
+E11 S1 had ended; no Kaggle session ran during these steps. Every commit went through `kaggle/gated_commit.py`, each
+gate passing on its first try (no retry, 0 skipped). Notes are numbered at commit: the checker's note took 4, so the
+notes Dace's prompt called 4 and 5 are notes 5 and 6.
+
+| Commit | What | Gate |
+|---|---|---|
+| `914e172e` | `bench/gn/e11_mechanics.py`, E11's mechanics checker, with three synthetic-input tests, committed before the zip was opened (the zip was on this machine, unopened; Dace's review had flagged the lane problem); frozen like `bench/gn/e11.py` | 298 |
+| `aebd9fcd` | **Amendment 23 note 4**, alone: item h's defect (a job's end taken as its recorded start plus the notebook's run time, which counts from the launch 2.00-2.80 s earlier: back-to-back jobs overlapped by 0.14-0.20 s), found on S1's bundle (276/277), and its fix | 298 |
+| `7655c3d9` | The fix: a job's own recorded end, a 60 s overlap floor; `test_e11_mechanics_lane_overlap_uses_each_jobs_recorded_end` (S1's lags reproduced) | 299 |
+| `e66e4411` | **Note 5**, alone: S1's lanes under Note 2 C11 (the second fallback after E5 S1; the margin lesson, not used in E11); S2's carry-over of the scenes S1 never started, and its fix; only the builder and S2's notebook change; S2 one lane | 299 |
+| `df95b065` | The builder's S2-only carry-over, S2's notebook rebuilt (PIN `498c2fe2` unchanged; S1's byte for byte `f67a2f00`), `test_e11_s2_carries_scenes_s1_never_started`, the dry run's `--part s2n` (drjohnson from a stand-in Deep Blending zip, as E5's dry run) | 300 |
+| `fa37c9d9` | **Note 6**, alone: the builder's blob `69e1ac25` and S2's `3a7dc896`; everything else in note 2 unchanged | 300 |
+| `80a45eb4` | S1's bundle, data only: `kaggle/gn_e11/S1/gn11/` (37 files, byte for byte) and `kaggle/gn_e11/manifest.json` | 300 |
+| `7b566f9c` | FINDINGS section 36 opened: a dated note on S1's mechanics, alone, no analysis value | 300 |
+| `0283b514` | `bench/gn/check_claims_numbers.py`: an unsigned CLAIMS number matches only a non-negative source; `MAGNITUDE` (one entry: E13's 25.9, "25.9% smaller"); a planted dropped minus fails | 300 |
+
+- **The bundle:** `E11_bundle_S1.zip`, sha256 `03faa2531839b3e35fce5d644ef185bdb804b63980c47b18b81fdcc3b7fe7ad1`,
+  433,090 bytes, 37 files: as Dace gave it, in Downloads, and re-hashed after copying to
+  `F:\bundles_archive\E11_bundle_S1.zip` (the Downloads copy is still there: Dace's to delete). The manifest's sha256:
+  `6a25101a24aa9f0ee600d43513bb56d1a0f63bc02a48ae41799cb2714120773c`.
+- **The checker's runs on S1:** v1 (`914e172e`): 276/277, item h failing on the defect; v2 (`7655c3d9`): 277/277, on
+  the extracted zip and on the ingested copy, the same report; outside item h equal to v1's. Outputs in
+  `F:\e11_s1_work\mech_s1\` (v1), `mech_s1_v2\` and `mech_s1_ingested\`.
+- **Dace's readings (step 3), confirmed:** env and OGC; the four complete scenes; kitchen's deferrals; room and
+  drjohnson skipped by the cutoff; 13 call logs; arm G; no alarm; the sampler; GPU 1 idle; the scenes in series. With
+  scope notes: "VRAM <= 10.81 GB" is the C3DGS processes' peak (the jobs' own steps reached 10.97 GB); "host RSS <=
+  6.82 GB" is a C3DGS process's own (job and children: 12.24 GB); "no gap > 30 s": no sample missed, intervals 30.0 or
+  30.1 s.
+- **4a and 4b:** both confirmed (note 5). 4b at the pin: `F:\e11_s1_work\stub4b.py` (the pinned S2 cells on a stub of
+  S1, the job modules extracted from `498c2fe2` with Python's `tarfile`) printed `carried over ...
+  [{'scene': 'kitchen', 'half': 0}]`.
+- **Dry runs**, each alone, before `df95b065`: `--part s2n` `F:\pytest_logs\dryrun_20261211_021422_e11_s2n.log` (exit
+  0, 188 s; its first run stopped at drjohnson, which had no stand-in model: fixed with E5's Deep Blending stand-in),
+  `--part s2` `F:\pytest_logs\dryrun_20261211_021800_e11_s2.log` (exit 0, 59 s), `--part s1`
+  `F:\pytest_logs\dryrun_20261211_021902_e11_s1.log` (exit 0, 247 s).
+- **S2's projection** (FINDINGS section 36): drjohnson's last process starts at 6.36-6.61 h on S1's ratios, 9.08 h at
+  the 1.5 x high estimate (the guard passes); an S3 is not expected (only the high estimate together with a wheel
+  rebuild would defer it).
+- **Gotchas found:** Git Bash's `tar` reads `C:\...` as a remote host (use Python's `tarfile`); `python -I` hides scipy
+  (it is in the user site-packages), so run the checkers without `-I` (their inputs are passed as arguments, never on
+  `sys.path`); `paper/tex/check_tex.py`'s rule 6 still reads an unsigned number as a magnitude (unchanged; its docstring
+  says it reads signs as the CLAIMS check does, which is no longer so for unsigned numbers).
+- **Work files** (Dace's to keep or delete): `F:\e11_s1_work\` (drafts, the extracted bundle, the checker's outputs, the
+  stub, the projection, the commit messages, the gate outputs).
+
+**E11 S2 run sheet (Dace)** (`kaggle/drafts/KAGGLE_RUN_SHEET.md`'s form; checklist section 7):
+- **Before:** make the private dataset **"E11 S1 bundle"** from `E11_bundle_S1.zip` unchanged (sha256
+  `03faa253...7ad1`, 433,090 bytes; the copy in `F:\bundles_archive\` or in Downloads): Datasets → New Dataset → upload
+  the zip itself, as it is; visibility **Private**. Kaggle unpacks it, so its files land in `<dataset>/gn11/`, where S2's
+  restore finds them by `gn11/gn5_attempt.json` (`"e11": true`, session S1, attempt 1). Do not attach S1's notebook
+  output (Amendment 20 note 3).
+- **Notebook:** File → Import Notebook → URL
+  `https://raw.githubusercontent.com/Daceyyreal/gsplat/df95b065/kaggle/gn_e11_bench_S2.ipynb`; Kaggle title **"E11 OGC
+  seed check S2"**. Its `PIN` is `498c2fe2e7e2c984eecbc5f61a57c4f7f2265ed8`: step 3 checks the pin out and asserts it
+  before the install.
+- **Settings:** Accelerator **GPU T4 x2**, Internet **On**, the default (latest) environment; Save Version → Save & Run
+  All (Commit).
+- **Inputs to attach:** (1) the cached gsplat wheel, as for S1 (S1 restored it): the output of **"E7 OGC FT-dissection
+  S11"** (Add Input → Your Work → Notebooks), holding `wheels/33734f894b0a-95f8de51-torch2.11.0_cu130-sm7.5/`; (2) **"E5p
+  OGC source 49ccae72"** (private); (3) **"E11 S1 bundle"** (private, above).
+- **Expected in the first minutes:**
+  - the `OGC PREFLIGHT` lines: `url` and `dataset` ok, HEAD `49ccae72`, tree `9feebced`; the chain uses one of them, not
+    `derived`;
+  - `gsplat commit: 498c2fe2e7e2c984eecbc5f61a57c4f7f2265ed8`, printed after the pin's assertion passed;
+  - the install line naming the wheel key `33734f894b0a-95f8de51-torch2.11.0_cu130-sm7.5`, S1's (another key means the
+    image changed: stop and report);
+  - `restoring <scene> from /kaggle/input/... (session S1, N settled processes)` for bonsai (3), counter (3), kitchen
+    (1), playroom (3), truck (3);
+  - `carried over from an earlier session, after this session's lane (Note 4): [{'scene': 'kitchen', 'half': 0},
+    {'scene': 'room', 'half': 0}, {'scene': 'drjohnson', 'half': 0}]`. A `RuntimeError` "no earlier session's output was
+    restored" means "E11 S1 bundle" is not attached: stop;
+  - `session S2: lanes [[...the three...]]; RAM ...;` with "one scene at a time" or "lanes in parallel" (one lane
+    either way);
+  - the sampler: `gn11/gn_e11_monitor_S2.csv` begun (no "MONITOR NOT STARTED").
+- **Expected run time:** about 7.1-7.4 h on S1's rates (drjohnson's last process starting at 6.4-6.6 h; 10.2 h at the
+  1.5 x high estimate). No new scene starts after 9.5 h, no new C3DGS run after 10.5 h; the guard defers a process
+  whose high estimate does not fit.
+- **Outputs:** `E11_bundle_S2.zip` (arcname `gn11/`): S1's restored files for its five scenes unchanged; kitchen's,
+  room's and drjohnson's S2 files; S2's call logs; `gn_e11_monitor_S2.csv`, `gn5_summary_S2.json`, `timings_S2.json`.
+- **Paste back:** the `OGC PREFLIGHT` lines, `gsplat commit: ...`, the `restoring ...` and `carried over ...` lines, the
+  `[<scene>] ...` lines (with any `SEED CHECK FAILED`), step 6's summary, the `exit codes:` line and the bundle line;
+  and the zip, put on this machine.
+- **No pushes from the repository while S2 runs.**
+
+**After S2 (Dace's next prompt):** the S2 bundle (verify, `bench/gn/e11_mechanics.py <root> --session S2` with S1's
+committed copy beside it), its ingest, then E11's analysis (`bench/gn/e11.py`, 23 e) and FINDINGS section 36's write-up
+with its checker.
 
 ### E7 blind dry run on the real bundles (2026-10-26; no code change, no commit of outputs)
 
