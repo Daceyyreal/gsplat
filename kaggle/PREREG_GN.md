@@ -5521,3 +5521,52 @@ this amendment that names the change. This note names one. No code changes with 
   floor is far above the records' one-second resolution and a job's start-up, and far below a scene's length (hours).
 - **Nothing else changes:** no other item or check, no threshold other than item h's new floor, and no analysis
   value (the checker computes none). Item c's time rules keep the notebook's run times, as before.
+
+### Amendment 23 note 5 (2026-12-11, after E11 S1 and before any E11 S2 run): S1's lanes under Note 2 C11, and S2's carry-over of the scenes S1 never started
+
+E11 S1 ran on 2026-12-09/10 (`E11_bundle_S1.zip`, sha256
+`03faa2531839b3e35fce5d644ef185bdb804b63980c47b18b81fdcc3b7fe7ad1`), and its bundle was checked by
+`bench/gn/e11_mechanics.py` before its ingest (note 4). Dace's review of the notebooks at `9de115cd` found two
+things. Both were confirmed read-only, the second also by running the pinned S2 notebook's own restore and carry-over
+cells on a stub of S1's output. No code changes with this note; the code follows it, and a later note records the
+changed files' blobs.
+
+**(i) S1 ran its scenes one at a time: Note 2 C11's fallback.** Step 5 of S1's notebook sets `SEQUENTIAL` when the
+VM's total RAM (`psutil`) is below `NOTE1_SESSION_RAM` = 33,658,318,848 bytes, and `run_lanes(..., sequential=True)`
+then puts every scene of the session in one queue on GPU 0 (Amendment 17 Note 2 C11). The threshold is Amendment 17
+Note 1's figure, the RAM of E5p's and E4q's sessions (Note 1's "Host totals for pairing"); E7's sessions had the same
+total. S1's VM had 33,658,155,008 bytes, 163,840 bytes (160 KiB) less (the sampler's `vm_total_bytes` and every job's
+`session_ram`), so its scenes ran in series on GPU 0 and GPU 1 used 0 MiB throughout. C11 worked as registered. Its
+threshold, a previous VM's exact total, had no margin: the same fallback happened in E5 S1, 8,192 bytes short (FINDINGS
+section 19). It has now occurred twice. For future multi-lane sessions, a RAM rule needs a margin set from measured
+peaks, not a previous VM's exact total. That rule is not used in E11: S2 is one lane (iv), and no further multi-lane
+E11 session is planned. The science is unaffected: a process's rows, seeds, fine-tuning and evaluation are the same in
+a lane or in the queue. Only time was lost: S1 left kitchen part-done (its `j0_p0_o1` deferred by the guard, `o2`
+behind it) and room and drjohnson unstarted (the 9.5 h start cutoff).
+
+**(ii) S2's carry-over skipped the scenes S1 never started; the fix.** `carried_scenes`, in step 5 of S2's notebook at
+`9de115cd`, walks the restored metas and `continue`s for a scene with no restored `gn5_meta_<scene>.json`. Room and
+drjohnson never started in S1, so they have no meta and no results. S2 would have carried kitchen alone, and room and
+drjohnson would never have run. The pinned notebook's own restore and carry-over cells, run on a stub of S1's output
+(the four complete scenes settled, kitchen part-done, nothing for room and drjohnson) with the job's modules extracted
+from the pin (`F:\e11_s1_work\stub4b.py`, 2026-12-11), printed
+`carried over from an earlier session, after this session's lane (Note 4): [{'scene': 'kitchen', 'half': 0}]`: kitchen
+alone. The S2 dry run at the pin covered only a deferred process of a scene S1 had started.
+**The fix:** S2 carries every (scene, half) planned for an earlier session that is not settled, in the plan's order
+(`kaggle/e11_sessions.json`), including a scene with no restored meta (never started). A restored scene dropped or
+stopped is not carried, as before. S2 does this only for an earlier session whose output it restored (that output's
+`gn5_attempt.json` found under its input, E11's and this attempt's). If no earlier session's output was restored, S2
+stops with an error before any job. A process an earlier session settled is still neither checked again nor rerun
+(note 1 c). For S1's bundle this carries kitchen, then room, then drjohnson.
+
+**(iii) What changes.** Of E11's identity list (note 1 b, note 2), only the notebook builder
+(`kaggle/build_gn_e11_bench.py`) and S2's notebook (`kaggle/gn_e11_bench_S2.ipynb`) change, and the builder's change
+applies to S2 alone. S2's notebook is rebuilt with it, in the same commit as the builder, as the gate requires (every
+committed notebook equals the builder's output at the pin it carries). S2 still checks out the pin `498c2fe2`: note 1 a
+holds for the job code (the job, the wrapper, the scene module and their imports are those at the pin). S1's committed
+notebook stays byte for byte what ran (blob `f67a2f0045bd3d7c613f90f22efccba363a302ec`), and the builder's output for
+S1 stays equal to it. The tests and the dry run, which are not on the list, gain the new cases. A later note updates
+note 1 b's list for the builder and S2's notebook, with their new blob ids.
+
+**(iv) S2 stays one lane**, as `kaggle/e11_sessions.json` at the pin plans it (`"S2": {"lanes": [[]]}`): the carried
+scenes run one after another on GPU 0.
