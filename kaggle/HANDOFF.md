@@ -160,10 +160,12 @@ runs").
 **E11 S1 ingested, S2 ready (2026-12-11):** the mechanics checker (`914e172e`; item h fixed under Amendment 23 note 4,
 `aebd9fcd`, `7655c3d9`; S1 277/277); notes 5-6 and S2's carry-over of the scenes S1 never started (`e66e4411`,
 `df95b065`, `fa37c9d9`); S1's bundle ingested (`80a45eb4`) and archived; FINDINGS section 36's note (`7b566f9c`); the
-CLAIMS unsigned rule (`0283b514`); then this entry, pushed from `86039f27` ("E11 S1 ingested; ...", with S2's run sheet).
-**Next action: Dace runs E11 S2 from that run sheet; no push while S2 runs. After it: S2's bundle (verify, the
-mechanics checker), its ingest, then E11's analysis (`bench/gn/e11.py`, 23 e) and section 36's write-up with its
-checker. Open: E9 items 1-3; check_tex rule 6 still reads an unsigned number as a magnitude.**
+CLAIMS unsigned rule (`0283b514`); HANDOFF with S2's run sheet (`b4440973`); pushed `86039f27..b4440973`, then the
+wrap-up ("Wrap-up before /clear (2026-12-11)").
+**Next action: Dace runs E11 S2 from the run sheet in "E11 S1 ingested; ..."; local commits only while it runs, no
+push. While it runs: (a) check_tex rule 6, report only and its docstring fixed, no rule change; (b) the 4b stub into
+`audits/e11_s2_carry_20261211/`. After S2 ends: push, verify S2's bundle, the mechanics checker, S2's ingest (data
+only), the archive; then stop: no `bench/gn/e11.py` until Dace says go. Open: E9 items 1-3.**
 
 ## Context and rules
 
@@ -8152,6 +8154,37 @@ notes Dace's prompt called 4 and 5 are notes 5 and 6.
 **After S2 (Dace's next prompt):** the S2 bundle (verify, `bench/gn/e11_mechanics.py <root> --session S2` with S1's
 committed copy beside it), its ingest, then E11's analysis (`bench/gn/e11.py`, 23 e) and FINDINGS section 36's write-up
 with its checker.
+
+### Wrap-up before /clear (2026-12-11): S2 ready to start; what to do while it runs, and after it
+
+Recorded before /clear; qualitative only. No Kaggle session was running. Pushed `86039f27..b4440973` (the live fork head
+checked as an ancestor; fast-forward), then this entry's commit the same way.
+
+- **Checked after the push:** the run sheet's notebook URL (`df95b065`) serves the committed S2 notebook (the same
+  blob, the pin unchanged, note 5's carry-over in it).
+- **S2: ready to start.** Its run sheet is in "E11 S1 ingested; the checker's item h and S2's carry-over fixed (notes
+  4-6); S2's run sheet (2026-12-11, Dace's steps 0-9)" above. **While S2 runs: local commits only, no push.**
+- **Open while S2 runs (local commits only, each through `gated_commit.py`):**
+  - **(a) `paper/tex/check_tex.py` rule 6.** Report the paper's numbers written unsigned whose only matching sources
+    are negative (the count and the list), as was done for CLAIMS on 2026-12-10. Fix its docstring to describe the rule
+    as it is (an unsigned number matches as a magnitude) and say why it differs from the CLAIMS check (which, from
+    `0283b514`, matches an unsigned number only to a non-negative source, with its `MAGNITUDE` allowlist). **No rule
+    change until Dace decides.**
+  - **(b) The 4b stub as records.** Commit `F:\e11_s1_work\stub4b.py` and its output
+    (`F:\e11_s1_work\stub4b_output.txt`) into `audits/e11_s2_carry_20261211/` with a README: the records behind note 5's
+    stub confirmation; not a gate test. Then say which parts of `F:\e11_s1_work\` are safe to delete.
+- **After S2 ends (Dace says so), in order:**
+  1. push the local commits (ancestor check, fast-forward only);
+  2. verify S2's bundle hash and size against Dace's;
+  3. run the mechanics checker (as fixed by note 4) on S2, with S1's committed copy beside it under the same root;
+  4. ingest S2 data only (`kaggle/gn_e11/S2/`, EOL-exact, its manifest entry); the carried S1 files are checked
+     against S1's committed copies;
+  5. archive the zip in `F:\bundles_archive\` and re-hash it there;
+  6. then **stop: no `bench/gn/e11.py` until Dace says go.**
+- **Scratch for Dace to delete:** the C: session scratchpad (its drafts were copied to `F:\e11_s1_work\`); the dry-run
+  folder kept with `GN_DRYRUN_KEEP=1` (`C:\Users\Dace\AppData\Local\Temp\gn11_dry_z8yaauaq`); `F:\e11_preflight\`
+  (still listed from the pre-flight); the Downloads copy of `E11_bundle_S1.zip` (archived). `F:\e11_s1_work\` stays until
+  (b) is done.
 
 ### E7 blind dry run on the real bundles (2026-10-26; no code change, no commit of outputs)
 
