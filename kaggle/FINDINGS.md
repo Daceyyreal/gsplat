@@ -6941,7 +6941,7 @@ distance or reading there changes. What changes is how the declared rule's outco
 - **e. A fine-tuned OGC-seed check** is a separate decision, openly post hoc (Dace, 2026-12-05), and is not decided by
   this section's rule.
 
-## 36. E11: OGC's colour-VQ seed check on the fine-tuned rows (Amendment 23; post hoc, sensitivity only) — in progress: S1's mechanics only; no value of 23 e is read until every session is ingested
+## 36. E11: OGC's colour-VQ seed check on the fine-tuned rows (Amendment 23; post hoc, sensitivity only) — in progress: S1's and S2's mechanics only; no value of 23 e is read until E11's analysis runs
 
 This section holds E11's dated notes until its write-up. E11's analysis (Amendment 23 e, `bench/gn/e11.py`) runs after
 every session's bundle is ingested, and its write-up gets its own checker. Nothing below reads a row's value.
@@ -7019,3 +7019,56 @@ with the same report; outside item h, it equals the first run's.
 - **A wheel build** (4,035 s in E7 S11) still fits at S1's ratios: the last process starts at 7.48 to 7.73 h. Only
   together with the high estimate would it defer drjohnson's last process (1,084 s left), which would need an S3. An S3
   is not expected.
+
+### Dated note (2026-12-12): E11 S2's mechanics; no analysis value
+
+**The bundle.** `E11_bundle_S2.zip`: sha256 `5098bd2fc9c6e647494847624f17aa3134901d3ed114776324bf6ceb5764bb6b`, 670,552
+bytes, 45 files, all under `gn11/`, CSV and JSON only. It had that hash and size on this machine before the ingest (as
+Dace gave them), and again after archiving at `F:\bundles_archive\E11_bundle_S2.zip`. It is ingested as data only at
+`kaggle/gn_e11/S2/gn11/` (`0a255293`), with each file's sha256 in `kaggle/gn_e11/manifest.json`.
+
+**The checker.** `bench/gn/e11_mechanics.py` as Amendment 23 note 4 fixed it (`7655c3d9`), unchanged since, run with
+S1's committed copy beside S2's under one root, as its S2 item requires: 370 checks, none failed, no note, on the
+extracted zip and on the ingested copy, with the same report.
+
+**The mechanics**, all as the checker reports them:
+- **Environment and sources.** As in S1: the pin `498c2fe2e7e2c984eecbc5f61a57c4f7f2265ed8` in full, on every job and
+  row; the wheel key `33734f894b0a-95f8de51-torch2.11.0_cu130-sm7.5`, restored, not built; 2 x Tesla T4, 15.64 GB each;
+  torch 2.11.0+cu130; C3DGS built at `2a234af5`, the declared `<cstdint>` retry its only nonzero step. OGC's preflight:
+  the URL and the dataset both verified at HEAD `49ccae72` and tree `9feebced`; the chain used the URL, and every
+  scene's clone verified.
+- **Processes.** S2 ran the six processes S1 left: kitchen's `j0_p0_o1` and `j0_p0_o2` (deferred in S1), then room's
+  and drjohnson's three (never started in S1). Each ran in one attempt (attempt 0), with no out-of-memory: kitchen's and
+  room's on the GPU, drjohnson's with its images on the CPU (its recorded start device, `cpu`, in its meta and in its
+  rows' `data_device`). All 21 processes of the seven scenes are now settled and done, with 16 rows ok per scene and no
+  config twice. None is deferred, so E11 needs no S3. No deadline cut, no deviation and no failed step.
+- **The times.** The jobs ran 6.892 h in all, one after another: kitchen from 0.109 h (6,900 s), room from 2.026 h
+  (9,120 s), drjohnson from 4.559 h (8,790 s). Every job started before 9.5 h and every C3DGS run before 10.5 h (the
+  last at 6.222 h, 15,402 s before it), and every attempt's high estimate fitted the time left at its start.
+- **The seed record.** 21 call logs: S1's 13, carried, and S2's 8, one per attempt S2 ran. Each holds one `gram_kmeans`
+  call with seed v (K 4096) and `ogc_seed` v, and the meta's last seed check agrees (attempt 0, ok). Arm G's rows are
+  arm G with `frozen_changed` empty, and `bench/gn/e11.py`'s mechanics list is empty. No scene has every row identical
+  across its processes (no alarm).
+- **Memory.** S2's C3DGS processes' reserved peak is at most 11.50 GB (room's three), below 15 GB and the T4's 15.64 GB.
+  The jobs' own steps reached 10.99 GB reserved (drjohnson's `note_ii_coverage`, a scene step before its processes).
+  The host RSS of a job with its children reached 16.64 GB (drjohnson's first C3DGS run; drjohnson keeps its images on
+  the CPU).
+- **The sampler.** 828 samples, none failed. The intervals were 30.0 s or 30.1 s, and the last was 1.4 s, so no sample
+  was missed. The VM's available RAM never fell below 16.53 GB (15.39 GiB). GPU 0 peaked at 10,601 MiB; GPU 1 was at 0
+  MiB in every sample.
+- **The lane (item h).** As planned (note 5 iv): one lane, on GPU 0, in series, in the order kitchen, room, drjohnson
+  (note 5's carry-over, `df95b065`). No two jobs overlapped: each job recorded its start 20.5 s and 15.8 s after the
+  previous job's last step ended. The VM's total RAM, 33,658,159,104 bytes, was again below `NOTE1_SESSION_RAM` (by
+  159,744 bytes), which changes nothing with one lane.
+- **checks_ok** is empty on `uncompressed` and the fine-tuned rows and `True` on `c3dgs` and `ogc_gram`, on every ok
+  row, as on every E7 row.
+
+**S1's copy, carried** (Amendment 23 note 1 c; Amendment 20 note 6). The checker's S2 item: `bench/gn/e11.py`'s `load`
+(every S1 row unchanged in S2's copy, no config twice); the 13 processes S1 settled, with the same attempts and seed
+checks; S1's 13 call logs byte for byte. At the ingest, against S1's committed copies: bonsai's, counter's, truck's and
+playroom's meta and results byte-identical (sha256). Kitchen, run in both sessions: S1's results CSV is a byte prefix of
+S2's (its header and six records byte for byte, at the same positions), and its meta's S1 parts are equal under
+Amendment 20 note 5 c's classes, with E11's `ogc_seed_checks` as a grow-only dict: every equal key identical; S1's
+entries of the growing lists and dicts identical; `j0_p0_o0`, which S1 settled, identical; `j0_p0_o1` and `j0_p0_o2`,
+open in S1, settled in S2. S2's own records differ only in report-only parts (the deadline, the OGC preflight, times,
+the clone's attempts, note ii's coverage).
