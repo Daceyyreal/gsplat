@@ -39,7 +39,7 @@ sections (``s19``, ``s21 secondary 1``) and its ``paper/CLAIMS.md`` rows (``A2``
    Number cells (exactly as printed), besides the line's other sources; such an item stands in for the CLAIMS row of
    rule 3. ``\\code{...}`` spans that are a path with line numbers (``scene/gaussian_model.py:69``) state nothing and
    are not read.
-6. **Signs** (as ``bench/gn/check_claims_numbers.py`` reads CLAIMS). A number written negative in the paper (``$-x$``,
+6. **Signs.** A number written negative in the paper (``$-x$``,
    ``\\textminus x``, ``{-}x``, a Unicode minus) matches only a negative source number; one written with ``+`` only a
    non-negative one; an unsigned number states a magnitude and matches either sign. A ``-`` or ``+`` is a sign only when
    it stands right before the digits and is not itself preceded by a letter, a digit or ``.``, ``,``, ``)``, ``]``,
@@ -48,6 +48,11 @@ sections (``s19``, ``s21 secondary 1``) and its ``paper/CLAIMS.md`` rows (``A2``
    on a design line, amendment items) are read with their signs by the same rule. A signed number that would match a
    source number of the other sign fails as a **sign mismatch**, naming the paper's value and the source's.
    ``ALLOW``'s constants pass whatever their sign (``$j = -1$``).
+   **How it differs from** ``bench/gn/check_claims_numbers.py``, which reads signed numbers alike: from ``0283b514``
+   (2026-12-11) that check matches an unsigned CLAIMS number only to a non-negative source, except the numbers its
+   ``MAGNITUDE`` allowlist names (one reason each), so a dropped minus fails there. Here an unsigned number still
+   matches as a magnitude, by choice: the paper's unsigned numbers whose only matching sources are negative were
+   listed for Dace on 2026-12-12 (report only), and this rule changes only when Dace decides on that list.
 
 Every ``*.tex`` file in ``paper/tex/`` is read as its own file, so a file brought in by ``\\input`` (Section 5.2's
 ``sec5_2_e7design.tex``) is checked, and each failure names that file and its own line number; the ``\\input`` line
