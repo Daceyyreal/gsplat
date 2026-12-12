@@ -229,6 +229,23 @@ before computing these (`cf26643f`); no run, no verdict.**
   it, which is why it is labelled post hoc. No history is rewritten and no number changes: each checker recomputes its
   section's text with no failure. From section 27 on, each post-hoc analysis is declared, committed alone and pushed
   before it is computed.
+- **2026-12-12, before its code: `paper/tex/check_tex.py`'s rule 6 takes the CLAIMS number test's sign rule.** Rule 6
+  (signs) has been declared only in the checker's own docstring (`4bec833a`, 2026-12-10; its wording fixed in
+  `9ea0ed66`), never in a document, so this note declares the change, committed alone before the code that makes it.
+  - **Signs.** Rule 6 uses the CLAIMS number test's sign semantics (`bench/gn/check_claims_numbers.py`, from
+    `0283b514`): an unsigned paper number matches only non-negative sources; signed numbers and zero are handled
+    exactly as CLAIMS handles them (a number written with a minus matches only a negative source, one written with a
+    plus only a non-negative one; a zero written with a minus is negative, one written without it non-negative). The
+    checker imports CLAIMS's comparison as it is.
+  - **The magnitude allowlist is per occurrence.** An entry's key is (tex file, anchor text, number), plus a required
+    sign word; its line number is for reporting only. The paper is written one sentence per line, so an entry's
+    sentence is the line holding its anchor and its number.
+  - **An entry fails** if its anchor is missing, its number is missing, its sign word is absent from the same sentence,
+    or it matches nothing (no cited source number of either sign verifies the occurrence, or a non-negative one already
+    does, so the entry is not needed). Per occurrence also means one occurrence: an entry naming two fails.
+  - **The initial entries:** the two ends of the `.npz` range at `paper/tex/sec4_dissection.tex:66`, anchor "shrank
+    by", sign word "shrank", sources FINDINGS s22 and CLAIMS F9, which print both ends negative.
+  - Expected on the committed paper: every number checked as before, no failure, and exactly two allowlist hits.
 
 ## Sources
 
