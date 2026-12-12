@@ -1,0 +1,26 @@
+the pin's files: 131 extracted from 498c2fe2 (kaggle/*.py, kaggle/*.json, bench/gn/*.py)
+{
+  "wheels": [],
+  "outputs": [
+    {
+      "dir": "F:\\e11_s1_work\\stub4b_run\\stub4b\\input\\e11-s1-bundle",
+      "session": "S1"
+    }
+  ]
+}
+restoring bonsai from F:\e11_s1_work\stub4b_run\stub4b\input\e11-s1-bundle (session S1, 3 settled processes)
+restoring counter from F:\e11_s1_work\stub4b_run\stub4b\input\e11-s1-bundle (session S1, 3 settled processes)
+restoring kitchen from F:\e11_s1_work\stub4b_run\stub4b\input\e11-s1-bundle (session S1, 1 settled processes)
+restoring playroom from F:\e11_s1_work\stub4b_run\stub4b\input\e11-s1-bundle (session S1, 3 settled processes)
+restoring truck from F:\e11_s1_work\stub4b_run\stub4b\input\e11-s1-bundle (session S1, 3 settled processes)
+FOUND outputs: [('e11-s1-bundle', 'S1')]
+RESTORED: ['bonsai', 'counter', 'kitchen', 'playroom', 'truck']
+metas in S2's gn11/: ['gn5_meta_bonsai.json', 'gn5_meta_counter.json', 'gn5_meta_kitchen.json', 'gn5_meta_playroom.json', 'gn5_meta_truck.json']
+carried over from an earlier session, after this session's lane (Note 4): [{'scene': 'kitchen', 'half': 0}]
+session S2: lanes [[{'scene': 'kitchen', 'half': 0}]]; RAM 17077178368; one scene at a time (Note 2 C11)
+e11_scenes from: F:\e11_s1_work/stub4b_run/pin498/kaggle\e11_scenes.py
+plan S1 lanes: [['bonsai', 'counter', 'truck', 'playroom'], ['kitchen', 'room', 'drjohnson']]
+CARRIED: [{'scene': 'kitchen', 'half': 0}]
+LANES: [[{'scene': 'kitchen', 'half': 0}]]
+never-started scenes not carried: ['room', 'drjohnson']
+4b CONFIRMED
