@@ -4265,7 +4265,8 @@ def test_check_tex_accepts_a_rounded_number_only_when_unambiguous(tmp_path, monk
     """paper/tex/check_tex.py's rounding, on hand-made FINDINGS and CLAIMS: a prose number rounded from a more precise cited
     number passes; a wrong digit, too few significant digits and two different numbers rounding to it each fail; one
     quantity printed at two precisions is not ambiguous; rows decide before sections; uncited lines stay exact; a number
-    more precise than its source fails; a count stays exact."""
+    more precise than its source fails; a count stays exact. A prose number carries its source's sign (rule 6, from
+    2026-12-12: an unsigned number matches only a non-negative source)."""
     import importlib.util
 
     repo = os.path.dirname(os.path.dirname(HERE))
@@ -4275,7 +4276,7 @@ def test_check_tex_accepts_a_rounded_number_only_when_unambiguous(tmp_path, monk
     claims, findings = tmp_path / "CLAIMS.md", tmp_path / "FINDINGS.md"
     claims.write_text("| H1 | mean -0.020086807, SE 0.005561656, 2.365, and 0.01231 and 0.01234; twice 0.254563023 and 0.2546 |\n"
                       "| H2 | 1,117.42 and 3 of 7 |\n| H3 | 0.0208 |\n", encoding="utf-8")
-    findings.write_text("## 26. E7\nvalues 7.77777, and 0.020086111 only here\n", encoding="utf-8")
+    findings.write_text("## 26. E7\nvalues 7.77777, and -0.020086111 only here\n", encoding="utf-8")
     monkeypatch.setattr(ct, "CLAIMS", str(claims))
     monkeypatch.setattr(ct, "FINDINGS", str(findings))
     tex = tmp_path / "tex"
@@ -4294,7 +4295,7 @@ def test_check_tex_accepts_a_rounded_number_only_when_unambiguous(tmp_path, monk
     assert res("The mean was 0.0202 dB. % H1")["fails"][0].endswith("0.0202 is not in its cited sources H1")
     assert res("The SE was 0.00557. % H1")["fails"]
     # too few significant digits fails
-    bad = res("The mean was 0.02 dB. % H1")["fails"]
+    bad = res("The mean was $-0.02$ dB. % H1")["fails"]
     assert len(bad) == 1 and "too few significant digits" in bad[0]
     assert ct.significant("0.020") == 2 and ct.significant("0.02") == 1 and ct.significant("790") == 2
     # two different numbers round to it: ambiguous, and the report names both
@@ -4307,7 +4308,7 @@ def test_check_tex_accepts_a_rounded_number_only_when_unambiguous(tmp_path, monk
     assert res("A value of 2.37, and 2.36. % H1")["fails"] == []
     assert res("A value of 1,117. % H2")["fails"] == []
     # a cited row decides before a cited section: the section's other number makes no ambiguity
-    assert res("The mean was 0.0201 dB. % s26; H1")["fails"] == []
+    assert res("The mean was $-0.0201$ dB. % s26; H1")["fails"] == []
     assert res("A value of 7.78. % s26; H1")["fails"] == []
     assert res("A value of 7.78. % H1")["fails"]
     # an uncited line stays exact; more precise than its source fails; a count stays exact
@@ -11350,10 +11351,10 @@ def test_e11_mechanics_two_lanes_as_planned_and_s2_carry_over(tmp_path):
 def test_paper_tex_signs_rule_6(tmp_path):
     """paper/tex/check_tex.py rule 6 (signs, as check_claims_numbers reads CLAIMS): $-x$, \\textminus, {-} and a Unicode
     minus are negative, +x is positive, and an en-dash range, a hyphen, a binary minus after a brace, +-, \\pm and \\mp
-    are not signs. A signed number matches only a source number of a compatible sign; an unsigned one is a magnitude.
-    The committed paper passes; planted flips fail as sign mismatches naming both values: Section 5.3's -0.0201 written
-    +0.0201, and Section 5.4's +0.000612 written -0.000612; -0.0201 written with \\textminus or a Unicode minus, or
-    unsigned (a magnitude), passes."""
+    are not signs. A number matches only a source number of a compatible sign: an unsigned one, like one written with
+    +, only a non-negative one (from 2026-12-12; a MAGNITUDE occurrence either sign). The committed paper passes;
+    planted flips fail as sign mismatches naming both values: Section 5.3's -0.0201 written +0.0201 or unsigned, and
+    Section 5.4's +0.000612 written -0.000612; -0.0201 written with \\textminus or a Unicode minus passes."""
     import importlib.util
     import shutil
 
@@ -11373,7 +11374,8 @@ def test_paper_tex_signs_rule_6(tmp_path):
     assert sn("${+}0.3$") == [("+", "0.3")] and sn("Llama-2") == [("", "2")] and sn("$j = -1$") == [("-", "1")]
     assert sn("$x_{1}-1.5$") == [("", "1"), ("", "1.5")]
     assert ct.compatible("-", {"-"}) and not ct.compatible("-", {"", "+"}) and ct.compatible("+", {""})
-    assert not ct.compatible("+", {"-"}) and ct.compatible("", {"-"}) and not ct.compatible("", set())
+    assert not ct.compatible("+", {"-"}) and not ct.compatible("", {"-"}) and not ct.compatible("", set())
+    assert ct.compatible("", {"-"}, magnitude=True) and not ct.compatible("+", {"-"}, magnitude=True)
     assert ct.run()["fails"] == []
     for name in os.listdir(tex):
         if name.endswith(".tex"):
@@ -11386,9 +11388,115 @@ def test_paper_tex_signs_rule_6(tmp_path):
              "+0.000612"),
             ("sec5_3_e7results.tex", "$\\bar\\Delta = -0.0201$", "$\\bar\\Delta = \\textminus 0.0201$", None),
             ("sec5_3_e7results.tex", "$\\bar\\Delta = -0.0201$", "$\\bar\\Delta = −0.0201$", None),
-            ("sec5_3_e7results.tex", "$\\bar\\Delta = -0.0201$", "$\\bar\\Delta = 0.0201$", None)):
+            ("sec5_3_e7results.tex", "$\\bar\\Delta = -0.0201$", "$\\bar\\Delta = 0.0201$",
+             "sec5_3_e7results.tex:8: sign mismatch: the paper writes 0.0201 unsigned, which matches only a non-negative "
+             "source number (rule 6), and its cited sources s26, H1 hold -0.020086807")):
         src = (tmp_path / fn).read_text(encoding="utf-8")
         assert src.count(old) == 1, (fn, old)
         (tmp_path / fn).write_text(src.replace(old, new), encoding="utf-8")
         assert ct.run(str(tmp_path))["fails"] == ([want] if want else []), (fn, new)
         (tmp_path / fn).write_text(src, encoding="utf-8")
+
+
+def test_paper_tex_rule_6_claims_sign_semantics(tmp_path, monkeypatch):
+    """paper/tex/check_tex.py rule 6 as FINDINGS' process note of 2026-12-12 declares it: the CLAIMS number test's sign
+    rule (bench/gn/check_claims_numbers.py's matches, imported unchanged) and per-occurrence MAGNITUDE entries, on
+    hand-made FINDINGS, CLAIMS and tex files. Each case with its verdict:
+    (a) an unsigned number against only a negative source: FAIL (a sign mismatch);
+    (b) against a non-negative source: PASS; (c) against sources of both signs: PASS;
+    (d) the one minus spelling the paper uses, an ASCII minus in math ($-x$, right after $ and after another math
+        token; no \\(-x\\), U+2212, \\textminus or {-} occurs in it), as CLAIMS reads it: PASS against a negative
+        source, FAIL against a non-negative one;
+    (e) a range a--b and a<en dash>b: both ends parsed unsigned (PASS against non-negative sources);
+    (f) an allowlisted occurrence with its sign word: PASS, counted as one allowlist hit;
+    (g) the same occurrence with its sign word removed: FAIL (the occurrence, and its entry as stale);
+    (h) an entry whose anchor is gone: FAIL (stale); so is one whose number is gone, one naming two occurrences, and
+        one that matches nothing (not needed, or no source of either sign);
+    (i) the same number in another sentence, with no entry of its own: FAIL (per occurrence, not per value);
+    (j) zero: the same verdicts as check_claims_numbers on the same numbers and sources.
+    Also: compatible() gives CLAIMS's verdict for every paper sign and set of source signs, and the committed paper
+    passes with each of its two MAGNITUDE entries hit once."""
+    import importlib.util
+    import itertools
+
+    import check_claims_numbers as cn
+
+    repo = os.path.dirname(os.path.dirname(HERE))
+    spec = importlib.util.spec_from_file_location("check_tex", os.path.join(repo, "paper", "tex", "check_tex.py"))
+    ct = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(ct)
+    res = ct.run()  # the committed paper
+    assert res["fails"] == [] and res["n_magnitude"] == len(ct.MAGNITUDE) == 2, (res["fails"], res["n_magnitude"])
+    assert all(k[0] == "sec4_dissection.tex" and k[1] == "shrank by" and e["sign_word"] == "shrank" and e["line"] == 66
+               for k, e in ct.MAGNITUDE.items())
+    for sg, mag in itertools.product(("", "+", "-"), (False, True)):  # the sign rule is CLAIMS's own
+        for n in range(4):
+            for signs in itertools.combinations(("", "+", "-"), n):
+                assert ct.compatible(sg, set(signs), mag) == cn.matches(sg, "2.5", [(s, "2.5") for s in signs], mag)
+    claims, findings = tmp_path / "CLAIMS.md", tmp_path / "FINDINGS.md"
+    claims.write_text("| H1 | -1.234 |\n| H2 | 2.345 |\n| H3 | -3.456 and 3.456 |\n| H4 | -4.5678 and -5.6789 |\n"
+                      "| H5 | 2.75 and 3.86 |\n| H8 | 1.234 |\n| H9 | no number |\n", encoding="utf-8")
+    findings.write_text("## 22. x\nnothing\n", encoding="utf-8")
+    monkeypatch.setattr(ct, "CLAIMS", str(claims))
+    monkeypatch.setattr(ct, "FINDINGS", str(findings))
+    tex = tmp_path / "tex"
+    tex.mkdir()
+
+    def run(*lines, entries=None):
+        monkeypatch.setattr(ct, "MAGNITUDE", entries or {})
+        (tex / "a.tex").write_text("".join(ln + "\n" for ln in lines), encoding="utf-8")
+        return ct.run(str(tex))
+
+    mismatch = ("a.tex:{}: sign mismatch: the paper writes {} unsigned, which matches only a non-negative source number "
+                "(rule 6), and its cited sources {} hold {}")
+    # (a) FAIL; (b) PASS; (c) PASS
+    assert run("It moved by 1.234 units. % H1")["fails"] == [mismatch.format(1, "1.234", "H1", "-1.234")]
+    assert run("It moved by 2.345 units. % H2")["fails"] == []
+    assert run("It moved by 3.456 units. % H3")["fails"] == []
+    # (d) the paper's minus, $-x$, in its two places: PASS against a negative source, FAIL against a non-negative one,
+    # as CLAIMS's matches decides the same numbers
+    assert ct.signed_numbers("$-4.5678$") == [("-", "4.5678")]
+    assert ct.signed_numbers("$\\bar\\Delta = -4.5678$ in $[-4.5678, -5.6789]$") == [
+        ("-", "4.5678"), ("-", "4.5678"), ("-", "5.6789")]
+    assert run("A change of $-4.5678$. % H4",
+               "A change of $\\bar\\Delta = -4.5678$ in $[-4.5678, -5.6789]$. % H4")["fails"] == []
+    assert run("A change of $-2.345$. % H2")["fails"] == [
+        "a.tex:1: sign mismatch: the paper writes -2.345, its cited sources H2 hold 2.345"]
+    assert cn.matches("-", "4.5678", [("-", "4.5678")]) and not cn.matches("-", "2.345", [("", "2.345")])
+    # (e) both ends of a range unsigned, with -- and with an en dash: PASS
+    assert ct.signed_numbers("2.75--3.86") == ct.signed_numbers("2.75–3.86") == [("", "2.75"), ("", "3.86")]
+    assert run("From 2.75--3.86. % H5", "From 2.75–3.86. % H5")["fails"] == []
+    # (f) an allowlisted occurrence with its sign word: PASS, one allowlist hit
+    entry = {("a.tex", "its size", "1.234"): {"sign_word": "shrank", "line": 1, "why": "the fixture's"}}
+    r = run("Then its size shrank by 1.234 units. % H1", entries=entry)
+    assert r["fails"] == [] and r["n_magnitude"] == 1
+    stale = "MAGNITUDE entry (a.tex, 'its size', 1.234) (line 1): stale: "
+    # (g) the same occurrence without its sign word: FAIL, the occurrence and its entry
+    r = run("Then its size moved by 1.234 units. % H1", entries=entry)
+    assert r["n_magnitude"] == 0 and r["fails"] == [mismatch.format(1, "1.234", "H1", "-1.234"),
+                                                    stale + "its sign word 'shrank' is absent from its sentence"]
+    # (h) stale: the anchor gone; the number gone; two occurrences; not needed; no source of either sign
+    r = run("Then its weight shrank by 1.234 units. % H1", entries=entry)
+    assert r["fails"] == [mismatch.format(1, "1.234", "H1", "-1.234"),
+                          stale + "its anchor 'its size' is missing from a.tex"]
+    r = run("Then its size shrank by 1.235 units. % H1", entries=entry)
+    assert stale + "its number 1.234 is missing from its anchor's sentence (written unsigned)" in r["fails"]
+    r = run("Then its size shrank by 1.234 units, then by 1.234 again. % H1", entries=entry)
+    assert stale + "it names 2 occurrences (lines 1, 1), not one" in r["fails"]
+    r = run("Then its size shrank by 1.234 units. % H8", entries=entry)
+    assert r["fails"] == [stale + "it matches nothing: a non-negative source number already verifies the occurrence "
+                                  "(it is not needed)"]
+    r = run("Then its size shrank by 1.234 units. % H2", entries=entry)
+    assert r["fails"] == ["a.tex:1: 1.234 is not in its cited sources H2",
+                          stale + "it matches nothing: no cited source number of either sign verifies the occurrence"]
+    # (i) the same number in another sentence, with no entry of its own: FAIL there; the entry's own occurrence a hit
+    r = run("Then its size shrank by 1.234 units. % H1", "Another 1.234 shrank too. % H1", entries=entry)
+    assert r["n_magnitude"] == 1 and r["fails"] == [mismatch.format(2, "1.234", "H1", "-1.234")]
+    # (j) zero: check_tex's verdict is check_claims_numbers' on the same number and source
+    for sg, src, want in (("", "0.000", True), ("", "-0.000", False), ("-", "-0.000", True), ("-", "0.000", False),
+                          ("+", "0.000", True), ("+", "-0.000", False)):
+        findings.write_text(f"## 22. x\nvalue {src} here\n", encoding="utf-8")
+        tex_ok = run(f"A change of ${sg}0.000$. % s22; H9")["fails"] == []
+        claims_ok = cn.run(claims_text=f"## (H) x\n| H9 | a change of {sg}0.000 (s22) |\n",
+                           findings_text=f"## 22. x\nvalue {src} here\n", prereg_text="")["fails"] == []
+        assert tex_ok == claims_ok == want, (sg, src, tex_ok, claims_ok)

@@ -39,20 +39,26 @@ sections (``s19``, ``s21 secondary 1``) and its ``paper/CLAIMS.md`` rows (``A2``
    Number cells (exactly as printed), besides the line's other sources; such an item stands in for the CLAIMS row of
    rule 3. ``\\code{...}`` spans that are a path with line numbers (``scene/gaussian_model.py:69``) state nothing and
    are not read.
-6. **Signs.** A number written negative in the paper (``$-x$``,
-   ``\\textminus x``, ``{-}x``, a Unicode minus) matches only a negative source number; one written with ``+`` only a
-   non-negative one; an unsigned number states a magnitude and matches either sign. A ``-`` or ``+`` is a sign only when
-   it stands right before the digits and is not itself preceded by a letter, a digit or ``.``, ``,``, ``)``, ``]``,
-   ``}``, ``-``, ``+`` or a plus-minus: so an en-dash range (``2.75--3.86``), a hyphen (``Llama-2``), a binary minus
-   after a closing brace and ``+-``, ``\\pm`` or ``\\mp`` are not signs. Source numbers (FINDINGS, CLAIMS, QUOTES and,
-   on a design line, amendment items) are read with their signs by the same rule. A signed number that would match a
-   source number of the other sign fails as a **sign mismatch**, naming the paper's value and the source's.
-   ``ALLOW``'s constants pass whatever their sign (``$j = -1$``).
-   **How it differs from** ``bench/gn/check_claims_numbers.py``, which reads signed numbers alike: from ``0283b514``
-   (2026-12-11) that check matches an unsigned CLAIMS number only to a non-negative source, except the numbers its
-   ``MAGNITUDE`` allowlist names (one reason each), so a dropped minus fails there. Here an unsigned number still
-   matches as a magnitude, by choice: the paper's unsigned numbers whose only matching sources are negative were
-   listed for Dace on 2026-12-12 (report only), and this rule changes only when Dace decides on that list.
+6. **Signs: the CLAIMS number test's rule** (``bench/gn/check_claims_numbers.py``'s ``matches``, imported unchanged and
+   given equal values, so that only its sign rule acts; declared in FINDINGS' process notes, 2026-12-12). A number
+   written negative in the paper (``$-x$``, ``\\textminus x``, ``{-}x``, a Unicode minus) matches only a negative source
+   number; one written with ``+``, and one written unsigned, only a non-negative one. Zero is no exception: ``-0.00`` is
+   negative and ``0.00`` non-negative, as CLAIMS reads them. A ``-`` or ``+`` is a sign only when it stands right before
+   the digits and is not itself preceded by a letter, a digit or ``.``, ``,``, ``)``, ``]``, ``}``, ``-``, ``+`` or a
+   plus-minus: so a range (``2.75--3.86``, or with an en dash), a hyphen (``Llama-2``), a binary minus after a closing
+   brace and ``+-``, ``\\pm`` or ``\\mp`` are not signs. Source numbers (FINDINGS, CLAIMS, QUOTES and, on a design line,
+   amendment items) are read with their signs by the same rule. A number that would match a source number of the other
+   sign fails as a **sign mismatch**, naming the paper's value and the source's. ``ALLOW``'s constants pass whatever
+   their sign (``$j = -1$``).
+   **``MAGNITUDE``, per occurrence.** An unsigned number whose sign its sentence's words carry ("its .npz shrank by")
+   may match a negative source number. An entry's key is (tex file, anchor text, number), with a required sign word;
+   its line is for reporting only. The paper is written one sentence per line, so an entry names the number written
+   unsigned in the sentence of its file that holds its anchor. An entry fails, as **stale**, if its anchor is missing,
+   its number is missing from the anchor's sentence, it names more than one occurrence, its sign word is absent from
+   that sentence, or it matches nothing: no cited source number of either sign verifies the occurrence, or a
+   non-negative one already does (it is not needed). Each occurrence an entry lets pass is an **allowlist hit**; the
+   same number elsewhere, with no entry of its own, still fails. An entry whose file is not among the checked files
+   fails when ``paper/tex/`` itself is checked; a test's own directory skips it.
 
 Every ``*.tex`` file in ``paper/tex/`` is read as its own file, so a file brought in by ``\\input`` (Section 5.2's
 ``sec5_2_e7design.tex``) is checked, and each failure names that file and its own line number; the ``\\input`` line
@@ -173,13 +179,43 @@ def merged(*maps):
     return out
 
 
-def compatible(sign, signs):
-    """Rule 6: may a source number written with any of ``signs`` verify a paper number written with ``sign``?"""
-    if sign == "-":
-        return "-" in signs
-    if sign == "+":
-        return bool(set(signs) - {"-"})
-    return bool(signs)
+def _claims_check():
+    """Rule 6: ``bench/gn/check_claims_numbers.py``, loaded from its file unchanged (its ``matches`` is the sign rule)."""
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location("check_claims_numbers_for_check_tex",
+                                                  os.path.join(REPO, "bench", "gn", "check_claims_numbers.py"))
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+CN = _claims_check()
+
+# rule 6: unsigned numbers whose sign their sentence's words carry, one entry per occurrence:
+# (tex file, anchor text, number as written) -> its sign word (required), its line (reporting only) and why
+MAGNITUDE = {
+    ("sec4_dissection.tex", "shrank by", "10.68"): {
+        "sign_word": "shrank", "line": 66,
+        "why": "the first end of the .npz range (\"its .npz shrank by 10.68% to 0.63%\"); s22 e and CLAIMS F9 print it "
+               "negative"},
+    ("sec4_dissection.tex", "shrank by", "0.63"): {
+        "sign_word": "shrank", "line": 66,
+        "why": "the second end of the .npz range (\"its .npz shrank by 10.68% to 0.63%\"); s22 e and CLAIMS F9 print it "
+               "negative"},
+}
+
+
+def compatible(sign, signs, magnitude=False):
+    """Rule 6: may a source number written with any of ``signs`` verify a paper number written with ``sign``? The CLAIMS
+    number test decides: its ``matches``, on equal values, so that only its sign rule acts (``-`` a negative source
+    only; ``+`` and unsigned a non-negative one only). ``magnitude``: an unsigned ``MAGNITUDE`` occurrence, either sign."""
+    return CN.matches(sign, "1", [(s, "1") for s in sorted(signs)], magnitude=magnitude)
+
+
+def has_word(text, word):
+    """Rule 6: ``word`` stands in ``text`` as a whole word (a ``MAGNITUDE`` entry's sign word in its sentence)."""
+    return re.search(r"(?<!\w)" + re.escape(word) + r"(?!\w)", text) is not None
 
 
 def _dec(x):
@@ -205,13 +241,14 @@ def rounds_to(src, x):
     return _dec(x) in (_dec(src).quantize(q, decimal.ROUND_HALF_UP), _dec(src).quantize(q, decimal.ROUND_HALF_EVEN))
 
 
-def rounded_match(x, tiers, sign=""):
+def rounded_match(x, tiers, sign="", magnitude=False):
     """Match ``x`` (written with ``sign``) by rounding against ``tiers`` ({number: signs} maps, the cited rows first,
-    then the cited sections), only source numbers of a compatible sign (rule 6) counting: the first tier holding a
-    candidate decides. Returns ("ok", [source]), ("ambiguous", [sources]), ("few", []) or (None, [])."""
+    then the cited sections), only source numbers of a compatible sign (rule 6; ``magnitude`` as in ``compatible``)
+    counting: the first tier holding a candidate decides. Returns ("ok", [source]), ("ambiguous", [sources]), ("few", [])
+    or (None, [])."""
     for tier in tiers:
-        found = sorted((s for s, sg in tier.items() if compatible(sign, sg) and rounds_to(s, x)), key=_decimals,
-                       reverse=True)
+        found = sorted((s for s, sg in tier.items() if compatible(sign, sg, magnitude) and rounds_to(s, x)),
+                       key=_decimals, reverse=True)
         if not found:
             continue
         if significant(x) < 2:
@@ -318,9 +355,13 @@ def run(tex_dir=HERE):
     all_tokens = merged(tokens(f_all), tokens(c_all))
     qs = quotes()
     bib_keys = set(re.findall(r"@\w+\{([^,\s]+),", read(BIB))) if os.path.exists(BIB) else set()
-    fails, n_numbers, n_lines, n_result, n_rounded = [], 0, 0, 0, 0
+    fails, n_numbers, n_lines, n_result, n_rounded, n_magnitude = [], 0, 0, 0, 0, 0
+    # rule 6: per MAGNITUDE entry, its anchor's lines, its occurrences (with the sign word's presence), its hits
+    mag = {k: {"anchor": [], "occ": [], "word": [], "hit": 0, "not_needed": False, "shared": False} for k in MAGNITUDE}
+    checked_files = set()
     for path in sorted(glob.glob(os.path.join(tex_dir, "*.tex"))):
         name = os.path.basename(path)
+        checked_files.add(name)
         for i, line in enumerate(read(path).splitlines(), 1):
             text, comment = split_comment(line)
             for rx in STRIP:
@@ -328,6 +369,9 @@ def run(tex_dir=HERE):
             if not text.strip() or r"\TODO" in text:
                 continue  # a placeholder states nothing
             n_lines += 1
+            for k in MAGNITUDE:
+                if k[0] == name and k[1] in text:
+                    mag[k]["anchor"].append(i)
             ids, ambiguous = cited_ids(comment)
             qkeys = cited_quotes(comment)
             for k in qkeys:
@@ -383,23 +427,48 @@ def run(tex_dir=HERE):
                                                    merged(*[tokens(sec_text.get(s, "")) for s in secs])) if t]
             for sg, x in checked:
                 n_numbers += 1
+                # rule 6: the MAGNITUDE entries naming this occurrence (unsigned, its file, its anchor in this sentence)
+                keys = [k for k in MAGNITUDE if not sg and k[0] == name and k[2] == x and k[1] in text]
+                for k in keys:
+                    mag[k]["occ"].append(i)
+                    mag[k]["word"].append(has_word(text, MAGNITUDE[k]["sign_word"]))
+                    mag[k]["shared"] |= len(keys) > 1
                 if x in pool and compatible(sg, pool[x]):
+                    for k in keys:
+                        mag[k]["not_needed"] = True
                     continue
                 status, src_nums = rounded_match(x, tiers, sg)
                 if status == "ok":
                     n_rounded += 1
-                elif status == "ambiguous":
+                    for k in keys:
+                        mag[k]["not_needed"] = True
+                    continue
+                if status is None and len(keys) == 1 and has_word(text, MAGNITUDE[keys[0]]["sign_word"]):
+                    if x in pool and compatible(sg, pool[x], magnitude=True):
+                        n_magnitude += 1
+                        mag[keys[0]]["hit"] += 1
+                        continue
+                    if rounded_match(x, tiers, sg, magnitude=True)[0] == "ok":
+                        n_magnitude += 1
+                        n_rounded += 1
+                        mag[keys[0]]["hit"] += 1
+                        continue
+                if status == "ambiguous":
                     fails.append(f"{name}:{i}: {sg}{x} is ambiguous: {', '.join(src_nums)} in {where} all round to it")
                 elif status == "few":
                     fails.append(f"{name}:{i}: {sg}{x} is not in {where}, and has too few significant digits to match "
                                  f"{src_nums[0]} by rounding")
                 else:
-                    other = [x] if x in pool else [s for s in rounded_match(x, tiers)[1]]  # its magnitude, either sign
-                    if sg and other:
+                    other = [x] if x in pool else rounded_match(x, tiers, "", magnitude=True)[1]  # its magnitude
+                    if other:
                         srcs = written(pool, other) if x in pool else sorted(
                             {v for t in tiers for v in written(t, other)})
-                        fails.append(f"{name}:{i}: sign mismatch: the paper writes {sg}{x}, {where} hold "
-                                     f"{', '.join(srcs)}")
+                        if sg:
+                            fails.append(f"{name}:{i}: sign mismatch: the paper writes {sg}{x}, {where} hold "
+                                         f"{', '.join(srcs)}")
+                        else:
+                            fails.append(f"{name}:{i}: sign mismatch: the paper writes {x} unsigned, which matches only "
+                                         f"a non-negative source number (rule 6), and {where} hold {', '.join(srcs)}")
                     else:
                         fails.append(f"{name}:{i}: {sg}{x} is not in {where}")
             if (checked or line_counts or RESULT_WORDS.search(text)) and not design:
@@ -410,7 +479,28 @@ def run(tex_dir=HERE):
                 elif not ids and not qkeys:
                     fails.append(f"{name}:{i}: states a result without a CLAIMS row in its trailing comment: "
                                  f"{text.strip()[:90]!r}")
-    return {"fails": fails, "n_numbers": n_numbers, "n_rounded": n_rounded, "n_lines": n_lines, "n_result_lines": n_result}
+    # rule 6: every MAGNITUDE entry names exactly one occurrence, keeps its sign word and is needed there
+    paper_dir = os.path.realpath(tex_dir) == os.path.realpath(HERE)
+    for k, e in MAGNITUDE.items():
+        f, anchor, x = k
+        m = mag[k]
+        if f not in checked_files and not paper_dir:
+            continue  # a test's own directory, without the entry's file
+        why = (f"its file {f} is not in paper/tex/" if f not in checked_files else
+               f"its anchor {anchor!r} is missing from {f}" if not m["anchor"] else
+               f"its number {x} is missing from its anchor's sentence (written unsigned)" if not m["occ"] else
+               f"it names {len(m['occ'])} occurrences (lines {', '.join(map(str, m['occ']))}), not one"
+               if len(m["occ"]) > 1 else
+               "it names the same occurrence as another entry" if m["shared"] else
+               f"its sign word {e['sign_word']!r} is absent from its sentence" if not m["word"][0] else
+               "it matches nothing: a non-negative source number already verifies the occurrence (it is not needed)"
+               if m["not_needed"] else
+               "it matches nothing: no cited source number of either sign verifies the occurrence" if not m["hit"] else
+               None)
+        if why:
+            fails.append(f"MAGNITUDE entry ({f}, {anchor!r}, {x}) (line {e['line']}): stale: {why}")
+    return {"fails": fails, "n_numbers": n_numbers, "n_rounded": n_rounded, "n_lines": n_lines, "n_result_lines": n_result,
+            "n_magnitude": n_magnitude}
 
 
 def main():
@@ -418,7 +508,7 @@ def main():
     for f in res["fails"]:
         print("FAIL:", f)
     print(f"paper/tex: {res['n_lines']} lines, {res['n_result_lines']} result lines, {res['n_numbers']} numbers checked "
-          f"({res['n_rounded']} by rounding), {len(res['fails'])} failures")
+          f"({res['n_rounded']} by rounding, {res['n_magnitude']} allowlist hits), {len(res['fails'])} failures")
     return 1 if res["fails"] else 0
 
 
