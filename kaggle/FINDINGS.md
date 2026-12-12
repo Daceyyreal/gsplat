@@ -7089,3 +7089,11 @@ Amendment 20 note 5 c's classes, with E11's `ogc_seed_checks` as a grow-only dic
 entries of the growing lists and dicts identical; `j0_p0_o0`, which S1 settled, identical; `j0_p0_o1` and `j0_p0_o2`,
 open in S1, settled in S2. S2's own records differ only in report-only parts (the deadline, the OGC preflight, times,
 the clone's attempts, note ii's coverage).
+
+### Dated note (2026-12-13): the projection's script and output committed as records; no analysis value
+
+S1's note above cites the script of S2's projection by its path on this machine, `F:\e11_s1_work\s2_projection.py`; that
+line is left as written. From the commit after this note, the script is in the repository at
+`audits/e11_s1_projection/s2_projection.py`, with its output `s2_projection.txt` and `s1_times.py`, each a byte-for-byte
+copy of its original in `F:\e11_s1_work\`. The folder's README gives each file's original path, sha256 and role. No
+value in this section changes.
