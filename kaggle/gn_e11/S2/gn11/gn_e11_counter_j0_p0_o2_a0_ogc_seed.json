@@ -1,0 +1,21 @@
+{
+ "ogc_seed": 2,
+ "fork_config": "j0_p0_o2_a0_fork.json",
+ "calls": [
+  {
+   "seed": 2,
+   "seed_given": "absent",
+   "K": 4096,
+   "n": 956740,
+   "args": 3,
+   "kwargs": [
+    "chunk",
+    "device",
+    "iters",
+    "lam",
+    "metric",
+    "seed"
+   ]
+  }
+ ]
+}
