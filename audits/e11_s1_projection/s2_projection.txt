@@ -1,0 +1,30 @@
+S1: the notebook's time before its lanes 391 s; jobs' gap (previous job's last step end to the next job's recorded start) 6.1 to 14.9 s
+S1 bonsai: setup 560 s; processes j0_p0_o0_a0 2632 s, j0_p0_o1_a0 2635 s, j0_p0_o2_a0 2637 s; basis 2506 s; high 3759.0 s
+S1 counter: setup 451 s; processes j0_p0_o0_a0 2834 s, j0_p0_o1_a0 2831 s, j0_p0_o2_a0 2829 s; basis 2618 s; high 3927.0 s
+S1 truck: setup 319 s; processes j0_p0_o0_a0 1968 s, j0_p0_o1_a0 1971 s, j0_p0_o2_a0 1967 s; basis 1835 s; high 2752.5 s
+S1 playroom: setup 301 s; processes j0_p0_o0_a0 2393 s, j0_p0_o1_a0 2392 s, j0_p0_o2_a0 2393 s; basis 2281 s; high 3421.5 s
+S1 kitchen: setup 501 s; processes j0_p0_o0_a0 3327 s; basis 3272 s; high 4908.0 s
+S1's ratio, measured process / 23 f's basis: 1.0168 (kitchen j0_p0_o0_a0) to 1.0825 (counter j0_p0_o0_a0), over 13 processes
+
+case low:
+  kitchen: job start 0.109 h (cutoff 9.5 h: ok); setup 501 s; process 3327 s x 2; C3DGS starts 0.249 h, 1.173 h; job end 2.097 h
+  room: job start 2.101 h (cutoff 9.5 h: ok); setup 943 s; process 2771 s x 3; C3DGS starts 2.363 h, 3.133 h, 3.902 h; job end 4.672 h
+  drjohnson: job start 4.676 h (cutoff 9.5 h: ok); setup 437 s; process 2812 s x 3; C3DGS starts 4.798 h, 5.579 h, 6.360 h; job end 7.141 h
+  drjohnson's last process: starts 6.360 h, ends 7.141 h; at its start 14,904 s left before 10.5 h against its high estimate 4,149 s: guard passes; 10.5 h ok; 11 h ok
+  with a wheel build (+4,035 s, E7 S11's): drjohnson's last process starts 7.481 h, left 10,869 s against 4,149 s; ends 8.262 h
+
+case high_ratio:
+  kitchen: job start 0.109 h (cutoff 9.5 h: ok); setup 501 s; process 3327 s x 2; C3DGS starts 0.249 h, 1.173 h; job end 2.097 h
+  room: job start 2.101 h (cutoff 9.5 h: ok); setup 943 s; process 2950 s x 3; C3DGS starts 2.363 h, 3.182 h, 4.002 h; job end 4.821 h
+  drjohnson: job start 4.825 h (cutoff 9.5 h: ok); setup 437 s; process 2994 s x 3; C3DGS starts 4.947 h, 5.778 h, 6.610 h; job end 7.442 h
+  drjohnson's last process: starts 6.610 h, ends 7.442 h; at its start 14,003 s left before 10.5 h against its high estimate 4,149 s: guard passes; 10.5 h ok; 11 h ok
+  with a wheel build (+4,035 s, E7 S11's): drjohnson's last process starts 7.731 h, left 9,968 s against 4,149 s; ends 8.563 h
+
+case high_estimate:
+  kitchen: job start 0.109 h (cutoff 9.5 h: ok); setup 501 s; process 4908 s x 2; C3DGS starts 0.249 h, 1.612 h; job end 2.975 h
+  room: job start 2.979 h (cutoff 9.5 h: ok); setup 943 s; process 4088 s x 3; C3DGS starts 3.241 h, 4.377 h, 5.512 h; job end 6.648 h
+  drjohnson: job start 6.652 h (cutoff 9.5 h: ok); setup 437 s; process 4149 s x 3; C3DGS starts 6.773 h, 7.926 h, 9.078 h; job end 10.231 h
+  drjohnson's last process: starts 9.078 h, ends 10.231 h; at its start 5,119 s left before 10.5 h against its high estimate 4,149 s: guard passes; 10.5 h ok; 11 h ok
+  with a wheel build (+4,035 s, E7 S11's): drjohnson's last process starts 10.199 h, left 1,084 s against 4,149 s; ends 11.351 h
+
+room's and drjohnson's setups in the records: {'room': [(943, 'gn_e7', 'S1'), (504, 'gn_e7', 'S10'), (528, 'gn_e10', 'S2')], 'drjohnson': [(416, 'gn_e7', 'S3'), (437, 'gn_e7', 'S11'), (413, 'gn_e10', 'S1')]}
