@@ -50,15 +50,19 @@ sections (``s19``, ``s21 secondary 1``) and its ``paper/CLAIMS.md`` rows (``A2``
    amendment items) are read with their signs by the same rule. A number that would match a source number of the other
    sign fails as a **sign mismatch**, naming the paper's value and the source's. ``ALLOW``'s constants pass whatever
    their sign (``$j = -1$``).
-   **``MAGNITUDE``, per occurrence.** An unsigned number whose sign its sentence's words carry ("its .npz shrank by")
-   may match a negative source number. An entry's key is (tex file, anchor text, number), with a required sign word;
-   its line is for reporting only. The paper is written one sentence per line, so an entry names the number written
-   unsigned in the sentence of its file that holds its anchor. An entry fails, as **stale**, if its anchor is missing,
-   its number is missing from the anchor's sentence, it names more than one occurrence, its sign word is absent from
-   that sentence, or it matches nothing: no cited source number of either sign verifies the occurrence, or a
-   non-negative one already does (it is not needed). Each occurrence an entry lets pass is an **allowlist hit**; the
-   same number elsewhere, with no entry of its own, still fails. An entry whose file is not among the checked files
-   fails when ``paper/tex/`` itself is checked; a test's own directory skips it.
+   **``MAGNITUDE``, per occurrence, pinned** (FINDINGS' process note of 2026-12-13). An unsigned number whose sign its
+   sentence's words carry ("its .npz shrank by") may pass on its entry. An entry's key is (tex file, anchor text,
+   number), with a required sign word and a pin; its line is for reporting only. The paper is written one sentence per
+   line, so an entry names the number written unsigned in the sentence of its file that holds its anchor. The pin
+   names ``kaggle/FINDINGS.md``, a section, an anchor and the value written negative. An entry is valid only if: the
+   anchor occurs exactly once within that section; on the anchor's line the pinned magnitude occurs at least once, and
+   every occurrence there is negative; that magnitude equals the number as written, under ``matches``' rounding; the
+   sign word is in the occurrence's sentence; the entry names exactly one occurrence; and the pinned section is among
+   the sections the line cites. A valid entry decides its occurrence before the strict match, whatever else the cited
+   sources hold: an **allowlist hit**. An invalid entry fails as **stale**, as does one whose anchor or number is
+   missing, and its occurrence also goes through the strict match. The same number elsewhere, with no entry of its own,
+   is checked as any other. An entry whose file is not among the checked files fails when ``paper/tex/`` itself is
+   checked; a test's own directory skips it.
 
 Every ``*.tex`` file in ``paper/tex/`` is read as its own file, so a file brought in by ``\\input`` (Section 5.2's
 ``sec5_2_e7design.tex``) is checked, and each failure names that file and its own line number; the ``\\input`` line
@@ -192,25 +196,64 @@ def _claims_check():
 
 CN = _claims_check()
 
-# rule 6: unsigned numbers whose sign their sentence's words carry, one entry per occurrence:
-# (tex file, anchor text, number as written) -> its sign word (required), its line (reporting only) and why
+# rule 6: unsigned numbers whose sign their sentence's words carry, one entry per occurrence, each pinned to its source
+# (FINDINGS' process note of 2026-12-13): (tex file, anchor text, number as written) -> its sign word (required), its
+# line (reporting only), its pin (kaggle/FINDINGS.md, a section, an anchor occurring once within that section, and the
+# value as that section prints it, negative) and why
 MAGNITUDE = {
     ("sec4_dissection.tex", "shrank by", "10.68"): {
         "sign_word": "shrank", "line": 66,
+        "pin": {"file": "kaggle/FINDINGS.md", "section": 22, "anchor": "**The `.npz`:** `ogc_gram`", "value": "-10.68"},
         "why": "the first end of the .npz range (\"its .npz shrank by 10.68% to 0.63%\"); s22 e and CLAIMS F9 print it "
                "negative"},
     ("sec4_dissection.tex", "shrank by", "0.63"): {
         "sign_word": "shrank", "line": 66,
+        "pin": {"file": "kaggle/FINDINGS.md", "section": 22, "anchor": "**The `.npz`:** `ogc_gram`", "value": "-0.63"},
         "why": "the second end of the .npz range (\"its .npz shrank by 10.68% to 0.63%\"); s22 e and CLAIMS F9 print it "
                "negative"},
 }
+PIN_FILE = "kaggle/FINDINGS.md"  # a pin names a section of FINDINGS; no other source is cut into sections
 
 
 def compatible(sign, signs, magnitude=False):
     """Rule 6: may a source number written with any of ``signs`` verify a paper number written with ``sign``? The CLAIMS
     number test decides: its ``matches``, on equal values, so that only its sign rule acts (``-`` a negative source
-    only; ``+`` and unsigned a non-negative one only). ``magnitude``: an unsigned ``MAGNITUDE`` occurrence, either sign."""
+    only; ``+`` and unsigned a non-negative one only). ``magnitude``: either sign (to name a sign mismatch's source)."""
     return CN.matches(sign, "1", [(s, "1") for s in sorted(signs)], magnitude=magnitude)
+
+
+def pin_problem(pin, x, sec_text, cited_secs):
+    """Rule 6: why a ``MAGNITUDE`` entry's ``pin`` does not support the paper's unsigned ``x`` on a line that cites the
+    FINDINGS sections ``cited_secs``, or None (FINDINGS' process note of 2026-12-13). The pin names
+    ``kaggle/FINDINGS.md``, a section, an anchor and the value written negative: the anchor occurs exactly once within
+    the section; on the anchor's line the value's magnitude occurs at least once, and every occurrence there is
+    negative; that magnitude equals ``x`` as the CLAIMS number test rounds (its ``matches``); and the section is among
+    those the line cites."""
+    f, s, anchor, value = pin.get("file"), pin.get("section"), pin.get("anchor") or "", str(pin.get("value") or "")
+    if f != PIN_FILE:
+        return f"its pin's file {f!r} is not {PIN_FILE}"
+    m = re.fullmatch(r"-(\d[\d,]*(?:\.\d+)?)", value)
+    if not m:
+        return f"its pinned value {value!r} is not written negative"
+    mag = m.group(1)
+    text = sec_text.get(s)
+    if text is None:
+        return f"its pinned section {s} is not in FINDINGS"
+    n = text.count(anchor) if anchor else 0
+    if n != 1:
+        return f"its pinned anchor {anchor!r} occurs {n} times in section {s}, not once"
+    i = text.index(anchor)
+    end = text.find("\n", i)
+    signs = tokens(text[text.rfind("\n", 0, i) + 1:end if end >= 0 else len(text)]).get(mag)
+    if not signs:
+        return f"its pinned magnitude {mag} is not on its anchor's line in section {s}"
+    if signs != {"-"}:
+        return f"its pinned magnitude {mag} is not negative at every occurrence on its anchor's line in section {s}"
+    if not CN.matches("", x, [("", mag)]):
+        return f"its pinned magnitude {mag} does not equal {x} as the CLAIMS number test rounds"
+    if s not in cited_secs:
+        return f"its pinned section {s} is not among the sections its line cites"
+    return None
 
 
 def has_word(text, word):
@@ -264,6 +307,15 @@ def rounded_match(x, tiers, sign="", magnitude=False):
 def split_comment(line):
     m = re.search(r"(?<!\\)%", line)
     return (line[:m.start()], line[m.start() + 1:]) if m else (line, "")
+
+
+def stated(line):
+    """A line's text as the rules read it (its trailing comment split off, ``STRIP`` applied) and its comment; the text
+    is None when the line states nothing (blank, or a ``\\TODO`` placeholder)."""
+    text, comment = split_comment(line)
+    for rx in STRIP:
+        text = rx.sub(" ", text)
+    return (None if not text.strip() or r"\TODO" in text else text), comment
 
 
 def sources():
@@ -356,22 +408,29 @@ def run(tex_dir=HERE):
     qs = quotes()
     bib_keys = set(re.findall(r"@\w+\{([^,\s]+),", read(BIB))) if os.path.exists(BIB) else set()
     fails, n_numbers, n_lines, n_result, n_rounded, n_magnitude = [], 0, 0, 0, 0, 0
-    # rule 6: per MAGNITUDE entry, its anchor's lines, its occurrences (with the sign word's presence), its hits
-    mag = {k: {"anchor": [], "occ": [], "word": [], "hit": 0, "not_needed": False, "shared": False} for k in MAGNITUDE}
-    checked_files = set()
-    for path in sorted(glob.glob(os.path.join(tex_dir, "*.tex"))):
+    paths = sorted(glob.glob(os.path.join(tex_dir, "*.tex")))
+    # rule 6, before any occurrence is decided: per MAGNITUDE entry, its anchor's lines and its occurrences (the number
+    # written unsigned in a line of the entry's file holding its anchor); then its hits and the first reason it is stale
+    mag = {k: {"anchor": [], "occ": [], "hit": 0, "stale": None} for k in MAGNITUDE}
+    for path in paths:
         name = os.path.basename(path)
-        checked_files.add(name)
         for i, line in enumerate(read(path).splitlines(), 1):
-            text, comment = split_comment(line)
-            for rx in STRIP:
-                text = rx.sub(" ", text)
-            if not text.strip() or r"\TODO" in text:
-                continue  # a placeholder states nothing
-            n_lines += 1
+            text = stated(line)[0]
+            if text is None:
+                continue
             for k in MAGNITUDE:
                 if k[0] == name and k[1] in text:
                     mag[k]["anchor"].append(i)
+                    mag[k]["occ"] += [i for sg, x in signed_numbers(text) if not sg and x == k[2] and x not in ALLOW]
+    checked_files = set()
+    for path in paths:
+        name = os.path.basename(path)
+        checked_files.add(name)
+        for i, line in enumerate(read(path).splitlines(), 1):
+            text, comment = stated(line)
+            if text is None:
+                continue  # a placeholder states nothing
+            n_lines += 1
             ids, ambiguous = cited_ids(comment)
             qkeys = cited_quotes(comment)
             for k in qkeys:
@@ -428,31 +487,32 @@ def run(tex_dir=HERE):
             for sg, x in checked:
                 n_numbers += 1
                 # rule 6: the MAGNITUDE entries naming this occurrence (unsigned, its file, its anchor in this sentence)
+                # decide it before the strict match: a valid one is an allowlist hit; an invalid one is stale, and the
+                # occurrence goes on to the strict match
                 keys = [k for k in MAGNITUDE if not sg and k[0] == name and k[2] == x and k[1] in text]
+                decided = False
                 for k in keys:
-                    mag[k]["occ"].append(i)
-                    mag[k]["word"].append(has_word(text, MAGNITUDE[k]["sign_word"]))
-                    mag[k]["shared"] |= len(keys) > 1
+                    e, occ = MAGNITUDE[k], mag[k]["occ"]
+                    why = ("it names the same occurrence as another entry" if len(keys) > 1 else
+                           f"it names {len(occ)} occurrences (lines {', '.join(map(str, occ))}), not one"
+                           if len(occ) != 1 else
+                           f"its sign word {e['sign_word']!r} is absent from its sentence"
+                           if not has_word(text, e["sign_word"]) else
+                           pin_problem(e.get("pin") or {}, x, sec_text, secs))
+                    if why is None:
+                        n_magnitude += 1
+                        mag[k]["hit"] += 1
+                        decided = True
+                    elif mag[k]["stale"] is None:
+                        mag[k]["stale"] = why
+                if decided:
+                    continue
                 if x in pool and compatible(sg, pool[x]):
-                    for k in keys:
-                        mag[k]["not_needed"] = True
                     continue
                 status, src_nums = rounded_match(x, tiers, sg)
                 if status == "ok":
                     n_rounded += 1
-                    for k in keys:
-                        mag[k]["not_needed"] = True
                     continue
-                if status is None and len(keys) == 1 and has_word(text, MAGNITUDE[keys[0]]["sign_word"]):
-                    if x in pool and compatible(sg, pool[x], magnitude=True):
-                        n_magnitude += 1
-                        mag[keys[0]]["hit"] += 1
-                        continue
-                    if rounded_match(x, tiers, sg, magnitude=True)[0] == "ok":
-                        n_magnitude += 1
-                        n_rounded += 1
-                        mag[keys[0]]["hit"] += 1
-                        continue
                 if status == "ambiguous":
                     fails.append(f"{name}:{i}: {sg}{x} is ambiguous: {', '.join(src_nums)} in {where} all round to it")
                 elif status == "few":
@@ -479,7 +539,7 @@ def run(tex_dir=HERE):
                 elif not ids and not qkeys:
                     fails.append(f"{name}:{i}: states a result without a CLAIMS row in its trailing comment: "
                                  f"{text.strip()[:90]!r}")
-    # rule 6: every MAGNITUDE entry names exactly one occurrence, keeps its sign word and is needed there
+    # rule 6: every MAGNITUDE entry names exactly one occurrence and decides it (FINDINGS' process note of 2026-12-13)
     paper_dir = os.path.realpath(tex_dir) == os.path.realpath(HERE)
     for k, e in MAGNITUDE.items():
         f, anchor, x = k
@@ -489,14 +549,7 @@ def run(tex_dir=HERE):
         why = (f"its file {f} is not in paper/tex/" if f not in checked_files else
                f"its anchor {anchor!r} is missing from {f}" if not m["anchor"] else
                f"its number {x} is missing from its anchor's sentence (written unsigned)" if not m["occ"] else
-               f"it names {len(m['occ'])} occurrences (lines {', '.join(map(str, m['occ']))}), not one"
-               if len(m["occ"]) > 1 else
-               "it names the same occurrence as another entry" if m["shared"] else
-               f"its sign word {e['sign_word']!r} is absent from its sentence" if not m["word"][0] else
-               "it matches nothing: a non-negative source number already verifies the occurrence (it is not needed)"
-               if m["not_needed"] else
-               "it matches nothing: no cited source number of either sign verifies the occurrence" if not m["hit"] else
-               None)
+               m["stale"] or (None if m["hit"] else "it decided no occurrence"))
         if why:
             fails.append(f"MAGNITUDE entry ({f}, {anchor!r}, {x}) (line {e['line']}): stale: {why}")
     return {"fails": fails, "n_numbers": n_numbers, "n_rounded": n_rounded, "n_lines": n_lines, "n_result_lines": n_result,

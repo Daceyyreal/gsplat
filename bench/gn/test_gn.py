@@ -11346,7 +11346,7 @@ def test_paper_tex_signs_rule_6(tmp_path):
     """paper/tex/check_tex.py rule 6 (signs, as check_claims_numbers reads CLAIMS): $-x$, \\textminus, {-} and a Unicode
     minus are negative, +x is positive, and an en-dash range, a hyphen, a binary minus after a brace, +-, \\pm and \\mp
     are not signs. A number matches only a source number of a compatible sign: an unsigned one, like one written with
-    +, only a non-negative one (from 2026-12-12; a MAGNITUDE occurrence either sign). The committed paper passes;
+    +, only a non-negative one (from 2026-12-12; MAGNITUDE entries: their pins). The committed paper passes;
     planted flips fail as sign mismatches naming both values: Section 5.3's -0.0201 written +0.0201 or unsigned, and
     Section 5.4's +0.000612 written -0.000612; -0.0201 written with \\textminus or a Unicode minus passes."""
     import importlib.util
@@ -11393,23 +11393,33 @@ def test_paper_tex_signs_rule_6(tmp_path):
 
 
 def test_paper_tex_rule_6_claims_sign_semantics(tmp_path, monkeypatch):
-    """paper/tex/check_tex.py rule 6 as FINDINGS' process note of 2026-12-12 declares it: the CLAIMS number test's sign
-    rule (bench/gn/check_claims_numbers.py's matches, imported unchanged) and per-occurrence MAGNITUDE entries, on
-    hand-made FINDINGS, CLAIMS and tex files. Each case with its verdict:
+    """paper/tex/check_tex.py rule 6 as FINDINGS' process notes of 2026-12-12 and 2026-12-13 declare it: the CLAIMS
+    number test's sign rule (bench/gn/check_claims_numbers.py's matches, imported unchanged) and per-occurrence
+    MAGNITUDE entries pinned to a FINDINGS section, on hand-made FINDINGS, CLAIMS and tex files. Each case with its
+    verdict:
     (a) an unsigned number against only a negative source: FAIL (a sign mismatch);
     (b) against a non-negative source: PASS; (c) against sources of both signs: PASS;
     (d) the one minus spelling the paper uses, an ASCII minus in math ($-x$, right after $ and after another math
         token; no \\(-x\\), U+2212, \\textminus or {-} occurs in it), as CLAIMS reads it: PASS against a negative
         source, FAIL against a non-negative one;
     (e) a range a--b and a<en dash>b: both ends parsed unsigned (PASS against non-negative sources);
-    (f) an allowlisted occurrence with its sign word: PASS, counted as one allowlist hit;
-    (g) the same occurrence with its sign word removed: FAIL (the occurrence, and its entry as stale);
-    (h) an entry whose anchor is gone: FAIL (stale); so is one whose number is gone, one naming two occurrences, and
-        one that matches nothing (not needed, or no source of either sign);
+    pinned entries (a valid entry decides its occurrence before the strict match; an invalid one fails as stale, and
+    its occurrence also goes through the strict match):
+    (pin a) a valid entry: PASS, one allowlist hit;
+    (pin b) a coincidental +x added to the pinned section: still PASS on the entry, nothing "not needed";
+    (pin c) the pinned anchor gone from the section: FAIL;
+    (pin d) the pinned value made positive or changed in the section, or written positive in the entry: FAIL;
+    (pin e) the sign word removed: FAIL; (pin f) an entry matching two occurrences: FAIL;
+    (pin g) the number edited in the tex: FAIL; (pin h) the entry's anchor gone from the tex, so that it matches no
+        occurrence: FAIL;
+    (pin i) the anchor duplicated outside the pinned section: PASS (unique within it);
+    (pin j) the anchor duplicated inside the pinned section: FAIL;
+    (pin k) the pinned magnitude absent from the anchor's line: FAIL;
+    (pin l) the pinned section not among the sections the tex line cites: FAIL;
     (i) the same number in another sentence, with no entry of its own: FAIL (per occurrence, not per value);
     (j) zero: the same verdicts as check_claims_numbers on the same numbers and sources.
     Also: compatible() gives CLAIMS's verdict for every paper sign and set of source signs, and the committed paper
-    passes with each of its two MAGNITUDE entries hit once."""
+    passes with each of its two MAGNITUDE entries, pinned to s22 e, hit once."""
     import importlib.util
     import itertools
 
@@ -11422,7 +11432,11 @@ def test_paper_tex_rule_6_claims_sign_semantics(tmp_path, monkeypatch):
     res = ct.run()  # the committed paper
     assert res["fails"] == [] and res["n_magnitude"] == len(ct.MAGNITUDE) == 2, (res["fails"], res["n_magnitude"])
     assert all(k[0] == "sec4_dissection.tex" and k[1] == "shrank by" and e["sign_word"] == "shrank" and e["line"] == 66
+               and e["pin"] == {"file": "kaggle/FINDINGS.md", "section": 22, "anchor": "**The `.npz`:** `ogc_gram`",
+                                "value": "-" + k[2]}
                for k, e in ct.MAGNITUDE.items())
+    sec_text = ct.sources()[1]  # each pin holds on the committed FINDINGS, for line 66's citation of s22
+    assert all(ct.pin_problem(e["pin"], k[2], sec_text, [22]) is None for k, e in ct.MAGNITUDE.items())
     for sg, mag in itertools.product(("", "+", "-"), (False, True)):  # the sign rule is CLAIMS's own
         for n in range(4):
             for signs in itertools.combinations(("", "+", "-"), n):
@@ -11460,32 +11474,67 @@ def test_paper_tex_rule_6_claims_sign_semantics(tmp_path, monkeypatch):
     # (e) both ends of a range unsigned, with -- and with an en dash: PASS
     assert ct.signed_numbers("2.75--3.86") == ct.signed_numbers("2.75–3.86") == [("", "2.75"), ("", "3.86")]
     assert run("From 2.75--3.86. % H5", "From 2.75–3.86. % H5")["fails"] == []
-    # (f) an allowlisted occurrence with its sign word: PASS, one allowlist hit
-    entry = {("a.tex", "its size", "1.234"): {"sign_word": "shrank", "line": 1, "why": "the fixture's"}}
-    r = run("Then its size shrank by 1.234 units. % H1", entries=entry)
-    assert r["fails"] == [] and r["n_magnitude"] == 1
+    # pinned entries, on a hand-made FINDINGS whose section 22 prints the pinned value on its anchor's line
+    pin = {"file": "kaggle/FINDINGS.md", "section": 22, "anchor": "**Its size:**", "value": "-1.234"}
+    key = ("a.tex", "its size", "1.234")
+    entry = {key: {"sign_word": "shrank", "line": 1, "pin": pin, "why": "the fixture's"}}
+    base = "## 21. w\nnothing\n## 22. x\n- **Its size:** `a` -1.234% to -0.5%.\nmore of section 22\n## 23. y\nnothing\n"
+    ok = "Then its size shrank by 1.234 units. % s22; H1"
     stale = "MAGNITUDE entry (a.tex, 'its size', 1.234) (line 1): stale: "
-    # (g) the same occurrence without its sign word: FAIL, the occurrence and its entry
-    r = run("Then its size moved by 1.234 units. % H1", entries=entry)
-    assert r["n_magnitude"] == 0 and r["fails"] == [mismatch.format(1, "1.234", "H1", "-1.234"),
-                                                    stale + "its sign word 'shrank' is absent from its sentence"]
-    # (h) stale: the anchor gone; the number gone; two occurrences; not needed; no source of either sign
-    r = run("Then its weight shrank by 1.234 units. % H1", entries=entry)
+    mis = mismatch.format(1, "1.234", "s22, H1", "-1.234")
+
+    def pinned(findings_text, *lines, entries=entry):
+        findings.write_text(findings_text, encoding="utf-8")
+        return run(*lines, entries=entries)
+
+    # (pin a) a valid entry: PASS, one allowlist hit
+    r = pinned(base, ok)
+    assert r["fails"] == [] and r["n_magnitude"] == 1, r["fails"]
+    # (pin b) a coincidental +1.234 added to the pinned section (the strict match alone would pass): PASS on the entry
+    r = pinned(base.replace("more of section 22\n", "more of section 22, and an unrelated +1.234\n"), ok)
+    assert r["fails"] == [] and r["n_magnitude"] == 1, r["fails"]
+    # (pin c) the pinned anchor gone from the section: FAIL, the entry and the occurrence
+    r = pinned(base.replace("**Its size:**", "**Its weight:**"), ok)
+    assert r["n_magnitude"] == 0 and r["fails"] == [
+        mis, stale + "its pinned anchor '**Its size:**' occurs 0 times in section 22, not once"]
+    # (pin d) the pinned value made positive, or changed, in the section; or written positive in the entry: FAIL
+    r = pinned(base.replace("-1.234%", "+1.234%"), ok)
+    assert r["fails"] == [stale + "its pinned magnitude 1.234 is not negative at every occurrence on its anchor's line "
+                                  "in section 22"]
+    r = pinned(base.replace("-1.234%", "-1.235%"), ok)
+    assert r["fails"] == [mis, stale + "its pinned magnitude 1.234 is not on its anchor's line in section 22"]
+    r = pinned(base, ok, entries={key: {**entry[key], "pin": {**pin, "value": "1.234"}}})
+    assert r["fails"] == [mis, stale + "its pinned value '1.234' is not written negative"]
+    # (pin e) the sign word removed: FAIL, the entry and the occurrence
+    r = pinned(base, "Then its size moved by 1.234 units. % s22; H1")
+    assert r["n_magnitude"] == 0 and r["fails"] == [mis, stale + "its sign word 'shrank' is absent from its sentence"]
+    # (pin f) an entry matching two occurrences: FAIL, the entry and both occurrences
+    r = pinned(base, "Then its size shrank by 1.234 units, then by 1.234 again. % s22; H1")
+    assert r["fails"] == [mis, mis, stale + "it names 2 occurrences (lines 1, 1), not one"]
+    # (pin g) the number edited in the tex: FAIL, the new number and the entry, which matches no occurrence
+    r = pinned(base, "Then its size shrank by 1.235 units. % s22; H1")
+    assert r["fails"] == ["a.tex:1: 1.235 is not in its cited sources s22, H1",
+                          stale + "its number 1.234 is missing from its anchor's sentence (written unsigned)"]
+    # (pin h) the entry's anchor gone from the tex, so that it matches no occurrence: FAIL
+    r = pinned(base, "Then its weight shrank by 1.234 units. % s22; H1")
+    assert r["fails"] == [mis, stale + "its anchor 'its size' is missing from a.tex"]
+    # (pin i) the anchor duplicated outside the pinned section (sections 21 and 23): PASS, unique within section 22
+    r = pinned(base.replace("## 21. w\nnothing\n", "## 21. w\n- **Its size:** -9.9%\n").replace(
+        "## 23. y\nnothing\n", "## 23. y\n- **Its size:** -1.234%\n"), ok)
+    assert r["fails"] == [] and r["n_magnitude"] == 1, r["fails"]
+    # (pin j) the anchor duplicated inside the pinned section: FAIL
+    r = pinned(base.replace("more of section 22\n", "- **Its size:** again\n"), ok)
+    assert r["fails"] == [mis, stale + "its pinned anchor '**Its size:**' occurs 2 times in section 22, not once"]
+    # (pin k) the pinned magnitude absent from the anchor's line (moved to the next line): FAIL
+    r = pinned(base.replace("- **Its size:** `a` -1.234% to -0.5%.\n", "- **Its size:** `a` fell\n  by -1.234%.\n"), ok)
+    assert r["fails"] == [mis, stale + "its pinned magnitude 1.234 is not on its anchor's line in section 22"]
+    # (pin l) the pinned section not among the sections the tex line cites: FAIL
+    r = pinned(base, "Then its size shrank by 1.234 units. % H1")
     assert r["fails"] == [mismatch.format(1, "1.234", "H1", "-1.234"),
-                          stale + "its anchor 'its size' is missing from a.tex"]
-    r = run("Then its size shrank by 1.235 units. % H1", entries=entry)
-    assert stale + "its number 1.234 is missing from its anchor's sentence (written unsigned)" in r["fails"]
-    r = run("Then its size shrank by 1.234 units, then by 1.234 again. % H1", entries=entry)
-    assert stale + "it names 2 occurrences (lines 1, 1), not one" in r["fails"]
-    r = run("Then its size shrank by 1.234 units. % H8", entries=entry)
-    assert r["fails"] == [stale + "it matches nothing: a non-negative source number already verifies the occurrence "
-                                  "(it is not needed)"]
-    r = run("Then its size shrank by 1.234 units. % H2", entries=entry)
-    assert r["fails"] == ["a.tex:1: 1.234 is not in its cited sources H2",
-                          stale + "it matches nothing: no cited source number of either sign verifies the occurrence"]
+                          stale + "its pinned section 22 is not among the sections its line cites"]
     # (i) the same number in another sentence, with no entry of its own: FAIL there; the entry's own occurrence a hit
-    r = run("Then its size shrank by 1.234 units. % H1", "Another 1.234 shrank too. % H1", entries=entry)
-    assert r["n_magnitude"] == 1 and r["fails"] == [mismatch.format(2, "1.234", "H1", "-1.234")]
+    r = pinned(base, ok, "Another 1.234 shrank too. % s22; H1")
+    assert r["n_magnitude"] == 1 and r["fails"] == [mismatch.format(2, "1.234", "s22, H1", "-1.234")]
     # (j) zero: check_tex's verdict is check_claims_numbers' on the same number and source
     for sg, src, want in (("", "0.000", True), ("", "-0.000", False), ("-", "-0.000", True), ("-", "0.000", False),
                           ("+", "0.000", True), ("+", "-0.000", False)):
