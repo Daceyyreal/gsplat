@@ -4101,10 +4101,10 @@ def test_claims_numbers_in_their_cited_sources():
     every number in every CLAIMS row of groups A-H is, sign included, in a FINDINGS section, the summary or a PREREG
     amendment the row cites, exactly or as the cited value rounded to the decimals CLAIMS prints; identifiers are in an
     allowlist with a reason each. Small integers pass trivially; counts are verified by the section checkers. From
-    2026-12-11 an unsigned number matches only a non-negative source, unless its row's words carry its sign (MAGNITUDE,
-    a reason each, every entry used and needed; today E13's 25.9, "25.9% smaller"). It passes on the committed CLAIMS
-    and fails on a planted wrong digit, a flipped sign, a dropped minus and a number from an uncited section; the
-    summary citation is read (C1's -0.10% needs it)."""
+    2026-12-11 an unsigned number matches only a non-negative source; MAGNITUDE (an unsigned number whose row's words
+    carry its sign) is empty from 2026-12-13, E13 being written with signed values, and stays empty. It passes on the
+    committed CLAIMS and fails on a planted wrong digit, a flipped sign, a dropped minus (also E13's -25.9%) and a
+    number from an uncited section; the summary citation is read (C1's -0.10% needs it)."""
     import check_claims_numbers as cn
 
     res = cn.run()
@@ -4118,18 +4118,12 @@ def test_claims_numbers_in_their_cited_sources():
     for rid, tok in cn.ALLOW:  # and only an identifier its row's citations cannot verify stays (2026-12-10)
         src, names = cn.cited_text(rows[rid], secs, front, amends)
         assert not (names and cn.matches("", tok, cn.numbers(src))), (rid, tok)
-    assert cn.MAGNITUDE  # 2026-12-11: E13's 25.9 is the one unsigned number only a negative source matches
-    for (rid, tok), why in cn.MAGNITUDE.items():  # each entry used (unsigned in its row), says why, and is needed
-        src, names = cn.cited_text(rows[rid], secs, front, amends)
-        pool = cn.numbers(src)
-        assert why and ("", tok) in cn.numbers(rows[rid]), (rid, tok)
-        assert names and not cn.matches("", tok, pool) and cn.matches("", tok, pool, magnitude=True), (rid, tok)
-    saved = dict(cn.MAGNITUDE)
-    try:  # without its entry, E13's 25.9 fails: the stricter rule reaches it
-        cn.MAGNITUDE.clear()
-        assert cn.run()["fails"] == ["E13: 25.9 is not in its cited sources s20, Am18"]
-    finally:
-        cn.MAGNITUDE.update(saved)
+    assert cn.MAGNITUDE == {}  # 2026-12-13 (FINDINGS' process note): E13 written signed; an entry needs pinned support
+    # E13 with the minus of its -25.9% dropped fails: no entry lets an unsigned number match a negative source
+    e13 = "size changes by -25.9% to"
+    assert claims.count(e13) == 1
+    assert cn.run(claims.replace(e13, "size changes by 25.9% to"))["fails"] == [
+        "E13: 25.9 is not in its cited sources s20, Am18"]
 
     def plant(old, new):
         assert claims.count(old) == 1, old

@@ -16,9 +16,10 @@ appear in a source the row cites:
 A number matches a source number when it is equal, or when the source number rounded (half up or half even) to the
 decimals the CLAIMS number prints is equal. **Signs:** a number CLAIMS writes with ``-`` matches only a negative source
 number, and one written with ``+`` or unsigned only a non-negative one (from 2026-12-11, Dace: an unsigned number had
-matched either sign, so a dropped minus passed). An unsigned number whose sign the row's words carry instead ("25.9%
-smaller") is in ``MAGNITUDE``, one reason each, and matches either sign; only an entry that needs it stays. Thousands
-separators are ignored; a trailing ``%`` or ``x`` is not part of the number.
+matched either sign, so a dropped minus passed). ``MAGNITUDE``, for an unsigned number whose sign the row's words
+carry, is empty from 2026-12-13 (FINDINGS' process note of that date): its one entry, E13's 25.9, went when E13 was
+written with signed values, and the gate test keeps it empty; any future entry needs per-occurrence pinned support
+first, declared in a dated note. Thousands separators are ignored; a trailing ``%`` or ``x`` is not part of the number.
 
 Small integers pass trivially (nearly every section holds 0-10), so for them this check says little: counts ("6 of 7",
 "5 needed") are verified by the section checkers (``check_s##.py``), not here. Identifiers that are not values (a
@@ -51,10 +52,10 @@ ALLOW = {
     ("E7", "2.10"): "torch's version on Kaggle's T4 image, 2.10.0+cu128 (s14's session table)",
 }
 
-# (row, unsigned number as CLAIMS writes it): why the row's words carry its sign, so it may match a negative source
-MAGNITUDE = {
-    ("E13", "25.9"): "\"compresses 25.9% to 10.0% smaller\": the word \"smaller\" carries the sign (s20 prints -25.9%)",
-}
+# (row, unsigned number as CLAIMS writes it): why the row's words carry its sign, so it may match a negative source.
+# Empty from 2026-12-13 (FINDINGS' process note): an entry needs per-occurrence pinned support first, declared in a
+# dated note; the gate test keeps it empty
+MAGNITUDE = {}
 
 
 def read(p):
