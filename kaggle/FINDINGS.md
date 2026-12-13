@@ -246,6 +246,45 @@ before computing these (`cf26643f`); no run, no verdict.**
   - **The initial entries:** the two ends of the `.npz` range at `paper/tex/sec4_dissection.tex:66`, anchor "shrank
     by", sign word "shrank", sources FINDINGS s22 and CLAIMS F9, which print both ends negative.
   - Expected on the committed paper: every number checked as before, no failure, and exactly two allowlist hits.
+- **2026-12-13, before its code: the both-signs audit's outcome; CLAIMS E13 written with signed values and CLAIMS's
+  `MAGNITUDE` emptied; `paper/tex/check_tex.py` rule 6's entries pinned; a known limit, two rulings and E11's drop and
+  stop keys.** The audit ran read-only at `0bab6285`; its records are in `audits/claims_sign_audit_20261213/`
+  (`8ed478bf`). FINDINGS lines below are those of `0bab6285`, each with a short quoted anchor; this note adds 39 lines
+  above them. Committed alone, before the CLAIMS and checker changes it declares.
+  - **(a) The audit's readings are accepted as reported** (Dace confirmed). The one accidental pass: CLAIMS E13's
+    `10.0` matched only section 20's `+10` angle label (line 4267, `| +10 | +2.998 / +2.617 |`, a row label of the
+    per-angle fidelity table, in degrees); the value intended is `-10.0` (line 4321, `| playroom | -10.0% |`, and line
+    4328, `(-25.9% to -10.0%)`).
+  - **(b) CLAIMS.** E13 is rewritten with signed values: its clause "and OGC's `features_rest` compresses 25.9% to 10.0%
+    smaller (C3DGS's -0.4% to +5.8%)" becomes "and `features_rest`'s size changes by -25.9% to -10.0% for OGC (C3DGS:
+    -0.4% to +5.8%; negative = smaller)". CLAIMS's `MAGNITUDE` is emptied (its one entry, E13's 25.9, removed), and a
+    test asserts that it stays empty. Any future CLAIMS magnitude entry needs per-occurrence pinned support first,
+    declared in a dated note.
+  - **(c) Rule 6's entries are pinned.** Each entry names a source file, a section, an anchor and a signed value. An
+    entry is valid only if all hold: the anchor occurs exactly once within that section; on the anchor's line the
+    pinned magnitude occurs at least once, and every occurrence there is negative; that magnitude equals the number as
+    written, under `matches()`' rounding; the sign word is in the occurrence's sentence; the entry matches exactly one
+    occurrence; and the pinned section is among the sections the tex line cites (check_tex already parses a line's
+    cited sections). Entries decide before the strict match. An invalid entry fails as stale, and its occurrence then
+    also goes through the strict match. The "not needed" rule is removed. Sign semantics stay CLAIMS's `matches()`.
+    The pins: section 22 e, anchor "**The `.npz`:** `ogc_gram`" (line 4701), values `-10.68` and `-0.63`.
+  - **(d) A known limit:** the number test checks presence only. Small integers and identifiers match many sources
+    (A1's 17: 92), so their provenance is not checked.
+  - **(e) E11 S2's ingest, kitchen's meta (Dace's ruling).** S2's own per-session setup records (the deadline, the OGC
+    preflight, the time fields, the clone's attempts, note ii's coverage) are not S1 parts. Reasons: of a meta,
+    `bench/gn/e11.py` reads only `dropped`, `stopped_17i`, `processes` and `ogc_seed_checks`; kitchen's holds neither of
+    the first two in either copy, and S1's entries of the other two are identical in S2's copy but for the two
+    processes S1 deferred (`j0_p0_o1`, `j0_p0_o2`), which S2 ran and settled; and S1's versions of the setup records and
+    of the two deferred process entries survive in S1's committed copy (`80a45eb4`). Accepted as ingested in
+    `0a255293`; no change.
+  - **(f) Rule 6's three choices beyond the spec of 2026-12-12 (Dace's ruling):** an entry matching two occurrences
+    fails: kept; an entry stale because a non-negative source already passes the number: replaced by (c); an entry
+    whose file is outside the checked folder fails only when `paper/tex/` is checked: kept.
+  - **(g) `dropped` and `stopped_17i`.** `bench/gn/e11.py` reads `dropped` and `stopped_17i` from each meta
+    (`e11.py:164-166`, `361`); the runner writes them there only when set (`kaggle/gn_e11_scene.py` runs E7's job
+    unchanged: `dropped` at `gn_e7_scene.py:239`, `250` and `594`, `stopped_17i` at `596`; the session summary copies
+    both from the meta, `gn_e7_scene.py:639`). No S1 or S2 meta holds them, and every S1 and S2 summary records both as
+    null for every scene (S1's summary holds five scenes, S2's seven).
 
 ## Sources
 
