@@ -162,10 +162,23 @@ runs").
 `df95b065`, `fa37c9d9`); S1's bundle ingested (`80a45eb4`) and archived; FINDINGS section 36's note (`7b566f9c`); the
 CLAIMS unsigned rule (`0283b514`); HANDOFF with S2's run sheet (`b4440973`); pushed `86039f27..b4440973`, then the
 wrap-up ("Wrap-up before /clear (2026-12-11)").
-**Next action: Dace runs E11 S2 from the run sheet in "E11 S1 ingested; ..."; local commits only while it runs, no
-push. While it runs: (a) check_tex rule 6, report only and its docstring fixed, no rule change; (b) the 4b stub into
-`audits/e11_s2_carry_20261211/`. After S2 ends: push, verify S2's bundle, the mechanics checker, S2's ingest (data
-only), the archive; then stop: no `bench/gn/e11.py` until Dace says go. Open: E9 items 1-3.**
+**E11 S2 ingested (2026-12-12):** S2's bundle verified (sha256 `5098bd2f...`, 670,552 bytes), the mechanics checker
+370/370 with S1's committed copy beside it, the carried files identical (kitchen's S1 parts equal under Amendment 20
+note 5 c), ingested data only (`0a255293`) and archived; FINDINGS section 36's S2 note (`d002fbd9`); drjohnson's CPU
+device matches E6 and E7 (report only); rule 6's docstring (`9ea0ed66`); the 4b stub's records (`4005d480`); e11.py's
+input contract matches the ingested layout and its synthetic smoke completed; pushed `da11f591..4005d480` ("E11 S2
+ingested; ...").
+**Rule 6 sign-aware, the projection records (2026-12-12/13):** FINDINGS' process note declaring the change (`896bda74`),
+the code and tests (`387bbb84`: CLAIMS's sign rule imported unchanged, per-occurrence `MAGNITUDE`; the paper 313
+numbers checked, 0 failures, 2 allowlist hits), section 36's note (`d5187ee2`) and `audits/e11_s1_projection/`
+(`0bab6285`); pushed `4005d480..0bab6285` ("Rule 6 made sign-aware ...").
+**The both-signs audit (2026-12-13), report only, open:** CLAIMS 163 both-sign passes (one accidental, E13's 10.0,
+through s20's "+10" angle label), the paper 17 (none accidental), 6 CLAIMS cross-section-only matches (all legitimate),
+E13's facts and the pinned-entry design's feasibility; then the wrap-up ("The both-signs audit ...").
+**Next action: Dace's decisions on the audit (each case's reading in `F:\e11_s2_work\audit\audit_readings.md`; E13's
+10.0; whether CLAIMS and rule 6 take pinned `MAGNITUDE` entries) and Dace's go for `bench/gn/e11.py` on the ingested
+bundles (S1 + S2; no S3 needed), then FINDINGS section 36's write-up with its own checker (23 e). No `e11.py` on real
+data before the go. Open: E9 items 1-3.**
 
 ## Context and rules
 
@@ -8185,6 +8198,118 @@ checked as an ancestor; fast-forward), then this entry's commit the same way.
   folder kept with `GN_DRYRUN_KEEP=1` (`C:\Users\Dace\AppData\Local\Temp\gn11_dry_z8yaauaq`); `F:\e11_preflight\`
   (still listed from the pre-flight); the Downloads copy of `E11_bundle_S1.zip` (archived). `F:\e11_s1_work\` stays until
   (b) is done.
+
+### E11 S2 ingested; drjohnson's device; items (a) and (b); e11.py's input contract (2026-12-12, Dace's steps 1-9)
+
+E11 S2 had ended; Dace confirmed that no Kaggle session was running. Every commit went through `kaggle/gated_commit.py`,
+each gate passing on its first try (no retry, 0 skipped).
+
+| Commit | What | Gate |
+|---|---|---|
+| `0a255293` | S2's bundle, data only: `kaggle/gn_e11/S2/gn11/` (45 files, byte for byte from the zip's entries; the staged blobs re-checked, the staged set exactly those plus the manifest) and S2's entry in `kaggle/gn_e11/manifest.json` (S1's unchanged) | 300 |
+| `d002fbd9` | FINDINGS section 36: a dated note on S2's mechanics, alone, no analysis value; the section's heading now reads "S1's and S2's mechanics only" | 300 |
+| `9ea0ed66` | `paper/tex/check_tex.py`: rule 6's docstring as the rule then was (item (a)), no rule change | 300 |
+| `4005d480` | `audits/e11_s2_carry_20261211/`: `stub4b.py`, its output and a README (item (b)) | 300 |
+
+- **The bundle:** `C:\Users\Dace\Downloads\E11_bundle_S2.zip`, sha256
+  `5098bd2fc9c6e647494847624f17aa3134901d3ed114776324bf6ceb5764bb6b`, 670,552 bytes, 45 files: Dace's hash and size.
+  Archived at `F:\bundles_archive\E11_bundle_S2.zip` and re-hashed there (the same) before the ingest commit, as S1's
+  precedent did, so that commit records it. The Downloads copy is still there (Dace's to delete).
+- **Mechanics:** `bench/gn/e11_mechanics.py` as `7655c3d9`, on `F:\e11_s2_work\root\` (S1's committed copy beside S2's
+  extracted zip): 10 items, 370 checks, none failed, no note; the same report on the ingested copy (outputs
+  `F:\e11_s2_work\mech_s2\`, `mech_s2_ingested\`). The checker calls `bench/gn/e11.py`'s `load` and `mechanics` by its
+  design (no analysis value). No checker change, so no note.
+- **Carried files** (`F:\e11_s2_work\scripts\carried_check.py`): bonsai's, counter's, truck's and playroom's meta and
+  results and S1's 13 call logs byte-identical (sha256). Kitchen, run in both sessions: S1's CSV is a byte prefix of
+  S2's (its header and six records byte for byte, at the same positions), and its meta's S1 parts are equal under
+  Amendment 20 note 5 c's classes, with `ogc_seed_checks` grow-only; S2's own setup records differ only in report-only
+  parts (the deadline, the OGC preflight, times, the clone's attempts, note ii's coverage). **A judgement call Dace may
+  revisit:** those per-session records were not counted as S1 parts (Amendment 23 note 1 c sends a scene run in both
+  sessions to Amendment 20 note 6).
+- **drjohnson's device (report only):** `cpu` in S2 (start and scene device, every attempt, every row's
+  `data_device`), as in E6 S2-S3 and E7 S3-S11: a match. The rule: Amendment 17 Note 1 (`PREREG_GN.md:2977`;
+  "drjohnson starts on the CPU" at `:3118`); in code `kaggle/e5_scenes.py:94-95`, then `e7_scenes.py:46` and
+  `e11_scenes.py:40`, used by the job at `gn_e7_scene.py:224, 291, 328, 333`; Amendment 23 note 1 e
+  (`PREREG_GN.md:5291`) records E6's and E7's `cpu`.
+- **(a)** 2 of the paper's 208 unsigned numbers (313 checked, 0 failures) matched only negative sources, both on
+  `sec4_dissection.tex:66` (the `.npz` range's two ends after "shrank by"; s22 and CLAIMS F9 print them negative). Dace
+  ruled on it in the next entry.
+- **(b)** The stub's records committed. `F:\e11_s1_work\`'s delete list then excluded only the projection's three files,
+  committed later (`0bab6285`), so all of it is now safe to delete.
+- **e11.py's input contract** (`F:\e11_s2_work\e11_input_contract.md`): its seven inputs written out from its code;
+  against the ingested S1 + S2 layout (paths, file names, headers, row counts, JSON key names only): a match, S2 the
+  latest copy of all seven scenes, 16 rows each. One synthetic smoke (`F:\e11_s2_work\SYNTHETIC_e11_smoke\`; `e11.py`
+  unmodified, every input synthetic by setting `analyse.__defaults__` in that process): completed, no traceback, it
+  wrote only `out\e11_analysis.json`. It ran once; an earlier error in the fixture builder came before `e11.py` was
+  called.
+- **Pushed** `da11f591..4005d480` (ancestor check against the live fork head; fast-forward).
+
+### Rule 6 made sign-aware; the projection records (2026-12-12/13, Dace's steps A-D)
+
+Every commit through `kaggle/gated_commit.py`, each gate passing on its first try (no retry, 0 skipped).
+
+| Commit | What | Gate |
+|---|---|---|
+| `896bda74` | FINDINGS' process notes: a dated note declaring rule 6's change, alone. Rule 6 had been declared only in `check_tex.py`'s docstring, never in a document, so the note went to FINDINGS; FINDINGS notes are dated, not numbered | 300 |
+| `387bbb84` | `paper/tex/check_tex.py` rule 6: `compatible()` is `bench/gn/check_claims_numbers.py`'s `matches`, loaded from its file unchanged and given equal values (an unsigned number matches only a non-negative source; signed numbers and zero as CLAIMS); `MAGNITUDE` per occurrence, (tex file, anchor, number) -> required sign word, line (reporting only), why, with two entries, the `.npz` range's ends at `sec4_dissection.tex:66` (anchor "shrank by", sign word "shrank"); stale entries fail; allowlist hits counted. Tests: new `test_paper_tex_rule_6_claims_sign_semantics` (cases a-j); `test_paper_tex_signs_rule_6` and `test_check_tex_accepts_a_rounded_number_only_when_unambiguous` updated to the new rule | 301 |
+| `d5187ee2` | FINDINGS section 36: a dated note (2026-12-13) that the projection's records are committed, alone | 301 |
+| `0bab6285` | `audits/e11_s1_projection/`: `s2_projection.py`, `s2_projection.txt`, `s1_times.py` (byte-equal to the originals, sha256 checked on the copies and the staged blobs) and a README (original paths, sha256, roles) | 301 |
+
+- **The paper:** 313 numbers checked (28 by rounding, 2 allowlist hits), 0 failures, as Dace expected.
+- **No copy, so no parity copy test:** the CLAIMS comparison is imported; the new test still compares `compatible()`
+  with `matches` for every paper sign and set of source signs (48 cases), and case j compares zero end to end with
+  `check_claims_numbers.run`.
+- **The paper's minus spellings:** only `$-x$` (44: 22 right after `$`, 22 after another math token); no `\(-x\)`,
+  U+2212, `\textminus` or `{-}`; 4 `a--b` ranges, no U+2013.
+- **Choices beyond Dace's spec, flagged to him:** an entry naming more than one occurrence fails; "matches nothing"
+  covers "not needed" (a non-negative source already verifies the occurrence), as CLAIMS keeps only needed entries; an
+  entry whose file is not in the checked folder fails only when `paper/tex/` itself is checked (test folders skip it).
+- **A.4 (report only):** CLAIMS' `MAGNITUDE` is keyed by (row, number), by value within its row, not per occurrence;
+  E13's row carries "smaller", which the checker does not verify. E13's other end, 10.0, passes only through an
+  unrelated "+10" in s20 (the audit below).
+- **Line numbers:** `896bda74` put 17 lines above section 1, so the projection's citation (was `FINDINGS.md:7010`) is
+  now line 7027, unedited.
+- **Process:** the code was written first and stashed (backed up in `F:\e11_s2_work\rule6_code\`) while the note was
+  committed alone, then restored byte for byte.
+- **Pushed** `4005d480..0bab6285` (ancestor check; fast-forward).
+
+### The both-signs audit (2026-12-13, report only, open) and the wrap-up before /clear
+
+Read-only at `0bab6285`; no edit and no commit but this entry's. Generator `F:\e11_s2_work\scripts\sign_audit.py` (both
+checkers imported unchanged, their own regexes and comparisons deciding each match). Report:
+`F:\e11_s2_work\audit\audit_readings.md` (each case's reading, E13's facts, the pinned-entry feasibility); every matching
+source (file:line, signed token, ~40 characters of context, kind) in `F:\e11_s2_work\audit\both_signs_full.md`. The
+readings are Claude's; Dace decides.
+- **Both signs (fixture case c):** CLAIMS: of 599 unsigned numbers checked, 163 pass on a non-negative source while an
+  opposite-sign source of the same magnitude also matches (125 integers 0-10, 21 integers > 10, 15 decimals, 2
+  exponent parameters). The paper: of 200, 17. Accidental (reading): **one, CLAIMS E13's 10.0**, whose only passing
+  source is the "+10" angle label (degrees) of s20's per-angle fidelity table, `FINDINGS.md:4267`; its intended source
+  is negative (`FINDINGS.md:4321`, 4328). The rest are identifiers, counts, δ, tolerances, or a negative quantity
+  restated unsigned with a sign word ("within", "fewer") in the cited prose (B5, D6, E3, F8 and their paper lines).
+- **Cross-section (CLAIMS):** 6 numbers pass only on a cited non-section part, the summary or an amendment: A12 17, D1
+  7, E12 18 and E12 1 (identifiers in the rows' own citations), C1 -0.10 (the summary, `FINDINGS.md:13`) and E8 16.39
+  (Amendment 17 Note 3); all legitimate. The checker never reads an uncited section.
+- **E13:** row `paper/CLAIMS.md:119`; ends 25.9 and 10.0. The "not needed" rule (`bench/gn/test_gn.py:4126`) blocks an
+  entry for 10.0: CLAIMS compares numerically (10.0 = 10), so the "+10" verifies it.
+- **Pinned entries (not adopted):** E13's 25.9 -> `FINDINGS.md:4328`, anchor "compresses smaller after fine-tuning**
+  (", -25.9: unambiguous (by value alone not: s20 holds two -25.9). The paper's two ends -> `FINDINGS.md:4701` (s22 e),
+  anchor "**The `.npz`:** `ogc_gram`": unambiguous (alternative: F9's "`.npz` shrinks ("). What would change:
+  `check_claims_numbers.py` lines 15-22, 55-58 and 154-171 (line 168); `check_tex.py` lines 53-61, 197-207, 360,
+  436-455 and 481-503; the tests encoding "not needed", `bench/gn/test_gn.py:4122-4126` and `11486-11491`.
+- **This entry** is committed alone through `gated_commit.py` and pushed only after the ancestor check and Dace's "no"
+  to a running Kaggle session.
+- **Its gate, one retry (standing rule 13):** the first run (2026-12-13 18:37,
+  `F:/pytest_logs/gate_20261213_183705_handoff_wrapup_20261213.log`) stopped while collecting `bench/gn/test_gn.py`:
+  `import torch` failed, torch's `shm.dll` refusing to initialize (`OSError: [WinError 1114]`), so no test ran. Right
+  after, the same venv imported torch normally (2.11.0+cpu; 7.3 GB of commit free; C: 3.8 GB and F: 2.4 GB free, F:
+  just above the gate's 2 GiB floor). Scratch kept: `F:/pytest_tmp/handoff_wrapup_20261213_20261213_183705`. One retry,
+  on this entry unchanged but for this bullet.
+- **Next action:** Dace's decisions on the audit, and Dace's go for `bench/gn/e11.py` (see the top summary).
+- **Scratch for Dace to delete:** `F:\e11_s1_work\` (all of it: committed or regenerable; `e11_s1\` equals the
+  committed S1 copy); `F:\e11_s2_work\` once the audit is closed (scripts, the checker root, outputs, the synthetic
+  fixture, the audit's reports); the Downloads copies of `E11_bundle_S1.zip` and `E11_bundle_S2.zip` (both archived in
+  `F:\bundles_archive\` and re-hashed); `F:\pytest_tmp\rule6_dev1` to `rule6_dev3` (this session's pytest runs);
+  `F:\e11_preflight\` (from the pre-flight). The dry-run folder listed on 2026-12-11 is already gone.
 
 ### E7 blind dry run on the real bundles (2026-10-26; no code change, no commit of outputs)
 
