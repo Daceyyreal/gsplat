@@ -172,13 +172,22 @@ ingested; ...").
 the code and tests (`387bbb84`: CLAIMS's sign rule imported unchanged, per-occurrence `MAGNITUDE`; the paper 313
 numbers checked, 0 failures, 2 allowlist hits), section 36's note (`d5187ee2`) and `audits/e11_s1_projection/`
 (`0bab6285`); pushed `4005d480..0bab6285` ("Rule 6 made sign-aware ...").
-**The both-signs audit (2026-12-13), report only, open:** CLAIMS 163 both-sign passes (one accidental, E13's 10.0,
+**The both-signs audit (2026-12-13), report only:** CLAIMS 163 both-sign passes (one accidental, E13's 10.0,
 through s20's "+10" angle label), the paper 17 (none accidental), 6 CLAIMS cross-section-only matches (all legitimate),
 E13's facts and the pinned-entry design's feasibility; then the wrap-up ("The both-signs audit ...").
-**Next action: Dace's decisions on the audit (each case's reading in `F:\e11_s2_work\audit\audit_readings.md`; E13's
-10.0; whether CLAIMS and rule 6 take pinned `MAGNITUDE` entries) and Dace's go for `bench/gn/e11.py` on the ingested
-bundles (S1 + S2; no S3 needed), then FINDINGS section 36's write-up with its own checker (23 e). No `e11.py` on real
-data before the go. Open: E9 items 1-3.**
+**The audit closed (2026-12-13/14):** its records (`8ed478bf`), FINDINGS' dated process note (a)-(g), alone
+(`f8f3ed69`), CLAIMS E13 signed and CLAIMS's `MAGNITUDE` empty, kept so by its test (`9a8fa9b8`), check_tex rule 6's
+entries pinned to s22 e (`94f9ac1e`); pushed `26b6d33f..94f9ac1e` ("The both-signs audit closed ...").
+**Save order and line endings (2026-12-14), report only:** the drop and stop writes at `gn_e7_scene.py:594` and 596 can
+reach a bundle unsaved on an exception path (E11 unaffected; a correction note to item (g) drafted, not committed); a
+clone with `core.autocrlf=true` fails `check_s35` on the two E29 outputs, and `kaggle/e29_breakeven/** -text` (proposed, not
+committed) fixes it; any fresh clone of the fork also fails three tests, `check_s29`'s and `check_s30`'s `%h` being 7
+characters there against their 8-character hashes (report only); then the
+wrap-up ("Save order and line endings ...").
+**Next action: Dace's decisions on the draft correction note to the 2026-12-13 note's item (g), on the `.gitattributes`
+proposal and on `check_s29`'s and `check_s30`'s `%h` length; Dace's go for `bench/gn/e11.py` on the ingested bundles
+(S1 + S2; no S3 needed), then FINDINGS section 36's write-up with its own checker (23 e). No `e11.py` on real data before
+the go. Open: E9 items 1-3.**
 
 ## Context and rules
 
@@ -8310,6 +8319,117 @@ readings are Claude's; Dace decides.
   fixture, the audit's reports); the Downloads copies of `E11_bundle_S1.zip` and `E11_bundle_S2.zip` (both archived in
   `F:\bundles_archive\` and re-hashed); `F:\pytest_tmp\rule6_dev1` to `rule6_dev3` (this session's pytest runs);
   `F:\e11_preflight\` (from the pre-flight). The dry-run folder listed on 2026-12-11 is already gone.
+
+### The both-signs audit closed: E13 signed, CLAIMS's MAGNITUDE emptied, rule 6 pinned (2026-12-13/14, Dace's steps 0-7, A-E)
+
+Dace confirmed that no Kaggle session was running. Every commit went through `kaggle/gated_commit.py`, each gate passing
+on its first try (no retry, 0 skipped).
+
+| Commit | What | Gate |
+|---|---|---|
+| `8ed478bf` | `audits/claims_sign_audit_20261213/`: `audit_readings.md` and `both_signs_full.md`, byte for byte from `F:\e11_s2_work\audit\` (sha256 checked on the copies and the staged blobs), and a README (what was audited; the heads: read-only at `0bab6285`, the checkers as of `0283b514` and `387bbb84`; the totals) | 301 |
+| `f8f3ed69` | FINDINGS' process notes: the dated note of 2026-12-13, alone, items (a)-(g); 39 lines above section 1 (its FINDINGS line numbers are those of `0bab6285`, each with a quoted anchor) | 301 |
+| `9a8fa9b8` | `paper/CLAIMS.md` E13 signed ("and `features_rest`'s size changes by -25.9% to -10.0% for OGC (C3DGS: -0.4% to +5.8%; negative = smaller)"); `bench/gn/check_claims_numbers.py` `MAGNITUDE = {}` and its docstring; `test_gn.py`: `MAGNITUDE` asserted empty, and a planted dropped minus on E13's -25.9% fails as "E13: 25.9 is not in its cited sources s20, Am18" | 301 |
+| `94f9ac1e` | `paper/tex/check_tex.py` rule 6: entries pinned (`pin_problem()`; `stated()`; a pass over the checked files before any occurrence is decided; an invalid entry stale with its occurrence also strictly matched; the "not needed" rule removed); the pins: s22 e, anchor "**The `.npz`:** `ogc_gram`", -10.68 and -0.63; `test_gn.py`: pinned-entry cases a-l plus the old (i), the committed paper's pins checked | 301 |
+
+- **Step 0 (space):** F: read 2.39 GB in the 2^30 unit `gated_commit.py` prints (2.56 decimal), under Dace's 2.5 GB
+  floor: stopped; Dace freed space (3.33 GB), then went on.
+- **Step 2 (pre-check), passed:** section 20 prints both `features_rest` columns as "after / before" signed changes
+  (`FINDINGS.md:4313`, rows 4315-4321, at `0bab6285`) and 4328 ties negative to "smaller"; no `paper/tex` file uses E13's
+  clause or its numbers (E13 is cited without numbers at `sec4_dissection.tex:67` and `sec6_limits.tex:34`).
+- **Stopped before step 3 (standing rule 8):** two of 3e's reasons did not match the code and the data (`e11.py` also
+  reads `dropped` and `stopped_17i`; S1's two deferred processes were settled in S2). Dace accepted the corrected wording
+  and the test plans and added: (A) an investigation of the two keys; (B) the note's items c (a pin names a section;
+  the citation condition), e and g; (C) pin cases i-l; (D) a dry run of steps 3-5; (E) the commits.
+- **A:** E11's runner `kaggle/gn_e11_scene.py` runs E7's job `kaggle/gn_e7_scene.py` unchanged; it writes
+  `meta["dropped"]` at 239, 250 and 594 and `meta["stopped_17i"]` at 596, each only when set; the session summary copies
+  both from the saved meta file (625-628, 639). `e11.py` reads them with `.get` (164-166, 361): an absent key is None, the
+  scene neither excluded nor skipped. No S1 or S2 meta holds either key; every summary entry is null for both (S1's
+  summary holds 5 scenes, S2's 7). The synthetic smoke fixture held neither key (`e11_synthetic_smoke.py:76`);
+  `F:\e11_s2_work\e11_input_contract.md` corrected (scratch, its earlier copy beside it). Item (g) is Dace's variant 1,
+  with the runner's lines and the summaries' scene counts. Item (c)'s citation condition was adopted: check_tex already
+  parsed a line's cited sections (`SECTION`).
+- **D (dry run):** C: fell to 63 MB during the step (the pagefile on C: had grown to 6.3 GB; commit charge 18.8 of
+  22.0 GB, from other applications): stopped; Dace freed space. Then, on a clone on F: with the three stages applied by
+  byte-level scripts (CRLF kept): after the note, the 12 CLAIMS and tex tests passed; after CLAIMS, 0 failures, 0
+  allowlist hits, 597 unsigned, 162 both-sign (the paper, old check_tex: 313 checked, 0 failures, 2 hits); after
+  check_tex, the paper 313 checked (28 by rounding), 0 failures, 2 allowlist hits, 17 both-sign of 200 unsigned; the 15
+  fixture cases as expected (a, b, i and pin i pass; c, d1-d3, e, f, g, h, j, k, l fail; the old (i) fails on its line
+  2 with one hit). The full suite: 300 passed, 1 failed (`test_section_35`: the clone's `core.autocrlf=true` checked out
+  the two E29 outputs as CRLF and `check_s35` hashes their bytes; not the changes); with their committed bytes
+  restored, 301 passed, 0 skipped.
+- **E:** each stage applied to the repository byte-equal to the dry run's files (sha256), staged alone and committed;
+  pushed `26b6d33f..94f9ac1e` (ancestor check against the live fork head; fast-forward).
+
+### Save order and line endings (2026-12-14, report only) and the wrap-up before /clear
+
+Dace's items 1 and 2, report only: no repository file changed but this entry. Dace confirmed that no Kaggle session was
+running.
+- **1. Save order (`kaggle/gn_e7_scene.py`):** `dropped` at 239 is saved by `save()` at 240, and at 250 by 251, the next
+  statement on every path; `save()` (208-209) writes atomically (`gn_e0_scene.py:158-161`). `dropped` at 594 and
+  `stopped_17i` at 596 are saved only at 613, after the rows loop (597-612): an exception there (E11's duplicate-row
+  refusal, `gn_e11_scene.py:83`, included) skips that save, and nothing on the way out saves (E11's `finally` blocks,
+  `gn_e11_scene.py:143-146` and 174-175; `fork_job`, 378-380; `main`'s `finally`, 273-276, so 281 is skipped too). Such a
+  write can reach the bundle unsaved; the summary reads the saved meta file (`summarize`, 625-628), so it would lack it
+  as well; the attempt's record, saved at 578 before the write, keeps its action. E11 is unaffected: every S1 and S2
+  attempt recorded action `done`, every process settled (S1's two deferred ones in S2), every summary null.
+- **The draft correction note to the 2026-12-13 note's item (g)** (not committed; Dace decides). It departs from the
+  wording Dace asked for in one point (standing rule 8): the summary reads the saved meta file, not the job's in-memory
+  meta, so its nulls are not evidence on their own; the attempts' saved actions are. The draft:
+  > - **2026-12-14, a correction to the note of 2026-12-13, item (g): when the runner's drop and stop writes reach the
+  >   saved meta.** Two of the four writes are saved at once: `gn_e7_scene.py:239` by `save()` at 240, and `:250` by
+  >   `save()` at 251. `:594` (`dropped`) and `:596` (`stopped_17i`) are saved only at `:613`, after the process's rows are
+  >   written (597-612). An exception there (in a row's record, its npz2ply record or its append, which in E11 refuses a
+  >   second row of a config, `gn_e11_scene.py:83`) skips that save, and nothing after it saves: E11's wrapper's `finally`
+  >   blocks (`gn_e11_scene.py:143-146`, `174-175`), `fork_job` (378-380) and `main`'s `finally` (273-276). The meta file,
+  >   and so the bundle, would then lack the key. The session summary would lack it too: it reads the saved meta file
+  >   (`summarize`, `gn_e7_scene.py:625-628`), not the job's in-memory meta, and copies both keys at 639. The attempt's
+  >   record, saved at 578 before the write, keeps its action. E11 is unaffected: every S1 and S2 summary records both
+  >   keys as null, no attempt in any S1 or S2 meta records a drop or stop action (every one is `done`), and every
+  >   process settled (S1's two deferred ones in S2). No change to the runner or to `e11.py`.
+- **2a.** `core.autocrlf` is true at the system level (`C:/Program Files/Git/etc/gitconfig`) and unset at the global and
+  local levels; `core.eol` is unset. `.gitattributes` (root): `kaggle/gn_*/** -text`, `kaggle/*.ipynb text eol=lf`,
+  `kaggle/gate.sh text eol=lf`, `audits/** -text`; `bench/gn/fixtures/.gitattributes`: `*.npz binary`;
+  `paper/figs/out/.gitattributes`: `*.pdf binary`, `*.png binary`; no `.git/info/attributes`.
+- **2b.** Committed files a checker or test hashes or compares byte for byte: the two E29 outputs
+  (`check_s35.py:38-39, 170`, through `test_gn.py:10043-10044`; `i/lf`, no attribute: the only ones at risk); the
+  notebooks `kaggle/gn_e5s_preflight.ipynb` and `gn_e5_bench_S1-S3.ipynb` (`test_gn.py:6561, 7328`; `text eol=lf`); the
+  E6 and E7 bundles (`check_s21.py:74`, `check_s23.py:76`, `bench/check_e7_ingest.py:230-238`, `test_gn.py:8967-8968`;
+  `-text`); the fixture tensors (`test_gn.py:394`; binary). CRLF-normalizing by design: `test_gn.py:7726` and 9549 (the
+  identity pins), `bd_sensitivity.py:76-78`, `test_gn.py:4583-4584`.
+- **2c.** The repository: 180.54 MiB in 2 packs and 20.08 MiB loose (720 objects). A fresh clone of the fork's
+  `bench/gn-vq` (`94f9ac1e`) with `-c core.autocrlf=true`, on F: outside the repository: the two E29 outputs check out
+  as CRLF (sha256 `77f63311` and `5abf37c4`; `check_s35` wants `284dd551` and `c669c6d9`). The gate's suite run there
+  directly: 297 passed, 4 failed, 0 skipped. `test_section_35` fails on the two E29 outputs' hashes; the other three are not
+  about line endings: `test_section_29_scene_heterogeneity`, `test_section_30_scene_selection` and
+  `test_check_s30_scan_scope_frozen_to_e0_e4q`. `check_s29` and `check_s30` compare `git log`'s `%h` with 8-character
+  hashes, and `%h` takes git's automatic length: 8 characters here (22,475 objects, upstream's history included) but 7
+  in any fresh clone of the fork (14,467 objects for `bench/gn-vq`, 14,508 for its six branches and the tags, under
+  git's 16,384 threshold), so every fresh clone of the fork fails them (`1ae0c05` for `1ae0c05b`).
+- **2d. Proposed `.gitattributes` lines (not committed):**
+  ```
+  # E29's break-even outputs (774b9f19): bench/gn/check_s35.py hashes their bytes, so they are stored and checked out
+  # byte for byte (no EOL conversion), whatever a clone's core.autocrlf
+  kaggle/e29_breakeven/** -text
+  ```
+  Applied in the clone, with the two files checked out again, `git ls-files --eol` changes only their two lines (`w/crlf
+  attr/` to `w/lf attr/-text`; the index column identical for all 2026 tracked files). `git add --renormalize -n .`
+  (git 2.54) lists 2024 of the 2026 paths, changed or not, so it cannot list nothing; the real renormalize, run in the
+  throwaway clone, staged only `.gitattributes` and left the two E29 blobs as they are. The suite with the proposal
+  applied: 298 passed, 3 failed: `test_section_35` passes, the three
+  `%h` failures remain; with `core.abbrev=8` set in the clone, those three and `test_section_35` pass (4 passed). A fix
+  for `%h` (pinning its length, `--abbrev=8`, or comparing full hashes) is not made: report only. Claude Code's safety check blocked the removal of the clone, `F:\e13_eolclone\` (418 MB):
+  Dace's to delete; its logs are in `F:\e13_dryrun\eol_clone_logs\`.
+- **Memory and C: (2026-12-13/14):** twice C: fell to tens of MB (63 MB, then 185 MB) as the pagefile on C: grew to
+  about 6.3 GB under commit charge from other applications (a browser, Discord, a game); each time Claude stopped before
+  heavy work and Dace freed space or memory. Before a gate or a full suite: check C:'s free space and the commit charge.
+- **This entry** is committed alone through `gated_commit.py` and pushed after the ancestor check.
+- **Next action:** see the top summary.
+- **Scratch for Dace to delete:** `F:\e13_eolclone\` (the line-ending clone), `F:\e13_dryrun\` (the dry run's and the
+  clone's logs, snapshots and outputs), `F:\e11_s2_work\` (the
+  audit is closed; it holds the corrected input contract), `F:\e11_s1_work\`, `F:\e11_preflight\`,
+  `F:\pytest_tmp\pytest-of-Dace\`, `F:\pytest_tmp\rule6_dev1` to `rule6_dev3`, and the Downloads copies of
+  `E11_bundle_S1.zip` and `E11_bundle_S2.zip` (both archived in `F:\bundles_archive\`).
 
 ### E7 blind dry run on the real bundles (2026-10-26; no code change, no commit of outputs)
 
