@@ -10065,6 +10065,35 @@ def test_section_35_results_block_from_the_committed_output(tmp_path):
         c.FINDINGS = old
 
 
+def test_gitattributes_byte_exact_and_lf_files():
+    """.gitattributes (FINDINGS' process note of 2026-12-18, item (b)), as `git check-attr text eol` reads it: the files a
+    checker or test compares byte for byte keep their bytes whatever a clone's core.autocrlf. E29's two outputs
+    (bench/gn/check_s35.py hashes them; kaggle/e29_breakeven/** -text) and a sample E6 and E7 bundle file (kaggle/gn_*/**
+    -text) are -text; the notebooks test_gn compares byte for byte are text eol=lf. No line names bench/gn/e11.py's
+    output: e11.py fixes no committed location (--out is required). Each path is asserted to exist, so a renamed file
+    cannot make a check vacuous."""
+    import subprocess
+
+    repo = os.path.dirname(os.path.dirname(HERE))
+    byte_exact = ["kaggle/e29_breakeven/e29_breakeven.json", "kaggle/e29_breakeven/e29_breakeven.md",
+                  "kaggle/gn_e6/S1/gn6/gn5_env_S1.json", "kaggle/gn_e7/S1/gn7/gn5_env_S1.json"]
+    lf = ["kaggle/gn_e5s_preflight.ipynb", "kaggle/gn_e5_bench_S1.ipynb", "kaggle/gn_e5_bench_S2.ipynb",
+          "kaggle/gn_e5_bench_S3.ipynb"]
+    for p in byte_exact + lf:
+        assert os.path.isfile(os.path.join(repo, p)), p
+    out = subprocess.run(["git", "-C", repo, "check-attr", "text", "eol", "--", *byte_exact, *lf],
+                         capture_output=True, text=True, check=True).stdout
+    got = {}
+    for line in out.splitlines():
+        path, attr, value = line.rsplit(": ", 2)
+        got.setdefault(path, {})[attr] = value
+    assert set(got) == set(byte_exact + lf), sorted(got)
+    for p in byte_exact:
+        assert got[p] == {"text": "unset", "eol": "unspecified"}, (p, got[p])
+    for p in lf:
+        assert got[p] == {"text": "set", "eol": "lf"}, (p, got[p])
+
+
 def test_e11_scenes_processes_rows_and_names():
     """kaggle/e11_scenes.py (Amendment 23 b, f): three processes per scene (j = 0, process seed 0, OGC seeds 0, 1, 2),
     the rows c3dgs, ogc_gram, c3dgs_ft, ogc_gram_ft, ogc_gram_ft_g (E7's names and arms), keys j0_p0_o<v> and config

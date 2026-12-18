@@ -8,3 +8,6 @@ kaggle/gate.sh text eol=lf
 # local audit records (scripts, reports, run summaries): stored byte for byte (no EOL conversion), as they were written
 # on Windows (some LF, some CRLF), so every clone holds the files the audit produced (audits/*/README.md)
 audits/** -text
+# E29's break-even outputs (774b9f19): bench/gn/check_s35.py hashes their bytes, so they are stored and checked out
+# byte for byte (no EOL conversion), whatever a clone's core.autocrlf
+kaggle/e29_breakeven/** -text
