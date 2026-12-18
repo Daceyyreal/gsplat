@@ -285,6 +285,51 @@ before computing these (`cf26643f`); no run, no verdict.**
     unchanged: `dropped` at `gn_e7_scene.py:239`, `250` and `594`, `stopped_17i` at `596`; the session summary copies
     both from the meta, `gn_e7_scene.py:639`). No S1 or S2 meta holds them, and every S1 and S2 summary records both as
     null for every scene (S1's summary holds five scenes, S2's seven).
+- **2026-12-18, before its code: a correction to the note of 2026-12-13, item (g); the fresh-clone fixes (line endings,
+  short hashes).** FINDINGS lines below are those of `baaf465f`, each with a short quoted anchor; this note adds 45
+  lines after line 287, so above every line it names but item (g)'s (lines 283-287, "**(g) `dropped` and
+  `stopped_17i`.**"). Committed alone, before the `.gitattributes`, checker and test changes it declares. No value
+  changes.
+  - **(a) 2026-12-14, a correction to the note of 2026-12-13, item (g): when the runner's drop and stop writes reach the
+    saved meta.** Two of the four writes are saved at once: `gn_e7_scene.py:239` by `save()` at 240, and `:250` by
+    `save()` at 251. `:594` (`dropped`) and `:596` (`stopped_17i`) are saved only at `:613`, after the process's rows are
+    written (597-612). An exception there (in a row's record, its npz2ply record or its append, which in E11 refuses a
+    second row of a config, `gn_e11_scene.py:83`) skips that save, and nothing after it saves: E11's wrapper's `finally`
+    blocks (`gn_e11_scene.py:143-146`, `174-175`), `fork_job` (378-380) and `main`'s `finally` (273-276). The meta file,
+    and so the bundle, would then lack the key. The session summary would lack it too: it reads the saved meta file
+    (`summarize`, `gn_e7_scene.py:625-628`), not the job's in-memory meta, and copies both keys at 639. The attempt's
+    record, saved at 578 before the write, keeps its action. E11 is unaffected: no attempt in any S1 or S2 meta records
+    a drop or stop action (every one is `done`, saved at :578 before the writes), every process settled (S1's two
+    deferred ones in S2), and every S1 and S2 summary records both keys as null (consistent with the attempts, though
+    the summary reads the same saved file). No change to the runner or to `e11.py`.
+  - **(b) Fresh-clone fixes.** A fresh clone of the fork's `bench/gn-vq` at `94f9ac1e` with `core.autocrlf=true` (14,467
+    objects) failed 4 tests of the gate's suite (297 passed); this repository's own checkout passes them.
+    - **Line endings (`test_section_35`).** The clone checked out the two E29 outputs,
+      `kaggle/e29_breakeven/e29_breakeven.json` and `.md` (`774b9f19`), as CRLF, and `bench/gn/check_s35.py` hashes
+      their bytes (section 35's results block, line 6822, "Written by `check_s35.py`'s `render()` from
+      `kaggle/e29_breakeven/e29_breakeven.json`"). The fix: the line `kaggle/e29_breakeven/** -text` in
+      `.gitattributes`, so they are stored and checked out byte for byte whatever a clone's `core.autocrlf`; their
+      blobs do not change. No line is added for `bench/gn/e11.py`'s output: `e11.py` fixes no committed location
+      (`--out` is required, `e11.py:437`; its docstring, `e11.py:5`, and HANDOFF give only "a path outside the
+      bundles"); E11's bundles (`kaggle/gn_e11/`) are already under `kaggle/gn_*/** -text`. A test asserts the
+      attributes with `git check-attr text eol`: `-text` on the two E29 outputs and on a sample E6 and E7 bundle file;
+      `eol=lf` on `kaggle/gn_e5s_preflight.ipynb` and `kaggle/gn_e5_bench_S1.ipynb` to `S3`.
+    - **Short hashes (`test_section_29_scene_heterogeneity`, `test_section_30_scene_selection`,
+      `test_check_s30_scan_scope_frozen_to_e0_e4q`).** `check_s29.py:54` and `check_s30.py:70` read `git log`'s `%h`,
+      whose length is git's automatic one: 8 characters in this repository (upstream's history included), 7 in a
+      fresh clone of the fork (under git's 16,384-object threshold), against the 8-character hashes sections 29 and
+      30 print (line 6138, "Amendment 9 (`1ae0c05b`, 2026-09-22)"; line 6170, "**Amendment 9 b** (`1ae0c05b`,
+      2026-09-22;"). The fix: both read `%H` and keep its first 8 characters, whatever the automatic length or
+      `core.abbrev`. No stored value changes; check_s30's frozen scan scope (`E0_E4Q_DIRS`) is untouched. A test runs
+      both checkers with `core.abbrev` forced to 7 and to 12.
+    - **The other short hashes in the checkers and tests** (`bench/`, `kaggle/`, `paper/`, `tests/`; `%h`, `--short`,
+      `--abbrev`, `rev-parse --short`). `bench/gn/check_s26.py:484` (`declaration_commit()`) and `:1032`
+      (`bundle_commits()`) read `%h` with `--abbrev=8`, which already gives 8 characters under any `core.abbrev` but
+      lengthens a prefix that is ambiguous; their output is compared with stored hashes (section 26's sources, line
+      5273, "**The sources,** each with its ingest commit:", and its declaration, line 5421, "declared at `c95c369f`
+      before unblinding"), so they get the same fix, and the same test covers them. `kaggle/gated_commit.py:214`
+      (`rev-parse --short HEAD`, printed in its message only) and `kaggle/gate.sh:22` (`git status --short`, no hash)
+      compare nothing with a stored value: unchanged.
 
 ## Sources
 
