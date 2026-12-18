@@ -481,9 +481,9 @@ def post_hoc_strings(ph, sym, n):
 
 def declaration_commit():
     """The commit that introduced ``EXPLORATORY_LEFT_OUT``, from git's history (a commit cannot name itself)."""
-    h = subprocess.run(["git", "-C", REPO, "log", "--reverse", "--format=%h", "--abbrev=8", "-S", "EXPLORATORY_LEFT_OUT",
+    h = subprocess.run(["git", "-C", REPO, "log", "--reverse", "--format=%H", "-S", "EXPLORATORY_LEFT_OUT",
                         "--", "bench/gn/check_s26.py"], capture_output=True, text=True).stdout.split()
-    return h[0] if h else "(not committed)"
+    return h[0][:8] if h else "(not committed)"  # the first 8 characters, whatever git's abbreviation
 
 
 # ------------------------------------------------------------------------------ the images
@@ -1029,8 +1029,9 @@ def mechanics(rows, B, V):
 
 def bundle_commits(b):
     """Every commit touching a session's bundle folder, oldest first: its ingest commit, then any later one."""
-    return subprocess.run(["git", "-C", REPO, "log", "--reverse", "--format=%h", "--abbrev=8", "--", f"kaggle/gn_e7/{b}/gn7"],
-                          capture_output=True, text=True).stdout.split()
+    out = subprocess.run(["git", "-C", REPO, "log", "--reverse", "--format=%H", "--", f"kaggle/gn_e7/{b}/gn7"],
+                         capture_output=True, text=True).stdout.split()
+    return [h[:8] for h in out]  # the first 8 characters, whatever git's abbreviation
 
 
 def sources_bundles(root):

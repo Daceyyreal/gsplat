@@ -67,8 +67,11 @@ def git(*a):
 
 
 def first_commit(path, needle):
-    out = git("log", "--reverse", "--format=%h %ad", "--date=short", "-S", needle, "--", path)
-    return out.split("\n")[0].split() if out else None
+    out = git("log", "--reverse", "--format=%H %ad", "--date=short", "-S", needle, "--", path)
+    if not out:
+        return None
+    h, *rest = out.split("\n")[0].split()
+    return [h[:8], *rest]  # the hash's first 8 characters, whatever git's automatic length or core.abbrev
 
 
 def ratios(txt):

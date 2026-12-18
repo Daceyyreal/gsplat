@@ -3355,6 +3355,30 @@ def test_check_s30_scan_scope_frozen_to_e0_e4q(tmp_path):
     assert c.run()["fails"] == []
 
 
+def test_short_hashes_independent_of_git_abbreviation(monkeypatch):
+    """check_s29 and check_s30 (sections 29 and 30), and check_s26's declaration_commit() and bundle_commits() (section
+    26), read git's full hash and keep its first 8 characters (FINDINGS' process note of 2026-12-18, item (b)), so they
+    hold with core.abbrev forced to 7 (git's automatic length in a fresh clone of the fork, under 16,384 objects) and
+    to 12. The forced setting is checked to reach git (``%h`` comes out at that length), so the test is not vacuous."""
+    import check_s26
+    import check_s29
+    import check_s30
+
+    findings = open(check_s26.FINDINGS, encoding="utf-8").read()
+    for n in (7, 12):
+        monkeypatch.setenv("GIT_CONFIG_COUNT", "1")
+        monkeypatch.setenv("GIT_CONFIG_KEY_0", "core.abbrev")
+        monkeypatch.setenv("GIT_CONFIG_VALUE_0", str(n))
+        assert len(check_s29.git("log", "-1", "--format=%h", "1ae0c05b")) == n
+        assert check_s29.run()["fails"] == [], n
+        assert check_s30.run()["fails"] == [], n
+        assert check_s26.declaration_commit() == "c95c369f", n
+        for b in check_s26.bundles(check_s26.REAL_ROOT):
+            hs = check_s26.bundle_commits(b)
+            assert hs and all(len(h) == 8 for h in hs), (n, b, hs)
+            assert f"`kaggle/gn_e7/{b}/gn7/` (`{hs[0]}`)" in findings, (n, b)
+
+
 def test_section_31_indoor_outdoor():
     """check_s31 (FINDINGS section 31, post hoc, report only): the indoor and outdoor means are section 28's values
     averaged, every indoor P1 is above every outdoor P1 under both fits, every scene has a QUOTES.md label row agreeing
