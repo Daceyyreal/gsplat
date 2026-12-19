@@ -1,0 +1,1200 @@
+{
+ "note": "E11 (Amendment 23 e, f; notes 1-3): sensitivity only; no registered verdict, test of record, CLAIMS status or earlier FINDINGS section changes through it",
+ "scenes": {
+  "bonsai": {
+   "session": "S2",
+   "copies": [
+    "S1",
+    "S2"
+   ]
+  },
+  "counter": {
+   "session": "S2",
+   "copies": [
+    "S1",
+    "S2"
+   ]
+  },
+  "drjohnson": {
+   "session": "S2",
+   "copies": [
+    "S2"
+   ]
+  },
+  "kitchen": {
+   "session": "S2",
+   "copies": [
+    "S1",
+    "S2"
+   ]
+  },
+  "playroom": {
+   "session": "S2",
+   "copies": [
+    "S1",
+    "S2"
+   ]
+  },
+  "room": {
+   "session": "S2",
+   "copies": [
+    "S2"
+   ]
+  },
+  "truck": {
+   "session": "S2",
+   "copies": [
+    "S1",
+    "S2"
+   ]
+  }
+ },
+ "excluded": {},
+ "missing": {},
+ "mechanics_ok": true,
+ "mechanics": [],
+ "sigma": {
+  "ogc_gram": {
+   "n_s": 7,
+   "scenes": [
+    "bonsai",
+    "counter",
+    "kitchen",
+    "room",
+    "truck",
+    "drjohnson",
+    "playroom"
+   ],
+   "per_scene": {
+    "bonsai": 1.300015274227104e-05,
+    "counter": 1.2479974324779635e-05,
+    "kitchen": 0.0001574329167005467,
+    "room": 1.2389899720402911e-05,
+    "truck": 2.352285868312265e-07,
+    "drjohnson": 7.504240762042513e-07,
+    "playroom": 1.2449931875793364e-05
+   },
+   "df": 14,
+   "pooled": {
+    "sigma2": 2.9819789718118448e-05,
+    "sigma": 0.0054607499226863015,
+    "sigma2_ci90": [
+     1.762637680359617e-05,
+     6.353682495165259e-05
+    ],
+    "sigma_ci90": [
+     0.00419837787765658,
+     0.00797099899332904
+    ]
+   }
+  },
+  "ogc_gram_ft": {
+   "n_s": 7,
+   "scenes": [
+    "bonsai",
+    "counter",
+    "kitchen",
+    "room",
+    "truck",
+    "drjohnson",
+    "playroom"
+   ],
+   "per_scene": {
+    "bonsai": 0.002194173781949822,
+    "counter": 5.091225082179258e-05,
+    "kitchen": 0.0070746312777674285,
+    "room": 8.596913218581281e-05,
+    "truck": 0.00017072139974535125,
+    "drjohnson": 1.1307708585959796e-06,
+    "playroom": 3.87773823631618e-05
+   },
+   "df": 14,
+   "pooled": {
+    "sigma2": 0.001373759427955995,
+    "sigma": 0.03706426079063219,
+    "sigma2_ci90": [
+     0.0008120245495873659,
+     0.002927059953299693
+    ],
+    "sigma_ci90": [
+     0.0284960444551058,
+     0.05410231005511403
+    ]
+   }
+  },
+  "ogc_gram_ft_g": {
+   "n_s": 7,
+   "scenes": [
+    "bonsai",
+    "counter",
+    "kitchen",
+    "room",
+    "truck",
+    "drjohnson",
+    "playroom"
+   ],
+   "per_scene": {
+    "bonsai": 0.00059529861605118,
+    "counter": 1.7438274854048485e-06,
+    "kitchen": 0.0006123699564781703,
+    "room": 4.9961959404629883e-05,
+    "truck": 0.00013131941759425558,
+    "drjohnson": 0.000819836067689029,
+    "playroom": 8.328954039133233e-05
+   },
+   "df": 14,
+   "pooled": {
+    "sigma2": 0.0003276884835848574,
+    "sigma": 0.018102167924998858,
+    "sigma2_ci90": [
+     0.00019369555387428747,
+     0.0006982036431850893
+    ],
+    "sigma_ci90": [
+     0.013917455007086873,
+     0.026423543350298218
+    ]
+   }
+  }
+ },
+ "correlation_RG": {
+  "n_s": 7,
+  "scenes": [
+   "bonsai",
+   "counter",
+   "kitchen",
+   "room",
+   "truck",
+   "drjohnson",
+   "playroom"
+  ],
+  "per_scene_cov": {
+   "bonsai": -0.0006675000939066196,
+   "counter": -5.12167557679391e-06,
+   "kitchen": 0.001976051033849093,
+   "room": 2.2210733744154695e-05,
+   "truck": 0.00012178845588550757,
+   "drjohnson": -2.77692095897583e-05,
+   "playroom": 5.561486059100417e-05
+  },
+  "df": 14,
+  "rho": 0.314115051565148,
+  "rho_ci90": [
+   -0.14861505784487594,
+   0.6639991826874964
+  ],
+  "se_z": 0.2886751345948129,
+  "sigma2_R": 0.001373759427955995,
+  "sigma2_G": 0.0003276884835848574
+ },
+ "refit_term": {
+  "n_s": 7,
+  "scenes": [
+   "bonsai",
+   "counter",
+   "kitchen",
+   "room",
+   "truck",
+   "drjohnson",
+   "playroom"
+  ],
+  "per_scene": {
+   "bonsai": 0.004124472585814241,
+   "counter": 6.289942946078526e-05,
+   "kitchen": 0.0037348991665474116,
+   "room": 9.150962410213332e-05,
+   "truck": 5.8463905568591684e-05,
+   "drjohnson": 0.0008765052577271414,
+   "playroom": 1.083720157248579e-05
+  },
+  "df": 14,
+  "pooled": {
+   "sigma2": 0.0012799410243989702,
+   "sigma": 0.03577626342142189,
+   "sigma2_ci90": [
+    0.0007565688086904677,
+    0.0027271617132251045
+   ],
+   "sigma_ci90": [
+    0.027505795910870632,
+    0.05222223389730762
+   ]
+  },
+  "sigma_eq": 0.025297638470803654,
+  "sigma_eq_ci90": [
+   0.019449534810509834,
+   0.036926695717496204
+  ]
+ },
+ "readings": {
+  "registered": [
+   {
+    "decision": "E5 P1, criterion 3",
+    "se_form": "registered, SD_pool / sqrt(2n)",
+    "k": 1,
+    "sigma_star": 0.6655947755830132,
+    "measured": "sigma_U",
+    "mark": "",
+    "estimate": 0.0054607499226863015,
+    "upper90": 0.00797099899332904,
+    "at_estimate": "below sigma_O*",
+    "at_upper90": "below sigma_O*",
+    "disclose_underestimated_se": false
+   },
+   {
+    "decision": "E5 P1, criterion 3",
+    "se_form": "SD_pool / sqrt(n)",
+    "k": 1,
+    "sigma_star": 0.47056851628522156,
+    "measured": "sigma_U",
+    "mark": "",
+    "estimate": 0.0054607499226863015,
+    "upper90": 0.00797099899332904,
+    "at_estimate": "below sigma_O*",
+    "at_upper90": "below sigma_O*",
+    "disclose_underestimated_se": false
+   },
+   {
+    "decision": "E5 P2, criterion 3",
+    "se_form": "registered, SD_pool / sqrt(2n)",
+    "k": 2,
+    "sigma_star": 0.24791747664392327,
+    "measured": "sigma_U",
+    "mark": "partly: ogc_scalar is not run; its seed effect and correlation with ogc_gram's stay unmeasured",
+    "estimate": 0.0054607499226863015,
+    "upper90": 0.00797099899332904,
+    "at_estimate": "below sigma_O*",
+    "at_upper90": "below sigma_O*",
+    "disclose_underestimated_se": false
+   },
+   {
+    "decision": "E5 P2, criterion 3",
+    "se_form": "SD_pool / sqrt(n)",
+    "k": 2,
+    "sigma_star": 0.17530384811550825,
+    "measured": "sigma_U",
+    "mark": "partly: ogc_scalar is not run; its seed effect and correlation with ogc_gram's stay unmeasured",
+    "estimate": 0.0054607499226863015,
+    "upper90": 0.00797099899332904,
+    "at_estimate": "below sigma_O*",
+    "at_upper90": "below sigma_O*",
+    "disclose_underestimated_se": false
+   },
+   {
+    "decision": "E6 P_FT, criterion 3",
+    "se_form": "registered, SD_pool / sqrt(2n)",
+    "k": 1,
+    "sigma_star": 0.07252055720349493,
+    "measured": "sigma_R",
+    "mark": "",
+    "estimate": 0.03706426079063219,
+    "upper90": 0.05410231005511403,
+    "at_estimate": "below sigma_O*",
+    "at_upper90": "below sigma_O*",
+    "disclose_underestimated_se": false
+   },
+   {
+    "decision": "E6 P_FT, criterion 3",
+    "se_form": "SD_pool / sqrt(n)",
+    "k": 1,
+    "sigma_star": 0.045822181642786314,
+    "measured": "sigma_R",
+    "mark": "",
+    "estimate": 0.03706426079063219,
+    "upper90": 0.05410231005511403,
+    "at_estimate": "below sigma_O*",
+    "at_upper90": "not below",
+    "disclose_underestimated_se": false
+   },
+   {
+    "decision": "E6 leave-one-out, bonsai out, criterion 3",
+    "se_form": "registered, SD_pool / sqrt(2n)",
+    "k": 1,
+    "sigma_star": 0.058207847812066255,
+    "measured": "sigma_R",
+    "mark": "",
+    "estimate": 0.03706426079063219,
+    "upper90": 0.05410231005511403,
+    "at_estimate": "below sigma_O*",
+    "at_upper90": "below sigma_O*",
+    "disclose_underestimated_se": false
+   },
+   {
+    "decision": "E6 leave-one-out, bonsai out, criterion 3",
+    "se_form": "SD_pool / sqrt(n)",
+    "k": 1,
+    "sigma_star": 0.032897785574007396,
+    "measured": "sigma_R",
+    "mark": "",
+    "estimate": 0.03706426079063219,
+    "upper90": 0.05410231005511403,
+    "at_estimate": "not below",
+    "at_upper90": "not below",
+    "disclose_underestimated_se": true
+   },
+   {
+    "decision": "E6 leave-one-out, counter out, criterion 3",
+    "se_form": "registered, SD_pool / sqrt(2n)",
+    "k": 1,
+    "sigma_star": 0.048005105032760745,
+    "measured": "sigma_R",
+    "mark": "",
+    "estimate": 0.03706426079063219,
+    "upper90": 0.05410231005511403,
+    "at_estimate": "below sigma_O*",
+    "at_upper90": "not below",
+    "disclose_underestimated_se": false
+   },
+   {
+    "decision": "E6 leave-one-out, counter out, criterion 3",
+    "se_form": "SD_pool / sqrt(n)",
+    "k": 1,
+    "sigma_star": 0.027828216094168877,
+    "measured": "sigma_R",
+    "mark": "",
+    "estimate": 0.03706426079063219,
+    "upper90": 0.05410231005511403,
+    "at_estimate": "not below",
+    "at_upper90": "not below",
+    "disclose_underestimated_se": true
+   },
+   {
+    "decision": "E6 leave-one-out, kitchen out, criterion 3",
+    "se_form": "registered, SD_pool / sqrt(2n)",
+    "k": 1,
+    "sigma_star": 0.07654132088701932,
+    "measured": "sigma_R",
+    "mark": "",
+    "estimate": 0.03706426079063219,
+    "upper90": 0.05410231005511403,
+    "at_estimate": "below sigma_O*",
+    "at_upper90": "below sigma_O*",
+    "disclose_underestimated_se": false
+   },
+   {
+    "decision": "E6 leave-one-out, kitchen out, criterion 3",
+    "se_form": "SD_pool / sqrt(n)",
+    "k": 1,
+    "sigma_star": 0.049755179831903,
+    "measured": "sigma_R",
+    "mark": "",
+    "estimate": 0.03706426079063219,
+    "upper90": 0.05410231005511403,
+    "at_estimate": "below sigma_O*",
+    "at_upper90": "not below",
+    "disclose_underestimated_se": false
+   },
+   {
+    "decision": "E6 leave-one-out, room out, criterion 3",
+    "se_form": "registered, SD_pool / sqrt(2n)",
+    "k": 1,
+    "sigma_star": 0.0626774918076726,
+    "measured": "sigma_R",
+    "mark": "",
+    "estimate": 0.03706426079063219,
+    "upper90": 0.05410231005511403,
+    "at_estimate": "below sigma_O*",
+    "at_upper90": "below sigma_O*",
+    "disclose_underestimated_se": false
+   },
+   {
+    "decision": "E6 leave-one-out, room out, criterion 3",
+    "se_form": "SD_pool / sqrt(n)",
+    "k": 1,
+    "sigma_star": 0.038732620896072684,
+    "measured": "sigma_R",
+    "mark": "",
+    "estimate": 0.03706426079063219,
+    "upper90": 0.05410231005511403,
+    "at_estimate": "below sigma_O*",
+    "at_upper90": "not below",
+    "disclose_underestimated_se": false
+   },
+   {
+    "decision": "E6 leave-one-out, truck out, criterion 3",
+    "se_form": "registered, SD_pool / sqrt(2n)",
+    "k": 1,
+    "sigma_star": 0.07282877229811908,
+    "measured": "sigma_R",
+    "mark": "",
+    "estimate": 0.03706426079063219,
+    "upper90": 0.05410231005511403,
+    "at_estimate": "below sigma_O*",
+    "at_upper90": "below sigma_O*",
+    "disclose_underestimated_se": false
+   },
+   {
+    "decision": "E6 leave-one-out, truck out, criterion 3",
+    "se_form": "SD_pool / sqrt(n)",
+    "k": 1,
+    "sigma_star": 0.04509732023651729,
+    "measured": "sigma_R",
+    "mark": "",
+    "estimate": 0.03706426079063219,
+    "upper90": 0.05410231005511403,
+    "at_estimate": "below sigma_O*",
+    "at_upper90": "not below",
+    "disclose_underestimated_se": false
+   },
+   {
+    "decision": "E6 leave-one-out, drjohnson out, criterion 3",
+    "se_form": "registered, SD_pool / sqrt(2n)",
+    "k": 1,
+    "sigma_star": 0.0804261573537543,
+    "measured": "sigma_R",
+    "mark": "",
+    "estimate": 0.03706426079063219,
+    "upper90": 0.05410231005511403,
+    "at_estimate": "below sigma_O*",
+    "at_upper90": "below sigma_O*",
+    "disclose_underestimated_se": false
+   },
+   {
+    "decision": "E6 leave-one-out, drjohnson out, criterion 3",
+    "se_form": "SD_pool / sqrt(n)",
+    "k": 1,
+    "sigma_star": 0.05164210391097404,
+    "measured": "sigma_R",
+    "mark": "",
+    "estimate": 0.03706426079063219,
+    "upper90": 0.05410231005511403,
+    "at_estimate": "below sigma_O*",
+    "at_upper90": "not below",
+    "disclose_underestimated_se": false
+   },
+   {
+    "decision": "E6 leave-one-out, playroom out, criterion 3",
+    "se_form": "registered, SD_pool / sqrt(2n)",
+    "k": 1,
+    "sigma_star": 0.0627751685314282,
+    "measured": "sigma_R",
+    "mark": "",
+    "estimate": 0.03706426079063219,
+    "upper90": 0.05410231005511403,
+    "at_estimate": "below sigma_O*",
+    "at_upper90": "below sigma_O*",
+    "disclose_underestimated_se": false
+   },
+   {
+    "decision": "E6 leave-one-out, playroom out, criterion 3",
+    "se_form": "SD_pool / sqrt(n)",
+    "k": 1,
+    "sigma_star": 0.03679206651544624,
+    "measured": "sigma_R",
+    "mark": "",
+    "estimate": 0.03706426079063219,
+    "upper90": 0.05410231005511403,
+    "at_estimate": "not below",
+    "at_upper90": "not below",
+    "disclose_underestimated_se": true
+   },
+   {
+    "decision": "E7 tests of record (outcomes)",
+    "se_form": "registered, SD_pool / sqrt(n)",
+    "k": 2,
+    "sigma_star": 0.0440265199350971,
+    "measured": "sigma_eq",
+    "mark": "Delta_refit's term measured, Delta_cb's not",
+    "estimate": 0.025297638470803654,
+    "upper90": 0.036926695717496204,
+    "at_estimate": "below sigma_O*",
+    "at_upper90": "below sigma_O*",
+    "disclose_underestimated_se": false
+   },
+   {
+    "decision": "E7 robustness reading (outcomes)",
+    "se_form": "registered, sqrt(2) x SD_BD / sqrt(n)",
+    "k": 2,
+    "sigma_star": 0.04225640699433933,
+    "measured": "sigma_eq",
+    "mark": "Delta_refit's term measured, Delta_cb's not",
+    "estimate": 0.025297638470803654,
+    "upper90": 0.036926695717496204,
+    "at_estimate": "below sigma_O*",
+    "at_upper90": "below sigma_O*",
+    "disclose_underestimated_se": false
+   },
+   {
+    "decision": "E7 exploratory sensitivity (outcomes)",
+    "se_form": "SD_pool without drjohnson / sqrt(n), df 6",
+    "k": 2,
+    "sigma_star": 0.04158919285393514,
+    "measured": "sigma_eq",
+    "mark": "Delta_refit's term measured, Delta_cb's not",
+    "estimate": 0.025297638470803654,
+    "upper90": 0.036926695717496204,
+    "at_estimate": "below sigma_O*",
+    "at_upper90": "below sigma_O*",
+    "disclose_underestimated_se": false
+   },
+   {
+    "decision": "E7 replicate reading (outcomes)",
+    "se_form": "replicate SD / sqrt(n), df n - 1",
+    "k": 2,
+    "sigma_star": 0.0404699045707666,
+    "measured": "sigma_eq",
+    "mark": "Delta_refit's term measured, Delta_cb's not",
+    "estimate": 0.025297638470803654,
+    "upper90": 0.036926695717496204,
+    "at_estimate": "below sigma_O*",
+    "at_upper90": "below sigma_O*",
+    "disclose_underestimated_se": false
+   }
+  ],
+  "secondary": [
+   {
+    "decision": "E5 P1, criterion 3",
+    "se_form": "registered, SD_pool / sqrt(2n)",
+    "k": 1,
+    "sigma_star": 0.6655947755830132,
+    "measured": "sigma'_U",
+    "mark": "",
+    "label": "secondary (note 1 f.2): decides nothing",
+    "assumption": "an OGC row carries the same GPU noise as its C3DGS row (note 1 f.2)",
+    "estimate": 0.004878845900119919,
+    "reading": "below sigma_O*"
+   },
+   {
+    "decision": "E5 P1, criterion 3",
+    "se_form": "SD_pool / sqrt(n)",
+    "k": 1,
+    "sigma_star": 0.47056851628522156,
+    "measured": "sigma'_U",
+    "mark": "",
+    "label": "secondary (note 1 f.2): decides nothing",
+    "assumption": "an OGC row carries the same GPU noise as its C3DGS row (note 1 f.2)",
+    "estimate": 0.004878845900119919,
+    "reading": "below sigma_O*"
+   },
+   {
+    "decision": "E5 P2, criterion 3",
+    "se_form": "registered, SD_pool / sqrt(2n)",
+    "k": 2,
+    "sigma_star": 0.24791747664392327,
+    "measured": "sigma'_U",
+    "mark": "partly: ogc_scalar is not run; its seed effect and correlation with ogc_gram's stay unmeasured",
+    "label": "secondary (note 1 f.2): decides nothing",
+    "assumption": "an OGC row carries the same GPU noise as its C3DGS row (note 1 f.2)",
+    "estimate": 0.004878845900119919,
+    "reading": "below sigma_O*"
+   },
+   {
+    "decision": "E5 P2, criterion 3",
+    "se_form": "SD_pool / sqrt(n)",
+    "k": 2,
+    "sigma_star": 0.17530384811550825,
+    "measured": "sigma'_U",
+    "mark": "partly: ogc_scalar is not run; its seed effect and correlation with ogc_gram's stay unmeasured",
+    "label": "secondary (note 1 f.2): decides nothing",
+    "assumption": "an OGC row carries the same GPU noise as its C3DGS row (note 1 f.2)",
+    "estimate": 0.004878845900119919,
+    "reading": "below sigma_O*"
+   },
+   {
+    "decision": "E6 P_FT, criterion 3",
+    "se_form": "registered, SD_pool / sqrt(2n)",
+    "k": 1,
+    "sigma_star": 0.07252055720349493,
+    "measured": "sigma'_R",
+    "mark": "",
+    "label": "secondary (note 1 f.2): decides nothing",
+    "assumption": "an OGC row carries the same GPU noise as its C3DGS row (note 1 f.2)",
+    "estimate": 0.028338067156709213,
+    "reading": "below sigma_O*"
+   },
+   {
+    "decision": "E6 P_FT, criterion 3",
+    "se_form": "SD_pool / sqrt(n)",
+    "k": 1,
+    "sigma_star": 0.045822181642786314,
+    "measured": "sigma'_R",
+    "mark": "",
+    "label": "secondary (note 1 f.2): decides nothing",
+    "assumption": "an OGC row carries the same GPU noise as its C3DGS row (note 1 f.2)",
+    "estimate": 0.028338067156709213,
+    "reading": "below sigma_O*"
+   },
+   {
+    "decision": "E6 leave-one-out, bonsai out, criterion 3",
+    "se_form": "registered, SD_pool / sqrt(2n)",
+    "k": 1,
+    "sigma_star": 0.058207847812066255,
+    "measured": "sigma'_R",
+    "mark": "",
+    "label": "secondary (note 1 f.2): decides nothing",
+    "assumption": "an OGC row carries the same GPU noise as its C3DGS row (note 1 f.2)",
+    "estimate": 0.028338067156709213,
+    "reading": "below sigma_O*"
+   },
+   {
+    "decision": "E6 leave-one-out, bonsai out, criterion 3",
+    "se_form": "SD_pool / sqrt(n)",
+    "k": 1,
+    "sigma_star": 0.032897785574007396,
+    "measured": "sigma'_R",
+    "mark": "",
+    "label": "secondary (note 1 f.2): decides nothing",
+    "assumption": "an OGC row carries the same GPU noise as its C3DGS row (note 1 f.2)",
+    "estimate": 0.028338067156709213,
+    "reading": "below sigma_O*"
+   },
+   {
+    "decision": "E6 leave-one-out, counter out, criterion 3",
+    "se_form": "registered, SD_pool / sqrt(2n)",
+    "k": 1,
+    "sigma_star": 0.048005105032760745,
+    "measured": "sigma'_R",
+    "mark": "",
+    "label": "secondary (note 1 f.2): decides nothing",
+    "assumption": "an OGC row carries the same GPU noise as its C3DGS row (note 1 f.2)",
+    "estimate": 0.028338067156709213,
+    "reading": "below sigma_O*"
+   },
+   {
+    "decision": "E6 leave-one-out, counter out, criterion 3",
+    "se_form": "SD_pool / sqrt(n)",
+    "k": 1,
+    "sigma_star": 0.027828216094168877,
+    "measured": "sigma'_R",
+    "mark": "",
+    "label": "secondary (note 1 f.2): decides nothing",
+    "assumption": "an OGC row carries the same GPU noise as its C3DGS row (note 1 f.2)",
+    "estimate": 0.028338067156709213,
+    "reading": "not below"
+   },
+   {
+    "decision": "E6 leave-one-out, kitchen out, criterion 3",
+    "se_form": "registered, SD_pool / sqrt(2n)",
+    "k": 1,
+    "sigma_star": 0.07654132088701932,
+    "measured": "sigma'_R",
+    "mark": "",
+    "label": "secondary (note 1 f.2): decides nothing",
+    "assumption": "an OGC row carries the same GPU noise as its C3DGS row (note 1 f.2)",
+    "estimate": 0.028338067156709213,
+    "reading": "below sigma_O*"
+   },
+   {
+    "decision": "E6 leave-one-out, kitchen out, criterion 3",
+    "se_form": "SD_pool / sqrt(n)",
+    "k": 1,
+    "sigma_star": 0.049755179831903,
+    "measured": "sigma'_R",
+    "mark": "",
+    "label": "secondary (note 1 f.2): decides nothing",
+    "assumption": "an OGC row carries the same GPU noise as its C3DGS row (note 1 f.2)",
+    "estimate": 0.028338067156709213,
+    "reading": "below sigma_O*"
+   },
+   {
+    "decision": "E6 leave-one-out, room out, criterion 3",
+    "se_form": "registered, SD_pool / sqrt(2n)",
+    "k": 1,
+    "sigma_star": 0.0626774918076726,
+    "measured": "sigma'_R",
+    "mark": "",
+    "label": "secondary (note 1 f.2): decides nothing",
+    "assumption": "an OGC row carries the same GPU noise as its C3DGS row (note 1 f.2)",
+    "estimate": 0.028338067156709213,
+    "reading": "below sigma_O*"
+   },
+   {
+    "decision": "E6 leave-one-out, room out, criterion 3",
+    "se_form": "SD_pool / sqrt(n)",
+    "k": 1,
+    "sigma_star": 0.038732620896072684,
+    "measured": "sigma'_R",
+    "mark": "",
+    "label": "secondary (note 1 f.2): decides nothing",
+    "assumption": "an OGC row carries the same GPU noise as its C3DGS row (note 1 f.2)",
+    "estimate": 0.028338067156709213,
+    "reading": "below sigma_O*"
+   },
+   {
+    "decision": "E6 leave-one-out, truck out, criterion 3",
+    "se_form": "registered, SD_pool / sqrt(2n)",
+    "k": 1,
+    "sigma_star": 0.07282877229811908,
+    "measured": "sigma'_R",
+    "mark": "",
+    "label": "secondary (note 1 f.2): decides nothing",
+    "assumption": "an OGC row carries the same GPU noise as its C3DGS row (note 1 f.2)",
+    "estimate": 0.028338067156709213,
+    "reading": "below sigma_O*"
+   },
+   {
+    "decision": "E6 leave-one-out, truck out, criterion 3",
+    "se_form": "SD_pool / sqrt(n)",
+    "k": 1,
+    "sigma_star": 0.04509732023651729,
+    "measured": "sigma'_R",
+    "mark": "",
+    "label": "secondary (note 1 f.2): decides nothing",
+    "assumption": "an OGC row carries the same GPU noise as its C3DGS row (note 1 f.2)",
+    "estimate": 0.028338067156709213,
+    "reading": "below sigma_O*"
+   },
+   {
+    "decision": "E6 leave-one-out, drjohnson out, criterion 3",
+    "se_form": "registered, SD_pool / sqrt(2n)",
+    "k": 1,
+    "sigma_star": 0.0804261573537543,
+    "measured": "sigma'_R",
+    "mark": "",
+    "label": "secondary (note 1 f.2): decides nothing",
+    "assumption": "an OGC row carries the same GPU noise as its C3DGS row (note 1 f.2)",
+    "estimate": 0.028338067156709213,
+    "reading": "below sigma_O*"
+   },
+   {
+    "decision": "E6 leave-one-out, drjohnson out, criterion 3",
+    "se_form": "SD_pool / sqrt(n)",
+    "k": 1,
+    "sigma_star": 0.05164210391097404,
+    "measured": "sigma'_R",
+    "mark": "",
+    "label": "secondary (note 1 f.2): decides nothing",
+    "assumption": "an OGC row carries the same GPU noise as its C3DGS row (note 1 f.2)",
+    "estimate": 0.028338067156709213,
+    "reading": "below sigma_O*"
+   },
+   {
+    "decision": "E6 leave-one-out, playroom out, criterion 3",
+    "se_form": "registered, SD_pool / sqrt(2n)",
+    "k": 1,
+    "sigma_star": 0.0627751685314282,
+    "measured": "sigma'_R",
+    "mark": "",
+    "label": "secondary (note 1 f.2): decides nothing",
+    "assumption": "an OGC row carries the same GPU noise as its C3DGS row (note 1 f.2)",
+    "estimate": 0.028338067156709213,
+    "reading": "below sigma_O*"
+   },
+   {
+    "decision": "E6 leave-one-out, playroom out, criterion 3",
+    "se_form": "SD_pool / sqrt(n)",
+    "k": 1,
+    "sigma_star": 0.03679206651544624,
+    "measured": "sigma'_R",
+    "mark": "",
+    "label": "secondary (note 1 f.2): decides nothing",
+    "assumption": "an OGC row carries the same GPU noise as its C3DGS row (note 1 f.2)",
+    "estimate": 0.028338067156709213,
+    "reading": "below sigma_O*"
+   }
+  ]
+ },
+ "c3dgs_spread": {
+  "c3dgs": {
+   "n_s": 7,
+   "scenes": [
+    "bonsai",
+    "counter",
+    "kitchen",
+    "room",
+    "truck",
+    "drjohnson",
+    "playroom"
+   ],
+   "per_scene": {
+    "bonsai": 6.849232915155598e-06,
+    "counter": 1.136580679117424e-06,
+    "kitchen": 2.3717198632370385e-05,
+    "room": 6.154701471927782e-06,
+    "truck": 5.677019743188794e-09,
+    "drjohnson": 2.620521800415406e-07,
+    "playroom": 3.9911239086545715e-06
+   },
+   "df": 14,
+   "pooled": {
+    "sigma2": 6.016652401001498e-06,
+    "sigma": 0.00245288654466559,
+    "sigma2_ci90": [
+     3.5564228761773314e-06,
+     1.281964071547763e-05
+    ],
+    "sigma_ci90": [
+     0.0018858480522505865,
+     0.0035804525852855015
+    ]
+   },
+   "what": "same-session, same-lane rerun noise only: a scene's three processes ran one after another in one lane, on one GPU, in one session and image (note 1 f.1)"
+  },
+  "c3dgs_ft": {
+   "n_s": 7,
+   "scenes": [
+    "bonsai",
+    "counter",
+    "kitchen",
+    "room",
+    "truck",
+    "drjohnson",
+    "playroom"
+   ],
+   "per_scene": {
+    "bonsai": 0.0010939957297887845,
+    "counter": 2.202625636759787e-06,
+    "kitchen": 0.0020043248173974024,
+    "room": 0.0003073009895437107,
+    "truck": 0.00010775652865054515,
+    "drjohnson": 0.0003030908102105388,
+    "playroom": 0.00017632214321709408
+   },
+   "df": 14,
+   "pooled": {
+    "sigma2": 0.0005707133777778337,
+    "sigma": 0.023889608154547735,
+    "sigma2_ci90": [
+     0.0003373467465282972,
+     0.0012160151471290988
+    ],
+    "sigma_ci90": [
+     0.018367001566077606,
+     0.03487140873450768
+    ]
+   },
+   "what": "same-session, same-lane rerun noise only: a scene's three processes ran one after another in one lane, on one GPU, in one session and image (note 1 f.1)"
+  }
+ },
+ "secondary_sigma_O": {
+  "ogc_gram": {
+   "row": "ogc_gram",
+   "c3dgs_row": "c3dgs",
+   "n_s": 7,
+   "scenes": [
+    "bonsai",
+    "counter",
+    "kitchen",
+    "room",
+    "truck",
+    "drjohnson",
+    "playroom"
+   ],
+   "per_scene": {
+    "bonsai": {
+     "V_r": 1.300015274227104e-05,
+     "V_c": 6.849232915155598e-06
+    },
+    "counter": {
+     "V_r": 1.2479974324779635e-05,
+     "V_c": 1.136580679117424e-06
+    },
+    "kitchen": {
+     "V_r": 0.0001574329167005467,
+     "V_c": 2.3717198632370385e-05
+    },
+    "room": {
+     "V_r": 1.2389899720402911e-05,
+     "V_c": 6.154701471927782e-06
+    },
+    "truck": {
+     "V_r": 2.352285868312265e-07,
+     "V_c": 5.677019743188794e-09
+    },
+    "drjohnson": {
+     "V_r": 7.504240762042513e-07,
+     "V_c": 2.620521800415406e-07
+    },
+    "playroom": {
+     "V_r": 1.2449931875793364e-05,
+     "V_c": 3.9911239086545715e-06
+    }
+   },
+   "assumption": "an OGC row carries the same GPU noise as its C3DGS row (note 1 f.2)",
+   "sigma2_r": 2.9819789718118448e-05,
+   "sigma2_c": 6.016652401001498e-06,
+   "floored": false,
+   "sigma_prime": 0.004878845900119919
+  },
+  "ogc_gram_ft": {
+   "row": "ogc_gram_ft",
+   "c3dgs_row": "c3dgs_ft",
+   "n_s": 7,
+   "scenes": [
+    "bonsai",
+    "counter",
+    "kitchen",
+    "room",
+    "truck",
+    "drjohnson",
+    "playroom"
+   ],
+   "per_scene": {
+    "bonsai": {
+     "V_r": 0.002194173781949822,
+     "V_c": 0.0010939957297887845
+    },
+    "counter": {
+     "V_r": 5.091225082179258e-05,
+     "V_c": 2.202625636759787e-06
+    },
+    "kitchen": {
+     "V_r": 0.0070746312777674285,
+     "V_c": 0.0020043248173974024
+    },
+    "room": {
+     "V_r": 8.596913218581281e-05,
+     "V_c": 0.0003073009895437107
+    },
+    "truck": {
+     "V_r": 0.00017072139974535125,
+     "V_c": 0.00010775652865054515
+    },
+    "drjohnson": {
+     "V_r": 1.1307708585959796e-06,
+     "V_c": 0.0003030908102105388
+    },
+    "playroom": {
+     "V_r": 3.87773823631618e-05,
+     "V_c": 0.00017632214321709408
+    }
+   },
+   "assumption": "an OGC row carries the same GPU noise as its C3DGS row (note 1 f.2)",
+   "sigma2_r": 0.001373759427955995,
+   "sigma2_c": 0.0005707133777778337,
+   "floored": false,
+   "sigma_prime": 0.028338067156709213
+  },
+  "ogc_gram_ft_g": {
+   "row": "ogc_gram_ft_g",
+   "c3dgs_row": "c3dgs_ft",
+   "n_s": 7,
+   "scenes": [
+    "bonsai",
+    "counter",
+    "kitchen",
+    "room",
+    "truck",
+    "drjohnson",
+    "playroom"
+   ],
+   "per_scene": {
+    "bonsai": {
+     "V_r": 0.00059529861605118,
+     "V_c": 0.0010939957297887845
+    },
+    "counter": {
+     "V_r": 1.7438274854048485e-06,
+     "V_c": 2.202625636759787e-06
+    },
+    "kitchen": {
+     "V_r": 0.0006123699564781703,
+     "V_c": 0.0020043248173974024
+    },
+    "room": {
+     "V_r": 4.9961959404629883e-05,
+     "V_c": 0.0003073009895437107
+    },
+    "truck": {
+     "V_r": 0.00013131941759425558,
+     "V_c": 0.00010775652865054515
+    },
+    "drjohnson": {
+     "V_r": 0.000819836067689029,
+     "V_c": 0.0003030908102105388
+    },
+    "playroom": {
+     "V_r": 8.328954039133233e-05,
+     "V_c": 0.00017632214321709408
+    }
+   },
+   "assumption": "an OGC row carries the same GPU noise as its C3DGS row (note 1 f.2)",
+   "sigma2_r": 0.0003276884835848574,
+   "sigma2_c": 0.0005707133777778337,
+   "floored": true,
+   "sigma_prime": 0.0
+  }
+ },
+ "descriptive_vs_e6_e7": {
+  "bonsai": {
+   "ogc_gram": {
+    "e11_o0": 30.900423720076276,
+    "minus_e6": -0.0018064653551270737,
+    "minus_e7": 0.004254006050725678
+   },
+   "ogc_gram_ft": {
+    "e11_o0": 31.245647172670107,
+    "minus_e6": -0.07913713197450178,
+    "minus_e7": -0.086273193359375
+   },
+   "ogc_gram_ft_g": {
+    "e11_o0": 31.30879170185811,
+    "minus_e6": null,
+    "minus_e7": -0.014185312631965985
+   },
+   "c3dgs": {
+    "e11_o0": 30.24450410378946,
+    "minus_e6": -0.0019014203870604263,
+    "minus_e7": 0.004021309517526106
+   },
+   "c3dgs_ft": {
+    "e11_o0": 31.154080519805085,
+    "minus_e6": -0.09161938847721984,
+    "minus_e7": -0.08386766588365546
+   }
+  },
+  "counter": {
+   "ogc_gram": {
+    "e11_o0": 28.341724586486816,
+    "minus_e6": 0.0005935668945298289,
+    "minus_e7": 0.0015541076660134934
+   },
+   "ogc_gram_ft": {
+    "e11_o0": 28.73435090382894,
+    "minus_e6": -0.011847877502439985,
+    "minus_e7": -0.009238243103027344
+   },
+   "ogc_gram_ft_g": {
+    "e11_o0": 28.733917045593262,
+    "minus_e6": null,
+    "minus_e7": -0.0031695048014306337
+   },
+   "c3dgs": {
+    "e11_o0": 27.89951057434082,
+    "minus_e6": -0.00042527516682966393,
+    "minus_e7": -0.00015093485514228178
+   },
+   "c3dgs_ft": {
+    "e11_o0": 28.65292879740397,
+    "minus_e6": 0.018798637390133877,
+    "minus_e7": -0.006652069091799717
+   }
+  },
+  "kitchen": {
+   "ogc_gram": {
+    "e11_o0": 29.406950024196078,
+    "minus_e6": 0.009527751377650162,
+    "minus_e7": 0.009049170357837255
+   },
+   "ogc_gram_ft": {
+    "e11_o0": 30.093836866106304,
+    "minus_e6": 0.05838429587227978,
+    "minus_e7": 0.04759284428187627
+   },
+   "ogc_gram_ft_g": {
+    "e11_o0": 30.047277368818012,
+    "minus_e6": null,
+    "minus_e7": 0.021383585248674564
+   },
+   "c3dgs": {
+    "e11_o0": 28.789913177490234,
+    "minus_e6": 0.009620911734444348,
+    "minus_e7": 0.001975849696567167
+   },
+   "c3dgs_ft": {
+    "e11_o0": 29.958460371834892,
+    "minus_e6": 0.006975664411275062,
+    "minus_e7": -0.015172277178081117
+   }
+  },
+  "room": {
+   "ogc_gram": {
+    "e11_o0": 30.809786576491135,
+    "minus_e6": -0.0009240370530356756,
+    "minus_e7": 0.004015849186821185
+   },
+   "ogc_gram_ft": {
+    "e11_o0": 31.2271365630321,
+    "minus_e6": 0.003295556092872687,
+    "minus_e7": 0.000708017593773036
+   },
+   "ogc_gram_ft_g": {
+    "e11_o0": 31.237909463735726,
+    "minus_e6": null,
+    "minus_e7": -0.010107040405273438
+   },
+   "c3dgs": {
+    "e11_o0": 30.271005337054913,
+    "minus_e6": 0.0016203660231361994,
+    "minus_e7": 0.00413161057692335
+   },
+   "c3dgs_ft": {
+    "e11_o0": 31.16205728971041,
+    "minus_e6": 0.007721778674003588,
+    "minus_e7": 0.0014868516188393244
+   }
+  },
+  "truck": {
+   "ogc_gram": {
+    "e11_o0": 24.77287930250168,
+    "minus_e6": 0.00025218725204467773,
+    "minus_e7": 0.0021045804023742676
+   },
+   "ogc_gram_ft": {
+    "e11_o0": 24.853663563728333,
+    "minus_e6": -0.0063217878341674805,
+    "minus_e7": -0.019896507263183594
+   },
+   "ogc_gram_ft_g": {
+    "e11_o0": 24.85367637872696,
+    "minus_e6": null,
+    "minus_e7": -0.015325605869293213
+   },
+   "c3dgs": {
+    "e11_o0": 24.531664192676544,
+    "minus_e6": -7.647275924682617e-05,
+    "minus_e7": 0.002138078212738037
+   },
+   "c3dgs_ft": {
+    "e11_o0": 24.828863859176636,
+    "minus_e6": 0.0010772347450256348,
+    "minus_e7": 0.000484466552734375
+   }
+  },
+  "drjohnson": {
+   "ogc_gram": {
+    "e11_o0": 28.58877234025435,
+    "minus_e6": 0.004435221354167851,
+    "minus_e7": 0.00063323974609375
+   },
+   "ogc_gram_ft": {
+    "e11_o0": 28.908629966504645,
+    "minus_e6": 0.001533450502336109,
+    "minus_e7": -0.015458482684511665
+   },
+   "ogc_gram_ft_g": {
+    "e11_o0": 28.909379265525125,
+    "minus_e6": null,
+    "minus_e7": -0.014511570785984418
+   },
+   "c3dgs": {
+    "e11_o0": 28.151959159157492,
+    "minus_e6": 0.0029567949699611518,
+    "minus_e7": -0.0017551653312928295
+   },
+   "c3dgs_ft": {
+    "e11_o0": 28.877903735998906,
+    "minus_e6": -0.005277864860765646,
+    "minus_e7": -0.02706105781323842
+   }
+  },
+  "playroom": {
+   "ogc_gram": {
+    "e11_o0": 29.824040840412007,
+    "minus_e6": -0.001340471465013593,
+    "minus_e7": 0.00108804373905258
+   },
+   "ogc_gram_ft": {
+    "e11_o0": 30.050910555083178,
+    "minus_e6": 0.033538423735521405,
+    "minus_e7": -0.011652716274916486
+   },
+   "ogc_gram_ft_g": {
+    "e11_o0": 30.016904436308764,
+    "minus_e6": null,
+    "minus_e7": -0.0029822382433657424
+   },
+   "c3dgs": {
+    "e11_o0": 29.13873501481681,
+    "minus_e6": 0.0004322446625799614,
+    "minus_e7": 0.0032003994645748435
+   },
+   "c3dgs_ft": {
+    "e11_o0": 29.960586087457067,
+    "minus_e6": 0.02377812615756625,
+    "minus_e7": 0.011680997651200897
+   }
+  }
+ },
+ "not_estimated": "GPU nondeterminism of OGC's rows on its own (no repeat control; 23 e 7)"
+}
