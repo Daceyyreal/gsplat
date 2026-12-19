@@ -10093,9 +10093,10 @@ def test_gitattributes_byte_exact_and_lf_files():
     """.gitattributes (FINDINGS' process note of 2026-12-18, item (b)), as `git check-attr text eol` reads it: the files a
     checker or test compares byte for byte keep their bytes whatever a clone's core.autocrlf. E29's two outputs
     (bench/gn/check_s35.py hashes them; kaggle/e29_breakeven/** -text) and a sample E6 and E7 bundle file (kaggle/gn_*/**
-    -text) are -text; the notebooks test_gn compares byte for byte are text eol=lf. No line names bench/gn/e11.py's
-    output: e11.py fixes no committed location (--out is required). Each path is asserted to exist, so a renamed file
-    cannot make a check vacuous."""
+    -text) are -text; the notebooks test_gn compares byte for byte are text eol=lf. Each of these paths is asserted to
+    exist, so a renamed file cannot make a check vacuous. E11's analysis output (bench/gn/e11.py --out;
+    kaggle/e11_analysis/** -text, FINDINGS' process note of 2026-12-19, item (c)) is -text too: its two files are checked
+    by path, existing or not, as the line was committed before the run that writes them."""
     import subprocess
 
     repo = os.path.dirname(os.path.dirname(HERE))
@@ -10103,16 +10104,17 @@ def test_gitattributes_byte_exact_and_lf_files():
                   "kaggle/gn_e6/S1/gn6/gn5_env_S1.json", "kaggle/gn_e7/S1/gn7/gn5_env_S1.json"]
     lf = ["kaggle/gn_e5s_preflight.ipynb", "kaggle/gn_e5_bench_S1.ipynb", "kaggle/gn_e5_bench_S2.ipynb",
           "kaggle/gn_e5_bench_S3.ipynb"]
+    e11 = ["kaggle/e11_analysis/e11_analysis.json", "kaggle/e11_analysis/e11_run.log"]
     for p in byte_exact + lf:
         assert os.path.isfile(os.path.join(repo, p)), p
-    out = subprocess.run(["git", "-C", repo, "check-attr", "text", "eol", "--", *byte_exact, *lf],
+    out = subprocess.run(["git", "-C", repo, "check-attr", "text", "eol", "--", *byte_exact, *lf, *e11],
                          capture_output=True, text=True, check=True).stdout
     got = {}
     for line in out.splitlines():
         path, attr, value = line.rsplit(": ", 2)
         got.setdefault(path, {})[attr] = value
-    assert set(got) == set(byte_exact + lf), sorted(got)
-    for p in byte_exact:
+    assert set(got) == set(byte_exact + lf + e11), sorted(got)
+    for p in byte_exact + e11:
         assert got[p] == {"text": "unset", "eol": "unspecified"}, (p, got[p])
     for p in lf:
         assert got[p] == {"text": "set", "eol": "lf"}, (p, got[p])

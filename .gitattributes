@@ -11,3 +11,6 @@ audits/** -text
 # E29's break-even outputs (774b9f19): bench/gn/check_s35.py hashes their bytes, so they are stored and checked out
 # byte for byte (no EOL conversion), whatever a clone's core.autocrlf
 kaggle/e29_breakeven/** -text
+# E11's analysis output (bench/gn/e11.py --out): stored and checked out byte for byte (no EOL conversion), so a
+# section-36 checker can hash it whatever a clone's core.autocrlf
+kaggle/e11_analysis/** -text
