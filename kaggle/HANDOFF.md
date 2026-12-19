@@ -184,10 +184,13 @@ clone with `core.autocrlf=true` fails `check_s35` on the two E29 outputs, and `k
 committed) fixes it; any fresh clone of the fork also fails three tests, `check_s29`'s and `check_s30`'s `%h` being 7
 characters there against their 8-character hashes (report only); then the
 wrap-up ("Save order and line endings ...").
-**Next action: Dace's decisions on the draft correction note to the 2026-12-13 note's item (g), on the `.gitattributes`
-proposal and on `check_s29`'s and `check_s30`'s `%h` length; Dace's go for `bench/gn/e11.py` on the ingested bundles
-(S1 + S2; no S3 needed), then FINDINGS section 36's write-up with its own checker (23 e). No `e11.py` on real data before
-the go. Open: E9 items 1-3.**
+**The item (g) correction, E29's line endings, the short hashes (2026-12-18/19):** FINDINGS' dated note, alone
+(`97f4b885`); `.gitattributes`' E29 line and its test (`64dd76fb`); `%H` cut to 8 characters in check_s29, check_s30 and
+check_s26, with a core.abbrev 7 / 12 test (`0a9bd70f`); a fresh `--no-local` clone with `core.autocrlf=true` and
+`core.abbrev=7` passes the whole suite (303 passed, 0 failed); pushed `baaf465f..0a9bd70f` ("The item (g) correction ...").
+**Next action: Dace's go for `bench/gn/e11.py` on the ingested bundles (S1 + S2; no S3 needed), then FINDINGS section
+36's write-up with its own checker (23 e). No `e11.py` on real data before the go. Open: E9 items 1-3; before any later
+run of `gn_e7_scene.py`'s process loop (E9 if it uses it), `save()` right after the writes at `:594`/`:596`, note first.**
 
 ## Context and rules
 
@@ -8431,6 +8434,68 @@ running.
   `F:\pytest_tmp\pytest-of-Dace\`, `F:\pytest_tmp\rule6_dev1` to `rule6_dev3`, and the Downloads copies of
   `E11_bundle_S1.zip` and `E11_bundle_S2.zip` (both archived in `F:\bundles_archive\`).
 
+### The item (g) correction, E29's line endings and the short hashes; the fresh-clone verify (2026-12-18/19, Dace's steps 1-6)
+
+Dace confirmed that no Kaggle session was running and decided the previous entry's three items: the draft correction
+note goes in with one sentence replaced; the `.gitattributes` proposal goes in; `%h` is replaced by `%H` cut to 8
+characters. Every commit went through `kaggle/gated_commit.py`, each gate passing on its first try (no retry, 0 skipped).
+
+| Commit | What | Gate |
+|---|---|---|
+| `97f4b885` | FINDINGS' process notes: the dated note of 2026-12-18, alone. (a) The item (g) correction: the previous entry's draft word for word, its "E11 is unaffected" sentence replaced by Dace's (attempts first, every one `done`, saved at :578 before the writes; the summaries' nulls "consistent with the attempts, though the summary reads the same saved file"); labelled (a), keeping the draft's date. (b) The fresh-clone fixes, as below. Its FINDINGS lines are those of `baaf465f`, each with a quoted anchor (each checked to occur once there); it adds 45 lines after line 287 | 301 |
+| `64dd76fb` | `.gitattributes`: `kaggle/e29_breakeven/** -text` with Dace's two comment lines (the blobs unchanged: `i/lf w/lf attr/-text`); `test_gitattributes_byte_exact_and_lf_files` (`git check-attr text eol`: `-text` on the two E29 outputs and on `kaggle/gn_e6/S1/gn6/gn5_env_S1.json` and `kaggle/gn_e7/S1/gn7/gn5_env_S1.json`; `text eol=lf` on `kaggle/gn_e5s_preflight.ipynb` and `gn_e5_bench_S1-S3.ipynb`; each path asserted to exist) | 302 |
+| `0a9bd70f` | `check_s29.py:54` and `check_s30.py:70`: `--format=%H %ad`, the hash cut to `[:8]` in `first_commit`, nothing else (no stored value; check_s30's `E0_E4Q_DIRS` untouched); `check_s26.py:484` (`declaration_commit`) and `:1032` (`bundle_commits`): `%H`, `[:8]`, `--abbrev=8` dropped; `test_short_hashes_independent_of_git_abbreviation` (core.abbrev forced to 7 and 12 through `GIT_CONFIG_COUNT/KEY/VALUE`, `%h` first checked to come out at that length; check_s29, check_s30, and check_s26's two helpers against section 26's sources) | 303 |
+
+- **e11's output line, skipped (Dace's rule: "if neither fixes it, report and skip"):** `bench/gn/e11.py` has no default
+  output (`--out` is required, `e11.py:437`; `e11.py:5` and "While E11 S1 runs" give only "a path outside the
+  bundles"). E11's bundles are already under `kaggle/gn_*/** -text`. If e11's output is ever committed, its folder gets
+  its own line, declared first.
+- **The short-hash search** (`bench/`, `kaggle/`, `paper/`, `tests/`; `%h`, `--short`, `--abbrev`, `rev-parse --short`,
+  and also `%p`, `%t`, `--oneline`), as of `64dd76fb`:
+
+  | file:line | occurrence | compared with a stored value? | action |
+  |---|---|---|---|
+  | `bench/gn/check_s29.py:54` | `--format=%h %ad` | yes (section 29) | fixed, `0a9bd70f` |
+  | `bench/gn/check_s30.py:70` | `--format=%h %ad` | yes (section 30) | fixed, `0a9bd70f` |
+  | `bench/gn/check_s26.py:484` | `--format=%h --abbrev=8` (`declaration_commit`) | yes (`c95c369f`) | fixed, `0a9bd70f` |
+  | `bench/gn/check_s26.py:1032` | `--format=%h --abbrev=8` (`bundle_commits`) | yes (section 26's sources) | fixed, `0a9bd70f` |
+  | `kaggle/gated_commit.py:214` | `rev-parse --short HEAD` | no (printed in its message) | listed |
+  | `kaggle/gate.sh:22` | `git status --short` | no (not a hash) | listed |
+  | `tests/test_cpp.py:405` | `%t` in `NINJA_STATUS` | not git | listed |
+
+  check_s26's two already gave 8 characters under any core.abbrev (`--abbrev=8` on the command line wins over
+  core.abbrev; checked at 7 and 12); Dace's rule (a stored value is compared) still applied, so the fix only removes
+  git's lengthening of an ambiguous prefix. Under core.abbrev 7 and 12 the old `%h` reading failed 9 checks in check_s29
+  and 6 in check_s30 (a scratch script, not committed); the new one 0.
+- **Step 4, the verify (not the gate):** `git clone --no-local --single-branch -b bench/gn-vq -c core.autocrlf=true`
+  of `F:\gsplat` into `D:\verify_20261218\gsplat`, then `core.abbrev=7` (E: refused a folder at its root; on F: the clone
+  would have left under 2.5 GB). HEAD `0a9bd70f`, 14,488 objects in one pack, 254 MB (the folder 429 MB with the suite's
+  scratch); `%h` of `1ae0c05b` there is `1ae0c05`; the E29 outputs check out `w/lf attr/-text`, sha256 `284dd551...` and
+  `c669c6d9...` (check_s35's). The suite run there (the venv's python, `GN_OGC_SRC` and `GN_C3DGS_SRC` as `gate.sh`
+  sets them, scratch on D:): the first run was stopped by Claude's C: watcher at about 30% (128 passed, none failed;
+  C: 0.48 GiB); after Dace freed memory and the machine restarted (boot 2026-12-19 12:08): **303 passed, 0 skipped,
+  0 failed** (515.9 s; `D:\verify_20261218\suite_20261219_140332.log`, junit `suite2.junit.xml`). Left for Dace to
+  delete.
+- **Step 5:** pushed `baaf465f..0a9bd70f` (ancestor check against the live fork head; fast-forward).
+- **Memory and C: (2026-12-18/19), measured:** before the first gate C: had 2.11 GiB free and the commit charge was
+  18.95 of 20.58 GB (other applications: a browser 4.6 GB, WSL 2.9 GB, Discord, Docker). A gate or the full suite added
+  about 2.5-2.9 GB of commit at its peak. Past the commit limit Windows grows the system-managed pagefile on C:, which
+  does not shrink before a restart: gate 1 took it from 4.8 to 6.8 GB (C: 0.51 GiB at its lowest); gate 2 peaked at
+  21.71 of 22.59 GB (C: 0.48 GiB). Claude stopped before gate 3 (commit 20.4-20.6 of 22.6 GB, C: 0.48 GiB); after Dace
+  freed memory (C: 3.55 GiB, commit 15.88 of 19.56 GB) gate 3 passed (C: 2.00 GiB at its lowest) and the verify's
+  first run was stopped at C: 0.48 GiB; after the restart (C: 4.30 GiB, commit 10.43 of 19.19 GB) the rerun peaked at
+  17.54 GB, C: at 3.49 GiB. During each gate and suite run a watcher (a scratch script, not committed) recorded the
+  lowest C: and the highest commit and stopped only Claude's own pytest if C: fell under its floor.
+- **Open item (Dace, 2026-12-18):** before any later run of `gn_e7_scene.py`'s process loop (E9 if it uses it):
+  `save()` right after the writes at `:594`/`:596`, note first.
+- **This entry** is committed alone through `gated_commit.py` and pushed after the ancestor check.
+- **Next action:** see the top summary.
+- **Scratch for Dace to delete:** `D:\verify_20261218\` (429 MB: the verify clone, its logs and scratch); still there
+  from earlier: `F:\e13_eolclone\`, `F:\e13_dryrun\`, `F:\e11_s2_work\`, `F:\e11_s1_work\`, `F:\e11_preflight\`,
+  `F:\pytest_tmp\pytest-of-Dace\`, `F:\pytest_tmp\rule6_dev1` to `rule6_dev3`, the `tmp*` folders in `F:\pytest_tmp\`
+  (Python temp folders from test runs), and the Downloads copies of `E11_bundle_S1.zip` and `E11_bundle_S2.zip` (both
+  archived in `F:\bundles_archive\`).
+
 ### E7 blind dry run on the real bundles (2026-10-26; no code change, no commit of outputs)
 
 - **What ran:** `bench/gn/e7.py` (through its own `main`) and `paper/figs/e7_t4_primaries.py`, `e7_t5_secondaries.py`,
@@ -9130,6 +9195,8 @@ Every commit gated (`.venv`, pipefail, kept log, `GN_OGC_SRC`), fast-forward pus
   follow-up, only if maintainers want the default flip.
 - `lint/format-code.sh` and the tests on a CUDA machine (locally only CPU).
 - PR #1061 (`fix/png-empty-tensor`): no action unless asked.
+- **Before any later run of `gn_e7_scene.py`'s process loop (E9 if it uses it):** `save()` right after the writes at
+  `:594`/`:596`, note first (Dace, 2026-12-18; FINDINGS' process note of 2026-12-18, item (a)).
 - **Related work:** `kaggle/RELATED_WORK_OGC.md` (2026-10-01, literature notes, not findings) on arXiv 2609.28997 (OGC: per-Gaussian S2 observation Gram, matrix-weighted Lloyd, a C3DGS drop-in) and 2609.15735 (global factorised Gram, sqrt + KLT, no VQ), with the metric-equivalence check (our M_i equals their S2 Gram in expectation) and open questions; read it before the C3DGS arm's pre-registration. PDFs and the `ogc-3dgs` clone (`49ccae72`, PolyForm Noncommercial) are not in the repo.
 - **E0 / E1 / E2 / E2b / E2c / E3p / E3q / E3r / E3:** see "Open items (E0-E4q: closed; E4: withdrawn; GN-VQ retired; E5p: closed, FINDINGS section 18; E5s: both sources ok; Amendment 17 Notes 1-4 and E5's build: done; E5 S1-S3: done; E5 passed, FINDINGS sections 19-20; Amendment 19, note 1 and its erratum, E6's code and dry run: done; E6 S1-S3: done; E6 part (b) passed, FINDINGS sections 21-22; E6 part (a), FINDINGS section 23; E6 closed; next: none queued)". E0 is done
   and G0 passed (`kaggle/gn_e0/gn/`, FINDINGS section 8); E1 is done and G1 failed (`kaggle/gn_e1/gn1/`,
