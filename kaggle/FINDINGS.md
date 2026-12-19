@@ -330,6 +330,23 @@ before computing these (`cf26643f`); no run, no verdict.**
       before unblinding"), so they get the same fix, and the same test covers them. `kaggle/gated_commit.py:214`
       (`rev-parse --short HEAD`, printed in its message only) and `kaggle/gate.sh:22` (`git status --short`, no hash)
       compare nothing with a stored value: unchanged.
+- **2026-12-19, before E11's analysis runs: two facts about the note of 2026-12-18; E11's analysis output, declared.**
+  FINDINGS lines below are those of `8c61d8f2`; this note adds its lines after them. Committed alone, before the
+  `.gitattributes` line, the run and the data commit it declares. No value changes.
+  - **(a) The dates of the 2026-12-18 note's item (a)** (lines 293-304, "**(a) 2026-12-14, a correction to the note of
+    2026-12-13, item (g)"): it was drafted on 2026-12-14 (recorded in HANDOFF at `baaf465f`); its "E11 is unaffected"
+    sentence was replaced and the item committed on 2026-12-18 (`97f4b885`).
+  - **(b) check_s26.** `0a9bd70f` also changed `bench/gn/check_s26.py:484` and `:1032` from `%h --abbrev=8` to `%H` cut
+    to `[:8]`, as the same fix (the 2026-12-18 note's item (b), lines 326-330, "`bench/gn/check_s26.py:484`
+    (`declaration_commit()`)"); their outputs are unchanged (the stored hashes are 8 characters).
+  - **(c) E11's analysis output location, declared before the run:** `kaggle/e11_analysis/` (`e11_analysis.json` and the
+    run log, `e11_run.log`), stored byte for byte (`-text`). e11.py runs once as `.venv/Scripts/python.exe
+    bench/gn/e11.py kaggle/gn_e11 --out kaggle/e11_analysis/e11_analysis.json`: root kaggle/gn_e11 (S1 80a45eb4, S2
+    0a255293; manifest.json not read) plus its built-in defaults (E29 break-even 774b9f19, E6 S1-S3 and E7 S1-S11
+    results). Interpreter: Python 3.13.14, scipy 1.17.1, numpy 2.2.5. The JSON is written on Windows in text mode
+    (CRLF) and stored as written. A section-36 check hashes the committed bytes; if it regenerates the output, it
+    compares parsed JSON, not bytes. A second run, identical but for `--out`, which points to a scratch path outside the
+    repository, checks that the output is byte-identical.
 
 ## Sources
 
