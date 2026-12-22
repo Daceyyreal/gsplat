@@ -7073,10 +7073,242 @@ distance or reading there changes. What changes is how the declared rule's outco
 - **e. A fine-tuned OGC-seed check** is a separate decision, openly post hoc (Dace, 2026-12-05), and is not decided by
   this section's rule.
 
-## 36. E11: OGC's colour-VQ seed check on the fine-tuned rows (Amendment 23; post hoc, sensitivity only) — in progress: S1's and S2's mechanics only; no value of 23 e is read until E11's analysis runs
+## 36. E11: OGC's colour-VQ seed check on the fine-tuned rows (Amendment 23; post hoc, sensitivity only) — sigma_O is 0.0055 dB on the unfine-tuned row, 0.0371 dB on arm R's and 0.0181 dB on arm G's; at the registered 90% upper bound 15 of the 24 readings are below their break-even (21 at the estimate), at a post hoc bound allowing unequal scene variances 4; no verdict changes
 
-This section holds E11's dated notes until its write-up. E11's analysis (Amendment 23 e, `bench/gn/e11.py`) runs after
-every session's bundle is ingested, and its write-up gets its own checker. Nothing below reads a row's value.
+**What E11 is.** Amendment 23 (`bc85710f`, 2026-12-05) registered E11: a measurement of OGC's colour-VQ seed SD,
+sigma_O, on the rows of E6's fine-tuning (arm R) and of E7's arm G, on the seven gate scenes, after section 35 read its
+rule as "rule not applicable" on every fine-tuned decision. Its analysis is 23 e, with 23 f's rules for sessions and
+failures. Its notes: 1 (`54b9fc81`: the pin, S2's resume, the bundled call logs, two added secondaries), 2 (`9784195c`:
+the pin and the identity list recorded), 3 (`cfa95718`: the rows of a process that fails its seed check twice), 4
+(`aebd9fcd`: the mechanics checker's lane item), 5 (`e66e4411`: S1's lanes, S2's carry-over) and 6 (`fa37c9d9`: the
+changed files' blobs). It is **post hoc and openly so**, and a sensitivity only. The output's own note: "E11 (Amendment
+23 e, f; notes 1-3): sensitivity only; no registered verdict, test of record, CLAIMS status or earlier FINDINGS section
+changes through it". **Not blind** (23 a): every break-even was printed before E11 was posed; no row of OGC's at a seed
+other than 0 had been run.
+
+**Data.** 7 scenes, each run three times at one point (j = 0, process seed 0) with OGC's colour-VQ seed 0, 1 and 2
+(processes `o0`, `o1`, `o2`): 21 processes. Each holds five rows: `c3dgs` and `ogc_gram` (unfine-tuned), `c3dgs_ft` and
+`ogc_gram_ft` (arm R: E6's fine-tuning) and `ogc_gram_ft_g` (arm G: both colour grids frozen). C3DGS's arm G row is not
+run (23 b). The quantity is each row's protocol ii PSNR. S1 ran bonsai, counter, truck and playroom whole and kitchen's
+`o0`; S2 ran kitchen's `o1` and `o2`, then room and drjohnson whole. Both ran the pin `498c2fe2`.
+
+**Mechanics** (the dated notes below): S1 277 checks (after note 4's fix to the checker's lane item) and S2 370 checks,
+none failed; all 21 processes settled on their first attempt; every call log holds OGC's seed as declared. The analysis
+excluded no scene and misses no row, its own mechanics list is empty, and every quantity has n_s = 7 (at least 5 needed,
+23 f).
+
+**Committed inputs and output.** E11's bundles S1 (`80a45eb4`) and S2 (`0a255293`); section 35's break-evens
+(`774b9f19`); for the descriptive comparison, E6's S1-S3 (`87cc6a59`, `94551278`, `13a95aa1`) and E7's S1-S11
+(`b592a57e`, `d0d6df8a`, `30431fc3`, `04bdf4b6`, `ddef31f4`, `75d0209b`, `a35487ab`, `64fd4494`, `505c2305`, `ccb7a4f9`,
+`32758a0e`). `bench/gn/e11.py`, frozen since `58396544`, before any E11 bundle reached this machine (HANDOFF's entry of
+2026-12-10, `6d44ad85`: `kaggle/HANDOFF.md:8010-8011` at `b70c94d8`), ran once as declared (process note of 2026-12-19,
+`83255417`); its output is `kaggle/e11_analysis/e11_analysis.json` (`911980a6`).
+
+### Registered results (23 e 1-5; primary)
+
+**sigma_O per OGC row** (dB; the square root of the mean over the scenes of each scene's variance over the three seeds
+(df 14); the 90% interval by chi-square). It holds the GPU's nondeterminism as well as OGC's seed, so it is conservative
+(23 b):
+
+| Row | sigma_O | 90% interval |
+|---|---|---|
+| `ogc_gram` (U, unfine-tuned) | 0.005461 | [0.004198, 0.007971] |
+| `ogc_gram_ft` (R, arm R) | 0.037064 | [0.028496, 0.054102] |
+| `ogc_gram_ft_g` (G, arm G) | 0.018102 | [0.013917, 0.026424] |
+
+Per scene, the variance over the three seeds (dB^2, 2 df each):
+
+| Scene | U | R | G | D (23 e 4: `D_{s,v} = x_{s,G,v} - x_{s,R,v}`) |
+|---|---|---|---|---|
+| bonsai | 1.300e-05 | 2.194e-03 | 5.953e-04 | 4.124e-03 |
+| counter | 1.248e-05 | 5.091e-05 | 1.744e-06 | 6.290e-05 |
+| kitchen | 1.574e-04 | 7.075e-03 | 6.124e-04 | 3.735e-03 |
+| room | 1.239e-05 | 8.597e-05 | 4.996e-05 | 9.151e-05 |
+| truck | 2.352e-07 | 1.707e-04 | 1.313e-04 | 5.846e-05 |
+| drjohnson | 7.504e-07 | 1.131e-06 | 8.198e-04 | 8.765e-04 |
+| playroom | 1.245e-05 | 3.878e-05 | 8.329e-05 | 1.084e-05 |
+
+- **The arms' correlation** (23 e 3): rho = +0.3141, 90% interval [-0.1486, +0.6640], df 14 (Fisher's z, approximate).
+  The interval holds 0.
+- **Δ_refit's OGC term** (23 e 4): sigma_D = 0.035776 dB, [0.027506, 0.052222]; the value that section 35's k = 2
+  break-evens are read against is sigma_eq = sqrt(sigma_D^2 / 2) = 0.025298 dB, [0.019450, 0.036927].
+
+**The 24 readings** (23 e 5; dB). Each of section 35's break-evens sigma_O\* against the matching measured value:
+sigma_U for E5's P1 and P2, sigma_R for E6's P_FT and its leave-one-out cases, sigma_eq for E7's readings. The index is
+the output's. P2 is reached partly (`ogc_scalar` is not run; its seed effect and its correlation with `ogc_gram`'s stay
+unmeasured); E7's readings have Δ_refit's term measured, Δ_cb's not:
+
+| # | Decision | Standard error | Measured | Estimate | 90% upper | sigma_O* | At the estimate | At the upper bound |
+|---|---|---|---|---|---|---|---|---|
+| 0 | E5 P1, criterion 3 | registered, SD_pool / sqrt(2n) | sigma_U | 0.005461 | 0.007971 | 0.665595 | below | below |
+| 1 | E5 P1, criterion 3 | SD_pool / sqrt(n) | sigma_U | 0.005461 | 0.007971 | 0.470569 | below | below |
+| 2 | E5 P2, criterion 3 | registered, SD_pool / sqrt(2n) | sigma_U (partly) | 0.005461 | 0.007971 | 0.247917 | below | below |
+| 3 | E5 P2, criterion 3 | SD_pool / sqrt(n) | sigma_U (partly) | 0.005461 | 0.007971 | 0.175304 | below | below |
+| 4 | E6 P_FT, criterion 3 | registered, SD_pool / sqrt(2n) | sigma_R | 0.037064 | 0.054102 | 0.072521 | below | below |
+| 5 | E6 P_FT, criterion 3 | SD_pool / sqrt(n) | sigma_R | 0.037064 | 0.054102 | 0.045822 | below | not below |
+| 6 | E6 leave-one-out, bonsai out, criterion 3 | registered, SD_pool / sqrt(2n) | sigma_R | 0.037064 | 0.054102 | 0.058208 | below | below |
+| 7 | E6 leave-one-out, bonsai out, criterion 3 | SD_pool / sqrt(n) | sigma_R | 0.037064 | 0.054102 | 0.032898 | not below | not below |
+| 8 | E6 leave-one-out, counter out, criterion 3 | registered, SD_pool / sqrt(2n) | sigma_R | 0.037064 | 0.054102 | 0.048005 | below | not below |
+| 9 | E6 leave-one-out, counter out, criterion 3 | SD_pool / sqrt(n) | sigma_R | 0.037064 | 0.054102 | 0.027828 | not below | not below |
+| 10 | E6 leave-one-out, kitchen out, criterion 3 | registered, SD_pool / sqrt(2n) | sigma_R | 0.037064 | 0.054102 | 0.076541 | below | below |
+| 11 | E6 leave-one-out, kitchen out, criterion 3 | SD_pool / sqrt(n) | sigma_R | 0.037064 | 0.054102 | 0.049755 | below | not below |
+| 12 | E6 leave-one-out, room out, criterion 3 | registered, SD_pool / sqrt(2n) | sigma_R | 0.037064 | 0.054102 | 0.062677 | below | below |
+| 13 | E6 leave-one-out, room out, criterion 3 | SD_pool / sqrt(n) | sigma_R | 0.037064 | 0.054102 | 0.038733 | below | not below |
+| 14 | E6 leave-one-out, truck out, criterion 3 | registered, SD_pool / sqrt(2n) | sigma_R | 0.037064 | 0.054102 | 0.072829 | below | below |
+| 15 | E6 leave-one-out, truck out, criterion 3 | SD_pool / sqrt(n) | sigma_R | 0.037064 | 0.054102 | 0.045097 | below | not below |
+| 16 | E6 leave-one-out, drjohnson out, criterion 3 | registered, SD_pool / sqrt(2n) | sigma_R | 0.037064 | 0.054102 | 0.080426 | below | below |
+| 17 | E6 leave-one-out, drjohnson out, criterion 3 | SD_pool / sqrt(n) | sigma_R | 0.037064 | 0.054102 | 0.051642 | below | not below |
+| 18 | E6 leave-one-out, playroom out, criterion 3 | registered, SD_pool / sqrt(2n) | sigma_R | 0.037064 | 0.054102 | 0.062775 | below | below |
+| 19 | E6 leave-one-out, playroom out, criterion 3 | SD_pool / sqrt(n) | sigma_R | 0.037064 | 0.054102 | 0.036792 | not below | not below |
+| 20 | E7 tests of record (outcomes) | registered, SD_pool / sqrt(n) | sigma_eq (Δ_refit only) | 0.025298 | 0.036927 | 0.044027 | below | below |
+| 21 | E7 robustness reading (outcomes) | registered, sqrt(2) x SD_BD / sqrt(n) | sigma_eq (Δ_refit only) | 0.025298 | 0.036927 | 0.042256 | below | below |
+| 22 | E7 exploratory sensitivity (outcomes) | SD_pool without drjohnson / sqrt(n), df 6 | sigma_eq (Δ_refit only) | 0.025298 | 0.036927 | 0.041589 | below | below |
+| 23 | E7 replicate reading (outcomes) | replicate SD / sqrt(n), df n - 1 | sigma_eq (Δ_refit only) | 0.025298 | 0.036927 | 0.040470 | below | below |
+
+- **Readings 7, 9 and 19, disclosed as 23 e 5 asks:** E6's leave-one-out with bonsai, counter or playroom out, under
+  `SD_pool` / sqrt(n). 23 e 5 asks that a measured value at or above a break-even be disclosed "as that decision's noise
+  being underestimated by the registered standard error, not as a changed outcome" (`PREREG_GN.md:5172-5175`). Here the
+  standard error is `SD_pool` / sqrt(n), the form section 35 shows beside the registered one: under it, that decision's
+  noise is underestimated; this is not a changed outcome. The same three cases under the registered form, `SD_pool` /
+  sqrt(2n) (6, 8 and 18), are below at the estimate. The leave-one-out cases are descriptive (section 22 a).
+- **Not below at the upper bound only** (six readings): 5, 8, 11, 13, 15 and 17, all E6's.
+
+### Beside it, descriptive (23 e 6)
+
+Each scene's seed-0 row (`o0`) minus the committed `j0_p0` row of the same name, protocol ii PSNR (dB), as "minus E6's /
+minus E7's". Another session and image: GPU nondeterminism and the image together, not separated. E6 has no arm G row:
+
+| Scene | `c3dgs` | `ogc_gram` | `c3dgs_ft` | `ogc_gram_ft` | `ogc_gram_ft_g` |
+|---|---|---|---|---|---|
+| bonsai | -0.0019 / +0.0040 | -0.0018 / +0.0043 | -0.0916 / -0.0839 | -0.0791 / -0.0863 | - / -0.0142 |
+| counter | -0.0004 / -0.0002 | +0.0006 / +0.0016 | +0.0188 / -0.0067 | -0.0118 / -0.0092 | - / -0.0032 |
+| kitchen | +0.0096 / +0.0020 | +0.0095 / +0.0090 | +0.0070 / -0.0152 | +0.0584 / +0.0476 | - / +0.0214 |
+| room | +0.0016 / +0.0041 | -0.0009 / +0.0040 | +0.0077 / +0.0015 | +0.0033 / +0.0007 | - / -0.0101 |
+| truck | -0.0001 / +0.0021 | +0.0003 / +0.0021 | +0.0011 / +0.0005 | -0.0063 / -0.0199 | - / -0.0153 |
+| drjohnson | +0.0030 / -0.0018 | +0.0044 / +0.0006 | -0.0053 / -0.0271 | +0.0015 / -0.0155 | - / -0.0145 |
+| playroom | +0.0004 / +0.0032 | -0.0013 / +0.0011 | +0.0238 / +0.0117 | +0.0335 / -0.0117 | - / -0.0030 |
+
+The largest absolute difference is 0.0096 dB on the unfine-tuned rows (kitchen, `c3dgs`, minus E6's) and 0.0916 dB on
+the fine-tuned rows (bonsai, `c3dgs_ft`, minus E6's).
+
+### Secondary (Amendment 23 note 1 f; declared before any E11 data, decides nothing)
+
+**f.1, C3DGS's spread** (dB). A scene's three processes run C3DGS with the same seeds, so this is a same-seed rerun's
+noise; the OGC rows' sigma_O above is seed to seed, with the GPU's noise in it:
+
+| Row | sigma_c | 90% interval |
+|---|---|---|
+| `c3dgs` (C) | 0.002453 | [0.001886, 0.003580] |
+| `c3dgs_ft` (C_R) | 0.023890 | [0.018367, 0.034871] |
+
+**f.1's premise does not hold for kitchen.** f.1 takes the spread as noise "within one session, image and lane", and the
+output's text for it says the same. By the processes' records (`gn5_meta_kitchen.json` in S2's bundle), kitchen's `o0`
+ran in S1, its `o1` and `o2` in S2: a different VM (RAM totals differ, 33,658,155,008 and 33,658,159,104 bytes); the
+GPU's identity is not recorded beyond model and driver. The image string and the commit are the same. The other six
+scenes each ran in one session: bonsai, counter, truck and playroom in S1, room and drjohnson in S2.
+
+**f.2, a secondary sigma'** = sqrt(max(0, sigma_r^2 - sigma_c^2)) (dB; a point estimate, no interval), under the stated
+assumption that an OGC row carries the same GPU noise as its C3DGS row. Arm R's C3DGS row stands for both fine-tuned
+arms by declaration (`PREREG_GN.md:5306-5307`), as E11 does not run C3DGS's arm G row (`:5108-5109`; E7's bundles hold
+one, `c3dgs_ft_g`):
+
+| OGC row | C3DGS row | sigma' | Readings |
+|---|---|---|---|
+| `ogc_gram` (U) | `c3dgs` | 0.004879 | below on E5's 4 of 4 |
+| `ogc_gram_ft` (R) | `c3dgs_ft` | 0.028338 | below on E6's 15 of 16; not below on reading 9 (0.027828) |
+| `ogc_gram_ft_g` (G) | `c3dgs_ft` | 0.000000 (floored) | reported only |
+
+Arm G's sigma' is 0 by the formula's floor: its sigma_G^2, 3.277e-04 dB^2, is below arm R's C3DGS row's, 5.707e-04. That
+does not show that arm G has no seed noise.
+
+**Not estimated** (23 e 7): GPU nondeterminism of OGC's rows on its own; no process repeats an OGC seed.
+
+### Post hoc, computed before declaration
+
+**post hoc, computed before declaration** (process note of 2026-12-21, `fd581bdc`). Everything under this heading was
+computed while the output above was being reviewed, before any declaration, against this file's own rule. None of it
+enters a verdict, a test of record or CLAIMS status; the registered readings above stay primary. The review's records
+are in `audits/e11_review_20261220/` (`4965085d`); the values come from `bench/gn/e11_posthoc.py` (`802a8a68`), its
+output `kaggle/e11_analysis/e11_posthoc.json` (`591950ab`).
+
+**Do the scenes share one variance?** PREREG states no common-variance assumption. But the registered 90% interval, a
+chi-square with df 14 on the pooled variance, is exact only if every scene has the same variance (and the measurements
+are normal). Per row: Bartlett's test over the seven scenes, Cochran's C (the largest scene's share of the summed
+variance; critical values 0.5612 at 5% and 0.6644 at 1%), Satterthwaite's effective df, and the 90% upper bound (dB) at
+that df, beside the registered one and without kitchen. Both tests assume normal measurements and, with three values per
+scene, are rough; Satterthwaite's df is approximate, computed from the sample variances themselves.
+
+| Row | Bartlett p | Cochran's C (scene) | df_eff | Upper, registered (df 14) | Upper at df_eff | Upper at df_eff, no kitchen |
+|---|---|---|---|---|---|---|
+| `ogc_gram` | 0.0082 | 0.7542 (kitchen) | 3.43 | 0.007971 | 0.014379 | 0.004939 |
+| `ogc_gram_ft` | 9.07e-05 | 0.7357 (kitchen) | 3.37 | 0.054102 | 0.098861 | 0.066758 |
+| `ogc_gram_ft_g` | 0.0577 | 0.3574 (drjohnson) | 7.37 | 0.026424 | 0.031905 | 0.033754 |
+| D (sigma_D) | 0.0033 | 0.4603 (bonsai) | 5.06 | 0.052222 | 0.074310 | 0.084605 |
+| `c3dgs` | 0.0065 | 0.5631 (kitchen) | 5.34 | 0.003580 | 0.004960 | 0.003215 |
+| `c3dgs_ft` | 0.0429 | 0.5017 (kitchen) | 5.86 | 0.034871 | 0.046227 | 0.036124 |
+
+- **Unequal variances:** Bartlett's test rejects one common variance at 5% on every row but `ogc_gram_ft_g`. Kitchen
+  holds 75.42% of `ogc_gram`'s summed variance and 73.57% of `ogc_gram_ft`'s, both above the 1% critical value;
+  `c3dgs`'s C is above the 5% one only, and the other three rows' are below both.
+- **The readings at the df_eff bound.** E5's four stay below (sigma_U's bound 0.014379, their smallest break-even
+  0.175304). All 16 of E6's are not below (sigma_R's bound 0.098861, their largest break-even 0.080426), and neither are
+  E7's four (sigma_eq's bound 0.052545, their largest break-even 0.044027). That is 4 of 24 below, against 15 at the
+  registered bound.
+
+**The leave-one-out cases with their own sigma_R.** Section 35 gives each case its own six-scene `SD_pool`, while 23 e 5
+reads all of them against the seven-scene sigma_R. Here each case is read against sigma_R over its own six scenes, with
+the 90% upper bound at df 12 (dB):
+
+| Left out | sigma_R, six scenes | Upper, df 12 | sigma_O*, SD_pool / sqrt(2n) | At the estimate / bound | sigma_O*, SD_pool / sqrt(n) | At the estimate / bound |
+|---|---|---|---|---|---|---|
+| bonsai | 0.035171 | 0.053296 | 0.058208 | below / below | 0.032898 | not below / not below |
+| counter | 0.039928 | 0.060504 | 0.048005 | below / not below | 0.027828 | not below / not below |
+| kitchen | 0.020582 | 0.031188 | 0.076541 | below / below | 0.049755 | below / below |
+| room | 0.039855 | 0.060393 | 0.062677 | below / below | 0.038733 | not below / not below |
+| truck | 0.039677 | 0.060123 | 0.072829 | below / below | 0.045097 | below / not below |
+| drjohnson | 0.040032 | 0.060661 | 0.080426 | below / below | 0.051642 | below / not below |
+| playroom | 0.039953 | 0.060542 | 0.062775 | below / below | 0.036792 | not below / not below |
+
+Under `SD_pool` / sqrt(2n), 7 of 7 are below at the estimate and 6 of 7 at the bound, as registered. Under `SD_pool` /
+sqrt(n), 3 of 7 are below at the estimate (registered 4: room's case, reading 13, is no longer below) and 1 of 7 at the
+bound (registered 0: kitchen's case, reading 11, now is).
+
+**Did kitchen's change of session make its share?** Kitchen's protocol ii PSNR per process (`o0` in S1; `o1`, `o2` in
+S2), and bonsai's (all three in S1) beside it (dB):
+
+| Scene | Row | o0 | o1 | o2 | o0 - mean(o1, o2) | abs(o1 - o2) | Farthest from the mean |
+|---|---|---|---|---|---|---|---|
+| kitchen | `c3dgs` | 28.7899 | 28.7802 | 28.7844 | +0.0076 | 0.0042 | o0 |
+| kitchen | `ogc_gram` | 29.4070 | 29.4122 | 29.4308 | -0.0145 | 0.0186 | o2 |
+| kitchen | `c3dgs_ft` | 29.9585 | 30.0084 | 30.0478 | -0.0696 | 0.0394 | o0 |
+| kitchen | `ogc_gram_ft` | 30.0938 | 29.9417 | 30.0799 | +0.0830 | 0.1382 | o1 |
+| kitchen | `ogc_gram_ft_g` | 30.0473 | 29.9981 | 30.0279 | +0.0343 | 0.0297 | o1 |
+| bonsai | `c3dgs` | 30.2445 | 30.2445 | 30.2400 | +0.0022 | 0.0046 | o2 |
+| bonsai | `ogc_gram` | 30.9004 | 30.8995 | 30.8938 | +0.0038 | 0.0057 | o2 |
+| bonsai | `c3dgs_ft` | 31.1541 | 31.2027 | 31.2172 | -0.0559 | 0.0145 | o0 |
+| bonsai | `ogc_gram_ft` | 31.2456 | 31.3375 | 31.2758 | -0.0610 | 0.0617 | o1 |
+| bonsai | `ogc_gram_ft_g` | 31.3088 | 31.2886 | 31.3371 | -0.0040 | 0.0486 | o2 |
+
+`o0` is the farthest process in 2 of kitchen's 5 rows (`c3dgs`, `c3dgs_ft`) and in 1 of bonsai's 5 (`c3dgs_ft`).
+Kitchen's OGC rows show no session signature: their farthest process is `o1` or `o2`, both S2's. Kitchen's share is read
+as a property of the scene, as far as these data show.
+
+### Reading
+
+- **The unfine-tuned decisions (E5's P1 and P2, criterion 3):** below at every reading, registered, secondary and post
+  hoc (P2 reached partly).
+- **E7's readings:** below at the estimate and at the registered bound, not at the post hoc df_eff bound (Δ_refit's term
+  only).
+- **E6's P_FT, criterion 3:** below at both under the registered standard error, at the estimate only under `SD_pool` /
+  sqrt(n); under neither form at the post hoc df_eff bound.
+- **E6's leave-one-out cases:** under `SD_pool` / sqrt(2n), 7 of 7 below at the estimate and 6 of 7 at the bound; under
+  `SD_pool` / sqrt(n), 4 of 7 below at the estimate as registered, 3 of 7 with six-scene sigma_R (post hoc).
+- **Secondary (note 1 f; decides nothing):** after fine-tuning, C3DGS's same-seed rerun spread is 0.023890 dB, beside
+  sigma_O of 0.037064 (arm R) and 0.018102 (arm G). Under f.2's assumption, part of arm R's measured spread and all of
+  arm G's is rerun noise rather than OGC's seed.
+- No registered verdict, test of record, CLAIMS status or earlier section changes.
+
+### E11's dated notes (mechanics; written before the analysis ran)
 
 ### Dated note (2026-12-11): E11 S1's mechanics; no analysis value
 
