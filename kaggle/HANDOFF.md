@@ -192,9 +192,14 @@ check_s26, with a core.abbrev 7 / 12 test (`0a9bd70f`); a fresh `--no-local` clo
 alone (`83255417`); `kaggle/e11_analysis/** -text` and its test (`46c03d30`); `bench/gn/e11.py` (unchanged since
 `58396544`) run once on S1 + S2, exit 0, the second run's JSON byte-identical; its output committed data only
 (`911980a6`); pushed `8c61d8f2..911980a6`; no value read into any document ("E11's analysis ran ...").
-**Next action: Dace reviews E11 results; then FINDINGS s36 write-up + check_s36 (23 e). Open: E9 items 1-3; before any
-later run of `gn_e7_scene.py`'s process loop (E9 if it uses it), `save()` right after the writes at `:594`/`:596`, note
-first.**
+**E11's review closed, section 36 drafted (2026-12-20 to 12-22):** Dace's rulings on the review of E11's output;
+FINDINGS' dated note, after the fact, alone (`fd581bdc`: post hoc quantities computed before declaration); the review's
+records (`4965085d`, `audits/e11_review_20261220/`); `bench/gn/e11_posthoc.py` and its test (`802a8a68`) and its output,
+data only (`591950ab`, `kaggle/e11_analysis/e11_posthoc.json`); section 36's text a scratch draft, not committed; pushed
+`b37cc8b2..591950ab` ("E11's review ...").
+**Next action: Dace reviews the s36 draft; then s36 text (alone), check_s36, CLAIMS, paper. Open: E9 items 1-3; before
+any later run of `gn_e7_scene.py`'s process loop (E9 if it uses it), `save()` right after the writes at `:594`/`:596`,
+note first.**
 
 ## Context and rules
 
@@ -8541,6 +8546,57 @@ output is read into FINDINGS, CLAIMS, the paper or this file (standing rule 7); 
   `D:\verify_20261218\`, `F:\e13_eolclone\`, `F:\e13_dryrun\`, `F:\e11_s2_work\`, `F:\e11_s1_work\`,
   `F:\e11_preflight\`, `F:\pytest_tmp\pytest-of-Dace\`, `F:\pytest_tmp\rule6_dev1` to `rule6_dev3`, the `tmp*` folders in
   `F:\pytest_tmp\`, and the Downloads copies of `E11_bundle_S1.zip` and `E11_bundle_S2.zip` (archived in
+  `F:\bundles_archive\`).
+
+### E11's review: the post hoc quantities noted, recorded and committed; section 36 drafted (2026-12-20 to 12-22; Dace's steps 1-6)
+
+Dace confirmed that no Kaggle session was running. Every commit went through `kaggle/gated_commit.py`. No value of E11's
+output is written into FINDINGS, CLAIMS, the paper or this file: section 36's text is a draft that Dace reviews first.
+
+**The review (2026-12-20, report only).** Claude Code checked Dace's readings of it, R1-R7 (this review's own
+numbering), against the committed output (`911980a6`), computed the heterogeneity quantities (B) and the kitchen session
+check (C), and looked for a common-variance assumption in PREREG (D: none stated). Dace's rulings (2026-12-21): R1, R2,
+R3 and R7 as confirmed; R4 with the qualification that the leave-one-out cases are six-scene means; R5 as confirmed, but
+written as "a different VM (RAM totals differ); the GPU's identity is not recorded beyond model and driver", never "not
+the same physical GPU"; R6 with both fixes (OGC's spread is seed to seed with GPU noise included, C3DGS's a same-seed
+rerun; `c3dgs_ft_g` exists in E7's bundles but E11 does not run it); C: no session signature in the OGC rows, kitchen's
+share read as a property of the scene, as far as the data show. B, C and R4's six-scene sigma_R were computed before any
+declaration, against FINDINGS' rule; they go into section 36 disclosed as exactly that, never as declared analyses.
+
+| Commit | What | Gate |
+|---|---|---|
+| `fd581bdc` | FINDINGS' process notes: the dated note of 2026-12-21, after the fact, alone: the post hoc quantities (1)-(4) computed before declaration. Its FINDINGS lines are those of `b37cc8b2`, each with a quoted anchor; it adds 14 lines after line 349 | 303 |
+| `4965085d` | `audits/e11_review_20261220/`: the review's `review.py` and `review_out.txt`, byte-equal to the scratch originals, and a README | 303 |
+| `802a8a68` | `bench/gn/e11_posthoc.py` and `test_e11_posthoc_equals_the_reviews_record` | 304 |
+| `591950ab` | `kaggle/e11_analysis/e11_posthoc.json`, data only: 23,419 bytes, LF, sha256 `83de6e609b269ee2563c7526038e3cfc4e7dabb90c5b0d1efdb06d0b07e19f2c` | 304 |
+
+- **The note's first gate (2026-12-21) was stopped by the memory watcher** (commit charge 19.05 of 19.82 GB), not by a
+  test failure; Dace held the work and freed memory, and the one retry passed on 2026-12-22. The other gates passed on
+  their first try. Peak commit charge over the gates of 2026-12-22: 14.41 of 20.02 GiB; C: never below 3.80 GiB.
+- **The equality test:** 580 values beside the label. 514 equal the review's record as text at full precision (a float
+  by its repr, no tolerance). The record printed the other 66 rounded (42 shares to 4 decimals, 24 six-scene values to
+  6), so they are compared at the printed digits, and each is also checked exactly against the same arithmetic on
+  `e11_analysis.json`'s per-scene variances. In scratch, changing any one of the 581 values by one ulp or one character
+  made the test fail. **Dace has not ruled on this two-tier form;** Claude Code proposed it on 2026-12-21.
+- **The output:** run once with the venv python (3.13.14); a second run to a scratch path is byte-identical. The
+  script's development runs, before its commit, went to scratch only.
+- **Section 36, a draft, not committed:** `C:\Users\Dace\AppData\Local\Temp\claude\s\472401971952\scratchpad\s36_draft\`
+  (`s36_draft.md`, and `s36_paths.md`, each number's JSON path), rendered from the two JSONs by `make_s36.py` in
+  `s36_stage\` beside it. A temp folder: copy it before cleaning. For Dace to settle:
+  - FINDINGS already has a section 36 (`7b566f9c`, "in progress"), so the draft replaces its heading and its opening
+    paragraph and keeps the three dated notes, unchanged, below the write-up.
+  - 23 e 5's disclosure says "the registered standard error", but readings 7, 9 and 19 are read under `SD_pool` /
+    sqrt(n), not the registered form; the draft uses the declared words and says so.
+  - 23 e 5 asks for the same disclosure in CLAIMS: part of the CLAIMS step.
+- **Pushed:** `b37cc8b2..591950ab` to fork (fast-forward, after the ancestor check).
+- **This entry** is committed alone through `gated_commit.py` and pushed after the ancestor check.
+- **Next action:** see the top summary.
+- **Scratch for Dace to delete** (after the section 36 text is committed, the first one):
+  `C:\Users\Dace\AppData\Local\Temp\claude\s\472401971952\scratchpad\` (the draft, the review's originals, `e11_run2\`);
+  `F:\pytest_tmp\note_posthoc_20261221_130702\` (the stopped gate's folder); still there from earlier:
+  `D:\verify_20261218\`, `F:\e13_eolclone\`, `F:\e13_dryrun\`, `F:\e11_s2_work\`, `F:\e11_s1_work\`,
+  `F:\e11_preflight\`, `F:\pytest_tmp\pytest-of-Dace\`, `F:\pytest_tmp\rule6_dev1` to `rule6_dev3`, the `tmp*` folders
+  in `F:\pytest_tmp\`, and the Downloads copies of `E11_bundle_S1.zip` and `E11_bundle_S2.zip` (archived in
   `F:\bundles_archive\`).
 
 ### E7 blind dry run on the real bundles (2026-10-26; no code change, no commit of outputs)
