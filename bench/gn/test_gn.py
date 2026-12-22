@@ -4602,7 +4602,7 @@ def test_paper_appendix_tables_recompute_every_cell(tmp_path):
     spec.loader.exec_module(at)
     fresh = tmp_path / "fresh"
     prereg, sessions, checkers = at.main(str(fresh))
-    assert (len(sessions), len(checkers)) == (19, 24)  # check_s27 and check_s28 added 2026-11-08, check_s29 2026-11-09, check_s30 2026-11-14, check_s31 and check_s32 2026-11-24, check_s33 2026-12-02, check_s35 2026-12-05
+    assert (len(sessions), len(checkers)) == (19, 25)  # check_s27 and check_s28 added 2026-11-08, check_s29 2026-11-09, check_s30 2026-11-14, check_s31 and check_s32 2026-11-24, check_s33 2026-12-02, check_s35 2026-12-05, check_s36 2026-12-22
     for name in os.listdir(fresh):
         a, b = (fresh / name).read_bytes(), open(os.path.join(out, name), "rb").read()
         assert a.replace(b"\r\n", b"\n") == b.replace(b"\r\n", b"\n"), name
@@ -10087,6 +10087,74 @@ def test_section_35_results_block_from_the_committed_output(tmp_path):
         assert c.run()["fails"] == ["the results block is not in section 35"]
     finally:
         c.FINDINGS = old
+
+
+def test_section_36_against_the_committed_outputs(tmp_path):
+    """check_s36 (FINDINGS section 36, E11's write-up, Amendment 23 e): (a) every number of the write-up is its declared
+    path's value at the printed precision, with CLAIMS's sign rules; (b) a number from e11_posthoc.json sits under the
+    post hoc heading or in a sentence that says "post hoc"; (c) the counts, marks and worded facts are recomputed; (d)
+    the two outputs have the sha256 they were committed with; (e) the cited commits exist and come in the order said; (f)
+    the disclosure for readings 7, 9 and 19 says "not a changed outcome"; (g) the dated notes are those of b70c94d8.
+    It passes on the committed text; each planted failure below fails, in exactly the items named beside it."""
+    import re
+
+    import check_s36 as c
+
+    res = c.run()
+    assert res["fails"] == [] and res["n_numbers"] == 388
+    txt = c._read(c.FINDINGS)
+
+    def items(new, **k):
+        return "".join(sorted({x[1] for x in c.run(new, **k)["fails"]}))
+
+    def plant(old, new):
+        assert txt.count(old) == 1, (txt.count(old), old)
+        return items(txt.replace(old, new))
+
+    bound = txt[txt.index("- **The readings at the df_eff bound.**"):txt.index("**The leave-one-out cases with")]
+    bound = bound.rstrip("\n") + "\n"
+    six = "- **Not below at the upper bound only** (six readings)"
+    assert txt.count(bound) == txt.count(six) == 1 and "post hoc" not in bound
+    moved = txt.replace(bound, "").replace(six, bound + six)
+    planted = {
+        # (a) a changed digit (in a table, in prose, with an exponent, from a record), a sign, an extra number
+        "a digit in a table": ("a", plant("(R, arm R) | 0.037064 |", "(R, arm R) | 0.037065 |")),
+        "a digit in prose": ("a", plant("sigma_D = 0.035776 dB", "sigma_D = 0.035767 dB")),
+        "a digit of a variance": ("a", plant("| truck | 2.352e-07 |", "| truck | 2.353e-07 |")),
+        "a digit from a record": ("a", plant("S1 277 checks", "S1 276 checks")),
+        "a dropped minus": ("a", plant("90% interval [-0.1486,", "90% interval [0.1486,")),
+        "a flipped sign": ("a", plant("rho = +0.3141", "rho = -0.3141")),
+        "an undeclared number": ("a", plant("  The interval holds 0.", "  The interval holds 0. Its width is 0.8126.")),
+        # (b) a post hoc number above the post hoc heading, without "post hoc" in its sentence
+        "the df_eff bullet moved above the heading": ("b", items(moved)),
+        "a new sentence with a post hoc number": ("ab", plant(six, "- The upper bound is 0.098861 dB.\n" + six)),
+        # (c) a wrong count; a wrong mark; a wrong reading in a list
+        "a wrong count in the heading": ("ac", plant("90% upper bound 15 of the 24", "90% upper bound 16 of the 24")),
+        "a wrong post hoc count": ("ac", plant("unequal scene variances 4;", "unequal scene variances 5;")),
+        "a wrong count in words": ("c", plant("(six readings)", "(five readings)")),
+        "a wrong leave-one-out count": ("ac", plant("3 of 7 with six-scene sigma_R", "4 of 7 with six-scene sigma_R")),
+        "a wrong secondary count": ("ac", plant("below on E6's 15 of 16", "below on E6's 16 of 16")),
+        "a wrong mark": ("c", plant("| 0.048005 | below | not below |", "| 0.048005 | below | below |")),
+        # (e) a hash that is no commit; (f) the disclosure's words
+        "a wrong hash": ("e", plant("S2 (`0a255293`); section 35", "S2 (`0a255294`); section 35")),
+        "the disclosure reversed": ("f", plant("this is not a changed outcome", "this is a changed outcome")),
+        # (g) a changed dated note, and text added to the last one
+        "a changed dated note": ("g", plant("S2 ran the six processes S1 left", "S2 ran the five processes S1 left")),
+        "text added to the notes": ("g", items(txt + "One more line.\n")),
+    }
+    for src, name in (("A", "e11_analysis.json"), ("P", "e11_posthoc.json")):  # (d) one changed byte, no value changed
+        raw = open(os.path.join(c.REPO, *c.OUTPUTS[src][0].split("/")), "rb").read()
+        assert raw.count(b"\n") > 700
+        (tmp_path / name).write_bytes(raw.replace(b"\n", b"\n ", 1))
+        planted[f"a changed byte in {name}"] = ("d", items(txt, paths={src: str(tmp_path / name)}))
+    assert {k: got for k, (want, got) in planted.items() if got != want} == {}
+    # the moved bullet passes (b) once each of its sentences says so; a later dated note is no change to the three
+    said = re.sub(r"\.(?=\s)", " (post hoc).", bound.replace("bound.**", "bound (post hoc).**"))
+    assert not any(x.startswith("(b)") for x in c.run(moved.replace(bound, said))["fails"])
+    assert items(txt.rstrip("\n") + "\n\n### Dated note (2027-01-01): a later one\n\nText.\n") == ""
+    # the tokens and the sign rules are CLAIMS's; labels are only the phrases as written
+    assert c.tokens("sigma' 0.004879; 90% interval, 23 e 5, `0a255293`, -0.1") == [("", "0.004879"), ("-", "0.1")]
+    assert c.tokens("a 95% interval, section 53") == [("", "95"), ("", "53")]
 
 
 def test_gitattributes_byte_exact_and_lf_files():
