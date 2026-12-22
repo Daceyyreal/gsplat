@@ -1,0 +1,144 @@
+sha256 6a16b89fcf35d8c6e3ed1df06cece3475eef73d40fb85bbb88fee954cfa2a1fa
+
+=== A ===
+0 E5 P1, criterion 3 | registered, SD_pool / sqrt(2n) | est 0.0054607499226863015 up 0.00797099899332904 star 0.6655947755830132 | below sigma_O* | below sigma_O* | False
+1 E5 P1, criterion 3 | SD_pool / sqrt(n) | est 0.0054607499226863015 up 0.00797099899332904 star 0.47056851628522156 | below sigma_O* | below sigma_O* | False
+2 E5 P2, criterion 3 | registered, SD_pool / sqrt(2n) | est 0.0054607499226863015 up 0.00797099899332904 star 0.24791747664392327 | below sigma_O* | below sigma_O* | False
+3 E5 P2, criterion 3 | SD_pool / sqrt(n) | est 0.0054607499226863015 up 0.00797099899332904 star 0.17530384811550825 | below sigma_O* | below sigma_O* | False
+4 E6 P_FT, criterion 3 | registered, SD_pool / sqrt(2n) | est 0.03706426079063219 up 0.05410231005511403 star 0.07252055720349493 | below sigma_O* | below sigma_O* | False
+5 E6 P_FT, criterion 3 | SD_pool / sqrt(n) | est 0.03706426079063219 up 0.05410231005511403 star 0.045822181642786314 | below sigma_O* | not below | False
+6 E6 leave-one-out, bonsai out, criterion 3 | registered, SD_pool / sqrt(2n) | est 0.03706426079063219 up 0.05410231005511403 star 0.058207847812066255 | below sigma_O* | below sigma_O* | False
+7 E6 leave-one-out, bonsai out, criterion 3 | SD_pool / sqrt(n) | est 0.03706426079063219 up 0.05410231005511403 star 0.032897785574007396 | not below | not below | True
+8 E6 leave-one-out, counter out, criterion 3 | registered, SD_pool / sqrt(2n) | est 0.03706426079063219 up 0.05410231005511403 star 0.048005105032760745 | below sigma_O* | not below | False
+9 E6 leave-one-out, counter out, criterion 3 | SD_pool / sqrt(n) | est 0.03706426079063219 up 0.05410231005511403 star 0.027828216094168877 | not below | not below | True
+10 E6 leave-one-out, kitchen out, criterion 3 | registered, SD_pool / sqrt(2n) | est 0.03706426079063219 up 0.05410231005511403 star 0.07654132088701932 | below sigma_O* | below sigma_O* | False
+11 E6 leave-one-out, kitchen out, criterion 3 | SD_pool / sqrt(n) | est 0.03706426079063219 up 0.05410231005511403 star 0.049755179831903 | below sigma_O* | not below | False
+12 E6 leave-one-out, room out, criterion 3 | registered, SD_pool / sqrt(2n) | est 0.03706426079063219 up 0.05410231005511403 star 0.0626774918076726 | below sigma_O* | below sigma_O* | False
+13 E6 leave-one-out, room out, criterion 3 | SD_pool / sqrt(n) | est 0.03706426079063219 up 0.05410231005511403 star 0.038732620896072684 | below sigma_O* | not below | False
+14 E6 leave-one-out, truck out, criterion 3 | registered, SD_pool / sqrt(2n) | est 0.03706426079063219 up 0.05410231005511403 star 0.07282877229811908 | below sigma_O* | below sigma_O* | False
+15 E6 leave-one-out, truck out, criterion 3 | SD_pool / sqrt(n) | est 0.03706426079063219 up 0.05410231005511403 star 0.04509732023651729 | below sigma_O* | not below | False
+16 E6 leave-one-out, drjohnson out, criterion 3 | registered, SD_pool / sqrt(2n) | est 0.03706426079063219 up 0.05410231005511403 star 0.0804261573537543 | below sigma_O* | below sigma_O* | False
+17 E6 leave-one-out, drjohnson out, criterion 3 | SD_pool / sqrt(n) | est 0.03706426079063219 up 0.05410231005511403 star 0.05164210391097404 | below sigma_O* | not below | False
+18 E6 leave-one-out, playroom out, criterion 3 | registered, SD_pool / sqrt(2n) | est 0.03706426079063219 up 0.05410231005511403 star 0.0627751685314282 | below sigma_O* | below sigma_O* | False
+19 E6 leave-one-out, playroom out, criterion 3 | SD_pool / sqrt(n) | est 0.03706426079063219 up 0.05410231005511403 star 0.03679206651544624 | not below | not below | True
+20 E7 tests of record (outcomes) | registered, SD_pool / sqrt(n) | est 0.025297638470803654 up 0.036926695717496204 star 0.0440265199350971 | below sigma_O* | below sigma_O* | False
+21 E7 robustness reading (outcomes) | registered, sqrt(2) x SD_BD / sqrt(n) | est 0.025297638470803654 up 0.036926695717496204 star 0.04225640699433933 | below sigma_O* | below sigma_O* | False
+22 E7 exploratory sensitivity (outcomes) | SD_pool without drjohnson / sqrt(n), df 6 | est 0.025297638470803654 up 0.036926695717496204 star 0.04158919285393514 | below sigma_O* | below sigma_O* | False
+23 E7 replicate reading (outcomes) | replicate SD / sqrt(n), df n - 1 | est 0.025297638470803654 up 0.036926695717496204 star 0.0404699045707666 | below sigma_O* | below sigma_O* | False
+R1 min star 0..3 0.17530384811550825
+R2 star range 20..23 0.0404699045707666 0.0440265199350971
+LOO registered below at est 7 [6, 8, 10, 12, 14, 16, 18] below at up90 6 [6, 10, 12, 14, 16, 18]
+LOO sqrt(n) below at est 4 [11, 13, 15, 17] below at up90 0 []
+R4/R5 ogc_gram sum 0.00020873852802682914 largest kitchen {'bonsai': 0.0623, 'counter': 0.0598, 'kitchen': 0.7542, 'room': 0.0594, 'truck': 0.0011, 'drjohnson': 0.0036, 'playroom': 0.0596}
+R4/R5 ogc_gram_ft sum 0.009616315995691965 largest kitchen {'bonsai': 0.2282, 'counter': 0.0053, 'kitchen': 0.7357, 'room': 0.0089, 'truck': 0.0178, 'drjohnson': 0.0001, 'playroom': 0.004}
+R4/R5 ogc_gram_ft_g sum 0.0022938193850940017 largest drjohnson {'bonsai': 0.2595, 'counter': 0.0008, 'kitchen': 0.267, 'room': 0.0218, 'truck': 0.0572, 'drjohnson': 0.3574, 'playroom': 0.0363}
+R4/R5 refit_term sum 0.008959587170792791 largest bonsai {'bonsai': 0.4603, 'counter': 0.007, 'kitchen': 0.4169, 'room': 0.0102, 'truck': 0.0065, 'drjohnson': 0.0978, 'playroom': 0.0012}
+R4/R5 c3dgs sum 4.211656680701049e-05 largest kitchen {'bonsai': 0.1626, 'counter': 0.027, 'kitchen': 0.5631, 'room': 0.1461, 'truck': 0.0001, 'drjohnson': 0.0062, 'playroom': 0.0948}
+R4/R5 c3dgs_ft sum 0.003994993644444836 largest kitchen {'bonsai': 0.2738, 'counter': 0.0006, 'kitchen': 0.5017, 'room': 0.0769, 'truck': 0.027, 'drjohnson': 0.0759, 'playroom': 0.0441}
+R6 c3dgs sigma 0.00245288654466559 c3dgs_ft sigma 0.023889608154547735 sigma'_R 0.028338067156709213 sigma'_G 0.0 True c3dgs_ft
+R6 per-scene widen ogc_gram -> ogc_gram_ft 7 of 7 {'bonsai': 168.78, 'counter': 4.08, 'kitchen': 44.94, 'room': 6.94, 'truck': 725.77, 'drjohnson': 1.51, 'playroom': 3.11}
+R6 per-scene widen c3dgs -> c3dgs_ft 7 of 7 {'bonsai': 159.73, 'counter': 1.94, 'kitchen': 84.51, 'room': 49.93, 'truck': 18981.18, 'drjohnson': 1156.6, 'playroom': 44.18}
+R7 0.314115051565148 [-0.14861505784487594, 0.6639991826874964] se_z 0.2886751345948129 1/sqrt(12) 0.2886751345948129
+
+=== B ===
+Cochran crit (formula, k 7, n 3): 5% 0.5611541517167815 1% 0.6644038318985732
+ogc_gram: path sigma.ogc_gram.per_scene | sigma2 2.9819789718118448e-05 sigma 0.0054607499226863015
+   Bartlett chi2 17.327247035117292 p np.float64(0.008152896855496429) | Cochran C 0.7542111089348674 (kitchen) | df_eff 3.4282830170788667 | up90 df_eff 0.01437882108192391 | registered up90 (df 14) 0.00797099899332904
+   no kitchen: sigma2 8.550935221047072e-06 sigma 0.0029241982184946137 df_eff 8.305215125414666 up90 df_eff 0.004939404878375773 up90 df 12 0.0044310995107089725
+ogc_gram_ft: path sigma.ogc_gram_ft.per_scene | sigma2 0.001373759427955995 sigma 0.03706426079063219
+   Bartlett chi2 28.080278582353863 p np.float64(9.074743937157548e-05) | Cochran C 0.7356903913033649 (kitchen) | df_eff 3.368465261262595 | up90 df_eff 0.09886121894822603 | registered up90 (df 14) 0.05410231005511403
+   no kitchen: sigma2 0.0004236141196540894 sigma 0.02058188814599111 df_eff 2.6612228629136556 up90 df_eff 0.0667583776921757 up90 df 12 0.031188171142556217
+ogc_gram_ft_g: path sigma.ogc_gram_ft_g.per_scene | sigma2 0.0003276884835848574 sigma 0.018102167924998858
+   Bartlett chi2 12.199554834344376 p np.float64(0.05766220348371468) | Cochran C 0.3574109073349869 (drjohnson) | df_eff 7.368218877201518 | up90 df_eff 0.03190473537355236 | registered up90 (df 14) 0.026423543350298218
+   no kitchen: sigma2 0.0002802415714359719 sigma 0.016740417301727335 df_eff 5.3689546552086815 up90 df_eff 0.033753676922369524 up90 df 12 0.025367108989258366
+refit_term: path refit_term.per_scene | sigma2 0.0012799410243989702 sigma 0.03577626342142189
+   Bartlett chi2 19.56611516314002 p np.float64(0.0033070826127634292) | Cochran C 0.4603418112008041 (bonsai) | df_eff 5.057459313403661 | up90 df_eff 0.07430955486290615 | registered up90 (df 14) 0.05222223389730762
+   no kitchen: sigma2 0.0008707813340408966 sigma 0.029509004287520388 df_eff 3.0679122237349046 up90 df_eff 0.08460464628405312 up90 df 12 0.044715619356082786
+c3dgs: path c3dgs_spread.c3dgs.per_scene | sigma2 6.016652401001498e-06 sigma 0.00245288654466559
+   Bartlett chi2 17.89637989189618 p np.float64(0.006496432072605638) | Cochran C 0.5631322880862776 (kitchen) | df_eff 5.3380641510517615 | up90 df_eff 0.004959619029904852 | registered up90 (df 14) 0.0035804525852855015
+   no kitchen: sigma2 3.0665613624400178e-06 sigma 0.0017511600048082466 df_eff 6.6326478329911485 up90 df_eff 0.0032150939417783476 up90 df 12 0.002653569854260287
+c3dgs_ft: path c3dgs_spread.c3dgs_ft.per_scene | sigma2 0.0005707133777778337 sigma 0.023889608154547735
+   Bartlett chi2 13.009681342617677 p np.float64(0.04288246378876485) | Cochran C 0.501709137931791 (kitchen) | df_eff 5.864243663505796 | up90 df_eff 0.0462269545115901 | registered up90 (df 14) 0.03487140873450768
+   no kitchen: sigma2 0.0003317781378412388 sigma 0.01821477800691622 df_eff 5.558532545919801 up90 df_eff 0.03612361014813124 up90 df 12 0.027601239000709585
+sigma_eq est 0.025297638470803654 reg up90 0.036926695717496204 df_eff up90 0.05254479015051473 no-kitchen est 0.02086601703776857 no-kitchen df_eff up90 0.059824519107343196
+
+Re-marks
+[0] star 0.665595 est 0.005461 below regup 0.007971 below dfeffup 0.014379 below | json agrees True
+[1] star 0.470569 est 0.005461 below regup 0.007971 below dfeffup 0.014379 below | json agrees True
+[2] star 0.247917 est 0.005461 below regup 0.007971 below dfeffup 0.014379 below | json agrees True
+[3] star 0.175304 est 0.005461 below regup 0.007971 below dfeffup 0.014379 below | json agrees True
+[4] star 0.072521 est 0.037064 below regup 0.054102 below dfeffup 0.098861 NOT   | json agrees True
+[5] star 0.045822 est 0.037064 below regup 0.054102 NOT   dfeffup 0.098861 NOT   | json agrees True
+[6] star 0.058208 est 0.037064 below regup 0.054102 below dfeffup 0.098861 NOT   | json agrees True
+[7] star 0.032898 est 0.037064 NOT   regup 0.054102 NOT   dfeffup 0.098861 NOT   | json agrees True
+[8] star 0.048005 est 0.037064 below regup 0.054102 NOT   dfeffup 0.098861 NOT   | json agrees True
+[9] star 0.027828 est 0.037064 NOT   regup 0.054102 NOT   dfeffup 0.098861 NOT   | json agrees True
+[10] star 0.076541 est 0.037064 below regup 0.054102 below dfeffup 0.098861 NOT   | json agrees True
+[11] star 0.049755 est 0.037064 below regup 0.054102 NOT   dfeffup 0.098861 NOT   | json agrees True
+[12] star 0.062677 est 0.037064 below regup 0.054102 below dfeffup 0.098861 NOT   | json agrees True
+[13] star 0.038733 est 0.037064 below regup 0.054102 NOT   dfeffup 0.098861 NOT   | json agrees True
+[14] star 0.072829 est 0.037064 below regup 0.054102 below dfeffup 0.098861 NOT   | json agrees True
+[15] star 0.045097 est 0.037064 below regup 0.054102 NOT   dfeffup 0.098861 NOT   | json agrees True
+[16] star 0.080426 est 0.037064 below regup 0.054102 below dfeffup 0.098861 NOT   | json agrees True
+[17] star 0.051642 est 0.037064 below regup 0.054102 NOT   dfeffup 0.098861 NOT   | json agrees True
+[18] star 0.062775 est 0.037064 below regup 0.054102 below dfeffup 0.098861 NOT   | json agrees True
+[19] star 0.036792 est 0.037064 NOT   regup 0.054102 NOT   dfeffup 0.098861 NOT   | json agrees True
+[20] star 0.044027 est 0.025298 below regup 0.036927 below dfeffup 0.052545 NOT   | json agrees True
+[21] star 0.042256 est 0.025298 below regup 0.036927 below dfeffup 0.052545 NOT   | json agrees True
+[22] star 0.041589 est 0.025298 below regup 0.036927 below dfeffup 0.052545 NOT   | json agrees True
+[23] star 0.040470 est 0.025298 below regup 0.036927 below dfeffup 0.052545 NOT   | json agrees True
+
+LOO six-scene sigma_R (post hoc)
+[6] bonsai-out registered, SD_pool / sqrt(2n): star 0.058208 sigma_R(6) 0.035171 below up90 df12 0.053296 below
+[7] bonsai-out SD_pool / sqrt(n): star 0.032898 sigma_R(6) 0.035171 NOT up90 df12 0.053296 NOT
+[8] counter-out registered, SD_pool / sqrt(2n): star 0.048005 sigma_R(6) 0.039928 below up90 df12 0.060504 NOT
+[9] counter-out SD_pool / sqrt(n): star 0.027828 sigma_R(6) 0.039928 NOT up90 df12 0.060504 NOT
+[10] kitchen-out registered, SD_pool / sqrt(2n): star 0.076541 sigma_R(6) 0.020582 below up90 df12 0.031188 below
+[11] kitchen-out SD_pool / sqrt(n): star 0.049755 sigma_R(6) 0.020582 below up90 df12 0.031188 below
+[12] room-out registered, SD_pool / sqrt(2n): star 0.062677 sigma_R(6) 0.039855 below up90 df12 0.060393 below
+[13] room-out SD_pool / sqrt(n): star 0.038733 sigma_R(6) 0.039855 NOT up90 df12 0.060393 NOT
+[14] truck-out registered, SD_pool / sqrt(2n): star 0.072829 sigma_R(6) 0.039677 below up90 df12 0.060123 below
+[15] truck-out SD_pool / sqrt(n): star 0.045097 sigma_R(6) 0.039677 below up90 df12 0.060123 NOT
+[16] drjohnson-out registered, SD_pool / sqrt(2n): star 0.080426 sigma_R(6) 0.040032 below up90 df12 0.060661 below
+[17] drjohnson-out SD_pool / sqrt(n): star 0.051642 sigma_R(6) 0.040032 below up90 df12 0.060661 NOT
+[18] playroom-out registered, SD_pool / sqrt(2n): star 0.062775 sigma_R(6) 0.039953 below up90 df12 0.060542 below
+[19] playroom-out SD_pool / sqrt(n): star 0.036792 sigma_R(6) 0.039953 NOT up90 df12 0.060542 NOT
+
+=== C ===
+bonsai latest S2 [(0, 0, 'S1', 'py3.13.16|torch2.11.0+cu130|cuda13.0|cudnn92700|driver580.178.04', 'cuda', 1, ['S1']), (1, 0, 'S1', 'py3.13.16|torch2.11.0+cu130|cuda13.0|cudnn92700|driver580.178.04', 'cuda', 1, ['S1']), (2, 0, 'S1', 'py3.13.16|torch2.11.0+cu130|cuda13.0|cudnn92700|driver580.178.04', 'cuda', 1, ['S1'])]
+   meta sessions: [{"session": "S1", "image": "py3.13.16|torch2.11.0+cu130|cuda13.0|cudnn92700|driver580.178.04", "env": {"python": "3.13.16", "torch": "2.11.0+cu130", "torch_cuda": "13.0", "cudnn": 92700, "packages": {"gsplat": "1.6.0", "torchpq": null, "cupy-cuda12x": null, "plas": null, "torchmetrics": "1.8.2", "numpy": "2.1.3", "pycolmap": "4.2.1", "remotezip": "0.12.6"}, "gpu": {"name": "Tesla T4", "capability": "7.5", "total_memory": 15636037632, "count": 1}, "nvidia_smi": "Tesla T4, 580.178.04, 15360 MiB\nTesla T4, 580.178.04, 15360 MiB", "nvcc": ["Build cuda_13.0.r13.0/compiler.36424714_0"]}, "session_r
+counter latest S2 [(0, 0, 'S1', 'py3.13.16|torch2.11.0+cu130|cuda13.0|cudnn92700|driver580.178.04', 'cuda', 1, ['S1']), (1, 0, 'S1', 'py3.13.16|torch2.11.0+cu130|cuda13.0|cudnn92700|driver580.178.04', 'cuda', 1, ['S1']), (2, 0, 'S1', 'py3.13.16|torch2.11.0+cu130|cuda13.0|cudnn92700|driver580.178.04', 'cuda', 1, ['S1'])]
+   meta sessions: [{"session": "S1", "image": "py3.13.16|torch2.11.0+cu130|cuda13.0|cudnn92700|driver580.178.04", "env": {"python": "3.13.16", "torch": "2.11.0+cu130", "torch_cuda": "13.0", "cudnn": 92700, "packages": {"gsplat": "1.6.0", "torchpq": null, "cupy-cuda12x": null, "plas": null, "torchmetrics": "1.8.2", "numpy": "2.1.3", "pycolmap": "4.2.1", "remotezip": "0.12.6"}, "gpu": {"name": "Tesla T4", "capability": "7.5", "total_memory": 15636037632, "count": 1}, "nvidia_smi": "Tesla T4, 580.178.04, 15360 MiB\nTesla T4, 580.178.04, 15360 MiB", "nvcc": ["Build cuda_13.0.r13.0/compiler.36424714_0"]}, "session_r
+kitchen latest S2 [(0, 0, 'S1', 'py3.13.16|torch2.11.0+cu130|cuda13.0|cudnn92700|driver580.178.04', 'cuda', 1, ['S1']), (1, 0, 'S2', 'py3.13.16|torch2.11.0+cu130|cuda13.0|cudnn92700|driver580.178.04', 'cuda', 1, ['S2']), (2, 0, 'S2', 'py3.13.16|torch2.11.0+cu130|cuda13.0|cudnn92700|driver580.178.04', 'cuda', 1, ['S2'])]
+   meta sessions: [{"session": "S1", "image": "py3.13.16|torch2.11.0+cu130|cuda13.0|cudnn92700|driver580.178.04", "env": {"python": "3.13.16", "torch": "2.11.0+cu130", "torch_cuda": "13.0", "cudnn": 92700, "packages": {"gsplat": "1.6.0", "torchpq": null, "cupy-cuda12x": null, "plas": null, "torchmetrics": "1.8.2", "numpy": "2.1.3", "pycolmap": "4.2.1", "remotezip": "0.12.6"}, "gpu": {"name": "Tesla T4", "capability": "7.5", "total_memory": 15636037632, "count": 1}, "nvidia_smi": "Tesla T4, 580.178.04, 15360 MiB\nTesla T4, 580.178.04, 15360 MiB", "nvcc": ["Build cuda_13.0.r13.0/compiler.36424714_0"]}, "session_r
+room latest S2 [(0, 0, 'S2', 'py3.13.16|torch2.11.0+cu130|cuda13.0|cudnn92700|driver580.178.04', 'cuda', 1, ['S2']), (1, 0, 'S2', 'py3.13.16|torch2.11.0+cu130|cuda13.0|cudnn92700|driver580.178.04', 'cuda', 1, ['S2']), (2, 0, 'S2', 'py3.13.16|torch2.11.0+cu130|cuda13.0|cudnn92700|driver580.178.04', 'cuda', 1, ['S2'])]
+   meta sessions: [{"session": "S2", "image": "py3.13.16|torch2.11.0+cu130|cuda13.0|cudnn92700|driver580.178.04", "env": {"python": "3.13.16", "torch": "2.11.0+cu130", "torch_cuda": "13.0", "cudnn": 92700, "packages": {"gsplat": "1.6.0", "torchpq": null, "cupy-cuda12x": null, "plas": null, "torchmetrics": "1.8.2", "numpy": "2.1.3", "pycolmap": "4.2.1", "remotezip": "0.12.6"}, "gpu": {"name": "Tesla T4", "capability": "7.5", "total_memory": 15636037632, "count": 1}, "nvidia_smi": "Tesla T4, 580.178.04, 15360 MiB\nTesla T4, 580.178.04, 15360 MiB", "nvcc": ["Build cuda_13.0.r13.0/compiler.36424714_0"]}, "session_r
+truck latest S2 [(0, 0, 'S1', 'py3.13.16|torch2.11.0+cu130|cuda13.0|cudnn92700|driver580.178.04', 'cuda', 1, ['S1']), (1, 0, 'S1', 'py3.13.16|torch2.11.0+cu130|cuda13.0|cudnn92700|driver580.178.04', 'cuda', 1, ['S1']), (2, 0, 'S1', 'py3.13.16|torch2.11.0+cu130|cuda13.0|cudnn92700|driver580.178.04', 'cuda', 1, ['S1'])]
+   meta sessions: [{"session": "S1", "image": "py3.13.16|torch2.11.0+cu130|cuda13.0|cudnn92700|driver580.178.04", "env": {"python": "3.13.16", "torch": "2.11.0+cu130", "torch_cuda": "13.0", "cudnn": 92700, "packages": {"gsplat": "1.6.0", "torchpq": null, "cupy-cuda12x": null, "plas": null, "torchmetrics": "1.8.2", "numpy": "2.1.3", "pycolmap": "4.2.1", "remotezip": "0.12.6"}, "gpu": {"name": "Tesla T4", "capability": "7.5", "total_memory": 15636037632, "count": 1}, "nvidia_smi": "Tesla T4, 580.178.04, 15360 MiB\nTesla T4, 580.178.04, 15360 MiB", "nvcc": ["Build cuda_13.0.r13.0/compiler.36424714_0"]}, "session_r
+drjohnson latest S2 [(0, 0, 'S2', 'py3.13.16|torch2.11.0+cu130|cuda13.0|cudnn92700|driver580.178.04', 'cpu', 1, ['S2']), (1, 0, 'S2', 'py3.13.16|torch2.11.0+cu130|cuda13.0|cudnn92700|driver580.178.04', 'cpu', 1, ['S2']), (2, 0, 'S2', 'py3.13.16|torch2.11.0+cu130|cuda13.0|cudnn92700|driver580.178.04', 'cpu', 1, ['S2'])]
+   meta sessions: [{"session": "S2", "image": "py3.13.16|torch2.11.0+cu130|cuda13.0|cudnn92700|driver580.178.04", "env": {"python": "3.13.16", "torch": "2.11.0+cu130", "torch_cuda": "13.0", "cudnn": 92700, "packages": {"gsplat": "1.6.0", "torchpq": null, "cupy-cuda12x": null, "plas": null, "torchmetrics": "1.8.2", "numpy": "2.1.3", "pycolmap": "4.2.1", "remotezip": "0.12.6"}, "gpu": {"name": "Tesla T4", "capability": "7.5", "total_memory": 15636037632, "count": 1}, "nvidia_smi": "Tesla T4, 580.178.04, 15360 MiB\nTesla T4, 580.178.04, 15360 MiB", "nvcc": ["Build cuda_13.0.r13.0/compiler.36424714_0"]}, "session_r
+playroom latest S2 [(0, 0, 'S1', 'py3.13.16|torch2.11.0+cu130|cuda13.0|cudnn92700|driver580.178.04', 'cuda', 1, ['S1']), (1, 0, 'S1', 'py3.13.16|torch2.11.0+cu130|cuda13.0|cudnn92700|driver580.178.04', 'cuda', 1, ['S1']), (2, 0, 'S1', 'py3.13.16|torch2.11.0+cu130|cuda13.0|cudnn92700|driver580.178.04', 'cuda', 1, ['S1'])]
+   meta sessions: [{"session": "S1", "image": "py3.13.16|torch2.11.0+cu130|cuda13.0|cudnn92700|driver580.178.04", "env": {"python": "3.13.16", "torch": "2.11.0+cu130", "torch_cuda": "13.0", "cudnn": 92700, "packages": {"gsplat": "1.6.0", "torchpq": null, "cupy-cuda12x": null, "plas": null, "torchmetrics": "1.8.2", "numpy": "2.1.3", "pycolmap": "4.2.1", "remotezip": "0.12.6"}, "gpu": {"name": "Tesla T4", "capability": "7.5", "total_memory": 15636037632, "count": 1}, "nvidia_smi": "Tesla T4, 580.178.04, 15360 MiB\nTesla T4, 580.178.04, 15360 MiB", "nvcc": ["Build cuda_13.0.r13.0/compiler.36424714_0"]}, "session_r
+kitchen S1 configs ['p0_o0_c3dgs', 'p0_o0_c3dgs_ft', 'p0_o0_ogc_gram', 'p0_o0_ogc_gram_ft', 'p0_o0_ogc_gram_ft_g', 'uncompressed'] all held unchanged in S2: True
+bonsai S1 configs ['p0_o0_c3dgs', 'p0_o0_c3dgs_ft', 'p0_o0_ogc_gram', 'p0_o0_ogc_gram_ft', 'p0_o0_ogc_gram_ft_g', 'p0_o1_c3dgs', 'p0_o1_c3dgs_ft', 'p0_o1_ogc_gram', 'p0_o1_ogc_gram_ft', 'p0_o1_ogc_gram_ft_g', 'p0_o2_c3dgs', 'p0_o2_c3dgs_ft', 'p0_o2_ogc_gram', 'p0_o2_ogc_gram_ft', 'p0_o2_ogc_gram_ft_g', 'uncompressed'] all held unchanged in S2: True
+max |per-scene var from bundles - JSON| 0
+scipy bartlett raw ogc_gram BartlettResult(statistic=np.float64(17.327247035117292), pvalue=np.float64(0.008152896855496429))
+scipy bartlett raw ogc_gram_ft BartlettResult(statistic=np.float64(28.080278582353863), pvalue=np.float64(9.074743937157548e-05))
+scipy bartlett raw ogc_gram_ft_g BartlettResult(statistic=np.float64(12.199554834344376), pvalue=np.float64(0.05766220348371468))
+scipy bartlett raw c3dgs BartlettResult(statistic=np.float64(17.896379891896206), pvalue=np.float64(0.006496432072605574))
+scipy bartlett raw c3dgs_ft BartlettResult(statistic=np.float64(13.009681342617677), pvalue=np.float64(0.04288246378876485))
+scipy bartlett raw refit_term BartlettResult(statistic=np.float64(19.566115163140008), pvalue=np.float64(0.003307082612763446))
+
+kitchen
+  c3dgs: o0 28.789913177490234 o1 28.780198832920618 o2 28.78444344656808 | o0 - mean(o1,o2) 0.007592037745887126 | |o1-o2| 0.004244613647461648 | farthest from 3-mean: o0 | status ['ok', 'ok', 'ok'] attempt ['0', '0', '0']
+  c3dgs_ft: o0 29.958460371834892 o1 30.008404704502652 o2 30.047792053222658 | o0 - mean(o1,o2) -0.06963800702776268 | |o1-o2| 0.03938734872000538 | farthest from 3-mean: o0 | status ['ok', 'ok', 'ok'] attempt ['0', '0', '0']
+  ogc_gram: o0 29.406950024196078 o1 29.41216926574707 o2 29.430816841125488 | o0 - mean(o1,o2) -0.014543029240201122 | |o1-o2| 0.018647575378416548 | farthest from 3-mean: o2 | status ['ok', 'ok', 'ok'] attempt ['0', '0', '0']
+  ogc_gram_ft: o0 30.093836866106304 o1 29.94169475010463 o2 30.079922676086426 | o0 - mean(o1,o2) 0.08302815301077615 | |o1-o2| 0.1382279259817949 | farthest from 3-mean: o1 | status ['ok', 'ok', 'ok'] attempt ['0', '0', '0']
+  ogc_gram_ft_g: o0 30.047277368818012 o1 29.998148482186455 o2 30.027896962847027 | o0 - mean(o1,o2) 0.03425464630127095 | |o1-o2| 0.02974848066057234 | farthest from 3-mean: o1 | status ['ok', 'ok', 'ok'] attempt ['0', '0', '0']
+
+bonsai
+  c3dgs: o0 30.24450410378946 o1 30.24454926155709 o2 30.239993894422376 | o0 - mean(o1,o2) 0.002232525799726659 | |o1-o2| 0.004555367134713606 | farthest from 3-mean: o2 | status ['ok', 'ok', 'ok'] attempt ['0', '0', '0']
+  c3dgs_ft: o0 31.154080519805085 o1 31.2027084247486 o2 31.217233657836914 | o0 - mean(o1,o2) -0.05589052148767237 | |o1-o2| 0.014525233088313882 | farthest from 3-mean: o0 | status ['ok', 'ok', 'ok'] attempt ['0', '0', '0']
+  ogc_gram: o0 30.900423720076276 o1 30.899498501339473 o2 30.893767691947318 | o0 - mean(o1,o2) 0.0037906234328808353 | |o1-o2| 0.0057308093921548675 | farthest from 3-mean: o2 | status ['ok', 'ok', 'ok'] attempt ['0', '0', '0']
+  ogc_gram_ft: o0 31.245647172670107 o1 31.337537507753115 o2 31.275792147662187 | o0 - mean(o1,o2) -0.061017655037542085 | |o1-o2| 0.0617453600909279 | farthest from 3-mean: o1 | status ['ok', 'ok', 'ok'] attempt ['0', '0', '0']
+  ogc_gram_ft_g: o0 31.30879170185811 o1 31.288551124366553 o2 31.337124437899202 | o0 - mean(o1,o2) -0.0040460792747687435 | |o1-o2| 0.04857331353264982 | farthest from 3-mean: o2 | status ['ok', 'ok', 'ok'] attempt ['0', '0', '0']
