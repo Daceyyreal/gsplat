@@ -10957,6 +10957,143 @@ def test_e11_analysis_names_and_registered_decisions():
     assert "**FROZEN.**" in e11.__doc__ and "dated note" in e11.__doc__
 
 
+# ------------------------------------------------------ E11's post hoc quantities (bench/gn/e11_posthoc.py)
+def _e11_posthoc_record(path):
+    """The review's record (audits/e11_review_20261220/review_out.txt), parsed to e11_posthoc.json's paths: (full, cut).
+    ``full[path]`` is the text the record prints at full precision (a float's repr, a name or a mark). ``cut[path]`` is
+    (text, digits) for the 66 values it rounded when it printed them: 42 shares (4 digits) and the six-scene sigma_R and
+    df-12 bound of the 12 leave-one-out cases other than kitchen's (6 digits)."""
+    import ast
+    import re
+
+    lines = open(path, encoding="utf-8").read().splitlines()
+    num = r"(?:np\.float64\()?([-+0-9.e]+)\)?"
+    mark = {"below": "below sigma_O*", "NOT": "not below"}
+    full, cut = {("inputs", "e11_analysis_sha256"): lines[0].split()[1]}, {}
+
+    def rows(pattern, n):
+        got = [m.groups() for m in (re.fullmatch(pattern, x) for x in lines) if m]
+        assert len(got) == n, (pattern, len(got))
+        return got
+
+    # item 1, per row
+    for row, tot, scene, shares in rows(r"R4/R5 (\S+) sum (\S+) largest (\S+) (\{.*\})", 6):
+        full[("per_row", row, "per_scene_sum")], full[("per_row", row, "cochran", "scene")] = tot, scene
+        for s, x in ast.literal_eval(shares).items():
+            cut[("per_row", row, "shares", s)] = (repr(x), 4)
+    names = []
+    for row, src, s2, s in rows(r"(\S+): path (\S+) \| sigma2 (\S+) sigma (\S+)", 6):
+        names.append(row)
+        full.update({("per_row", row, "source"): src, ("per_row", row, "sigma2"): s2, ("per_row", row, "sigma"): s})
+    keys = (("bartlett", "chi2"), ("bartlett", "p"), ("cochran", "C"), ("cochran", "scene"), ("df_eff",),
+            ("upper90_df_eff",), ("upper90_registered",))
+    for row, g in zip(names, rows(rf"   Bartlett chi2 {num} p {num} \| Cochran C {num} \((\w+)\) \| df_eff {num}"
+                                  rf" \| up90 df_eff {num} \| registered up90 \(df 14\) {num}", 6)):
+        assert full[("per_row", row, "cochran", "scene")] == g[3]
+        full.update({("per_row", row) + k: x for k, x in zip(keys, g)})
+    keys = ("sigma2", "sigma", "df_eff", "upper90_df_eff", "upper90_df12")
+    for row, g in zip(names, rows(rf"   no kitchen: sigma2 {num} sigma {num} df_eff {num} up90 df_eff {num}"
+                                  rf" up90 df 12 {num}", 6)):
+        full.update({("per_row", row, "without_kitchen", k): x for k, x in zip(keys, g)})
+    (c5, c1), = rows(rf"Cochran crit \(formula, k 7, n 3\): 5% {num} 1% {num}", 1)
+    full[("cochran_critical", "0.05")], full[("cochran_critical", "0.01")] = c5, c1
+    keys = (("estimate",), ("upper90_registered",), ("upper90_df_eff",), ("without_kitchen", "estimate"),
+            ("without_kitchen", "upper90_df_eff"))
+    (*g,), = rows(rf"sigma_eq est {num} reg up90 {num} df_eff up90 {num} no-kitchen est {num}"
+                  rf" no-kitchen df_eff up90 {num}", 1)
+    full.update({("sigma_eq",) + k: x for k, x in zip(keys, g)})
+
+    # items 2 and 3: the re-marks (the record prints block A in full, the re-mark lines' numbers to 6 digits)
+    reg = rows(r"(\d+) (.+?) \| (.+?) \| est (\S+) up (\S+) star (\S+) \| (.+?) \| (.+?) \| (?:True|False)", 24)
+    six = r"(\d+\.\d{6})"
+    again = rows(rf"\[(\d+)\] star {six} est {six} (\w+) +regup {six} (\w+) +dfeffup {six} (\w+) +\| json agrees True",
+                 24)
+    for (i, dec, form, est, up, star, me, mu), r in zip(reg, again):
+        eff = full[{"E5": ("per_row", "ogc_gram", "upper90_df_eff"), "E6": ("per_row", "ogc_gram_ft", "upper90_df_eff"),
+                    "E7": ("sigma_eq", "upper90_df_eff")}[dec[:2]]]
+        assert r[0] == i and (mark[r[3]], mark[r[5]]) == (me, mu)
+        assert [f"{float(x):.6f}" for x in (star, est, up, eff)] == [r[1], r[2], r[4], r[6]]
+        full.update({("remarked", int(i), k): x for k, x in (
+            ("index", i), ("decision", dec), ("se_form", form), ("sigma_star", star), ("estimate", est),
+            ("upper90_registered", up), ("upper90_df_eff", eff), ("at_estimate", me), ("at_upper90_registered", mu),
+            ("at_upper90_df_eff", mark[r[7]]))})
+    loo = rows(rf"\[(\d+)\] (\w+)-out (.+?): star {six} sigma_R\(6\) {six} (\w+) up90 df12 {six} (\w+)", 14)
+    for j, (i, left, form, star, s6, me, u6, mu) in enumerate(loo):
+        a, p = reg[int(i)], ("leave_one_out_six_scene", j)
+        assert a[2] == form and f", {left} out" in a[1] and f"{float(a[5]):.6f}" == star
+        full.update({p + (k,): x for k, x in (
+            ("index", i), ("decision", a[1]), ("se_form", form), ("left_out", left), ("sigma_star", a[5]),
+            ("at_estimate", mark[me]), ("at_upper90_df12", mark[mu]))})
+        if left == "kitchen":  # the record's "no kitchen" line has both in full
+            full[p + ("sigma_R_six",)] = full[("per_row", "ogc_gram_ft", "without_kitchen", "sigma")]
+            full[p + ("upper90_df12",)] = full[("per_row", "ogc_gram_ft", "without_kitchen", "upper90_df12")]
+        else:
+            cut[p + ("sigma_R_six",)], cut[p + ("upper90_df12",)] = (s6, 6), (u6, 6)
+
+    # item 4: the session check
+    for scene, latest, info in rows(r"(\w+) latest (S\d) (\[.*\])", 7):
+        if scene in ("kitchen", "bonsai"):
+            full[("session_check", scene, "latest_copy")] = latest
+            full.update({("session_check", scene, "sessions", f"o{x[0]}"): x[2] for x in ast.literal_eval(info)})
+    vals = rows(rf"  (\w+): o0 {num} o1 {num} o2 {num} \| o0 - mean\(o1,o2\) {num} \| \|o1-o2\| {num}"
+                r" \| farthest from 3-mean: (o\d) \| status \['ok', 'ok', 'ok'\] attempt .*", 10)
+    assert [x for x in lines if x in ("kitchen", "bonsai")] == ["kitchen", "bonsai"]
+    keys = ("o0", "o1", "o2", "o0_minus_mean_o1_o2", "abs_o1_minus_o2", "farthest_from_mean")
+    for j, (row, *g) in enumerate(vals):
+        p = ("session_check", "kitchen" if j < 5 else "bonsai", "rows", row)
+        full.update({p + (k,): x for k, x in zip(keys, g)})
+    return full, cut
+
+
+def test_e11_posthoc_equals_the_reviews_record(tmp_path):
+    """bench/gn/e11_posthoc.py's output, value by value against audits/e11_review_20261220/review_out.txt (Dace's step 3
+    of 2026-12-21): the label is there; every value of the output has its value in the record and the reverse, and they
+    are equal as text, a float by its repr, with no tolerance. The record itself rounded 66 values when it printed them
+    (_e11_posthoc_record): those are compared as text at the printed digits, and each is also checked at full precision
+    against the same arithmetic on kaggle/e11_analysis/e11_analysis.json's per-scene variances. The committed output,
+    once it exists, passes the same checks and equals a fresh one."""
+    import e11_posthoc as ep
+    from scipy import stats
+
+    def flat(x, p=()):
+        items = x.items() if isinstance(x, dict) else enumerate(x) if isinstance(x, list) else None
+        return {p: x} if items is None else {q: v for k, y in items for q, v in flat(y, p + (k,)).items()}
+
+    def check(res):
+        assert res["label"] == "post hoc, computed before declaration (FINDINGS process note 2026-12-21)"
+        got = flat(res)
+        got.pop(("label",))
+        full, cut = _e11_posthoc_record(os.path.join(root, "audits", "e11_review_20261220", "review_out.txt"))
+        assert len(cut) == 66 and not set(full) & set(cut) and set(got) == set(full) | set(cut)
+        for p, text in full.items():
+            assert (got[p] if isinstance(got[p], str) else repr(got[p])) == text, p
+        V = {row: flat(ep._node(ana, row)["per_scene"]) for row in ep.ROWS}
+        for p, (text, digits) in cut.items():
+            x = got[p]
+            assert (repr(round(x, 4)) if digits == 4 else f"{x:.6f}") == text, p
+            if digits == 4:
+                v = V[p[1]]
+                assert x == v[(p[3],)] / sum(v.values()), p
+            else:
+                left = res[p[0]][p[1]]["left_out"]
+                m = sum(V["ogc_gram_ft"][(s,)] for s in ep.SCENES if s != left) / 6
+                assert x == math.sqrt(m if p[2] == "sigma_R_six" else m * 12 / stats.chi2.ppf(0.05, 12)), p
+
+    root = os.path.dirname(os.path.dirname(HERE))
+    ana, _ = ep.load_analysis()
+    out = str(tmp_path / "e11_posthoc.json")
+    assert ep.main(["--out", out]) == 0
+    raw = open(out, "rb").read()
+    res = json.loads(raw.decode("utf-8"))
+    assert raw.decode("utf-8") == json.dumps(res, indent=1, sort_keys=True) + "\n" and b"\r" not in raw
+    check(res)
+    committed = os.path.join(root, "kaggle", "e11_analysis", "e11_posthoc.json")
+    if os.path.exists(committed):  # committed after this test, from one run of the script
+        kept = json.load(open(committed, encoding="utf-8"))
+        check(kept)
+        assert kept == res
+
+
 # ------------------------------------------------------ E11's mechanics (bench/gn/e11_mechanics.py), synthetic inputs only
 _E11M_T0 = 1797000000.0  # a synthetic notebook start (epoch seconds, UTC)
 _E11M_S1 = [[("bonsai", 7000.0, ("done",) * 3), ("counter", 7200.0, ("done",) * 3), ("truck", 5600.0, ("done",) * 3),
