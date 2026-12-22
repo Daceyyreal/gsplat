@@ -197,9 +197,12 @@ FINDINGS' dated note, after the fact, alone (`fd581bdc`: post hoc quantities com
 records (`4965085d`, `audits/e11_review_20261220/`); `bench/gn/e11_posthoc.py` and its test (`802a8a68`) and its output,
 data only (`591950ab`, `kaggle/e11_analysis/e11_posthoc.json`); section 36's text a scratch draft, not committed; pushed
 `b37cc8b2..591950ab` ("E11's review ...").
-**Next action: Dace reviews the s36 draft; then s36 text (alone), check_s36, CLAIMS, paper. Open: E9 items 1-3; before
-any later run of `gn_e7_scene.py`'s process loop (E9 if it uses it), `save()` right after the writes at `:594`/`:596`,
-note first.**
+**Section 36 written, check_s36 (2026-12-22):** Dace's rulings on the draft (the 66 rounded values' rule accepted, that
+open item closed); FINDINGS section 36's text, alone (`5ab77075`); `bench/gn/check_s36.py` and its test (`d3716aa2`: 388
+numbers, 21 planted failures); pushed `b70c94d8..d3716aa2` ("Section 36 written, check_s36").
+**Next action: CLAIMS rows for E11 (incl. 23 e 5's disclosure for readings 7, 9, 19, and the post hoc block's label),
+then the paper (QUOTES rows for the statistical methods first). Open: E9 items 1-3; before any later run of
+`gn_e7_scene.py`'s process loop (E9 if it uses it), `save()` right after the writes at `:594`/`:596`, note first.**
 
 ## Context and rules
 
@@ -8594,6 +8597,49 @@ declaration, against FINDINGS' rule; they go into section 36 disclosed as exactl
 - **Scratch for Dace to delete** (after the section 36 text is committed, the first one):
   `C:\Users\Dace\AppData\Local\Temp\claude\s\472401971952\scratchpad\` (the draft, the review's originals, `e11_run2\`);
   `F:\pytest_tmp\note_posthoc_20261221_130702\` (the stopped gate's folder); still there from earlier:
+  `D:\verify_20261218\`, `F:\e13_eolclone\`, `F:\e13_dryrun\`, `F:\e11_s2_work\`, `F:\e11_s1_work\`,
+  `F:\e11_preflight\`, `F:\pytest_tmp\pytest-of-Dace\`, `F:\pytest_tmp\rule6_dev1` to `rule6_dev3`, the `tmp*` folders
+  in `F:\pytest_tmp\`, and the Downloads copies of `E11_bundle_S1.zip` and `E11_bundle_S2.zip` (archived in
+  `F:\bundles_archive\`).
+
+### Section 36 written, check_s36 (2026-12-22; Dace's steps 1-5 after the draft's review)
+
+Dace confirmed that no Kaggle session was running. Every commit went through `kaggle/gated_commit.py`; the two gates
+below passed on their first try (0 skipped).
+
+**Dace's rulings on the draft.** The equality test's handling of the 66 rounded values is accepted (the printed digits
+plus an exact recomputation); the open item is closed, and the rule stands in the docstring of
+`test_e11_posthoc_equals_the_reviews_record` since `802a8a68`. The draft's four points are accepted: section 36's
+heading and opening replaced, the disclosure for readings 7, 9 and 19, the same disclosure due in CLAIMS, and the three
+additions. QUOTES rows for Bartlett, Cochran, Satterthwaite, Fisher's z and the chi-square interval's exactness are due
+at the paper step.
+
+| Commit | What | Gate |
+|---|---|---|
+| `5ab77075` | FINDINGS section 36: E11's write-up, alone, with Dace's changes C1-C9; it replaces the "in progress" heading and opening paragraph. The three dated notes and everything before the section are byte-identical to `b70c94d8` | 304 |
+| `d3716aa2` | `bench/gn/check_s36.py`, `test_section_36_against_the_committed_outputs`, and `paper/figs/out/app_checkers.csv` and `.tex` with check_s36's row (the appendix lists every checker) | 305 |
+
+- **C3, the timing's dated record:** this file's entry "While E11 S1 runs (2026-12-10)" (`6d44ad85`): `bench/gn/e11.py`
+  "was committed before any E11 bundle reached this machine and is **frozen**". Section 36 cites it as
+  `kaggle/HANDOFF.md:8010-8011` at `b70c94d8`.
+- **C5, D's definition:** 23 e 4 (`kaggle/PREREG_GN.md:5166`), `D_{s,v} = x_{s,G,v} - x_{s,R,v}`. **C7:** Dace's two
+  values confirmed.
+- **Before the text's commit** every listed number was re-read from its path and matched (355 listed: 326 values, 29
+  counts or cited records).
+- **check_s36:** 388 numbers (table indexes and counts included) against their paths, 0 failures; 21 planted failures,
+  each caught by exactly the items it breaks. It allows a later dated note after the three; a number added to the
+  write-up, or moved in it, needs its declared path there too.
+- **Not changed, for Dace to know:** neither section 35 nor 36 has an entry in FINDINGS' summary or in its Sources list
+  (sections 33 and 34 have both).
+- **Memory:** WSL came up during the session, and the commit charge started the gates at about 16 GiB: peaks 18.32 and
+  18.57 of 20.02 GiB, C: never below 3.72 GiB. This entry's first gate was stopped by the memory watcher at 19.33 GiB
+  (WSL had grown from 2.8 to 3.4 GB), not by a test failure; it was committed on its one retry.
+- **Pushed:** `b70c94d8..d3716aa2` to fork (fast-forward, after the ancestor check).
+- **This entry** is committed alone through `gated_commit.py` and pushed after the ancestor check.
+- **Next action:** see the top summary.
+- **Scratch for Dace to delete:** `C:\Users\Dace\AppData\Local\Temp\claude\s\472401971952\scratchpad\` (section 36 and
+  its records are committed, so nothing in it is needed any more); `F:\pytest_tmp\handoff_wrapup_s36_20261222_074627\`
+  (the stopped gate's; `gated_commit.py` removed the older `note_posthoc_20261221_130702`); still there from earlier:
   `D:\verify_20261218\`, `F:\e13_eolclone\`, `F:\e13_dryrun\`, `F:\e11_s2_work\`, `F:\e11_s1_work\`,
   `F:\e11_preflight\`, `F:\pytest_tmp\pytest-of-Dace\`, `F:\pytest_tmp\rule6_dev1` to `rule6_dev3`, the `tmp*` folders
   in `F:\pytest_tmp\`, and the Downloads copies of `E11_bundle_S1.zip` and `E11_bundle_S2.zip` (archived in
