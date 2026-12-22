@@ -347,6 +347,20 @@ before computing these (`cf26643f`); no run, no verdict.**
     (CRLF) and stored as written. A section-36 check hashes the committed bytes; if it regenerates the output, it
     compares parsed JSON, not bytes. A second run, identical but for `--out`, which points to a scratch path outside the
     repository, checks that the output is byte-identical.
+- **2026-12-21, after the fact: post hoc quantities computed before declaration.** FINDINGS lines below are those of
+  `b37cc8b2`, each with a quoted anchor; this note adds its lines after line 349. Committed alone, before the audit
+  record and the post hoc result file. No value changes. While E11's committed output (911980a6) was being reviewed, the
+  following were computed in scratch before any declaration, contrary to this file's rule that post hoc analyses are
+  declared before they are computed (lines 230-231, "each post-hoc analysis is declared, committed alone and pushed
+  before it is computed"): first during review outside the repo, then recomputed by Claude Code
+  (audits/e11_review_20261220/).
+  - (1) Per row (ogc_gram, ogc_gram_ft, ogc_gram_ft_g, refit_term, c3dgs, c3dgs_ft): per-scene shares, Bartlett's test,
+    Cochran's C, Satterthwaite df_eff and the 90% upper bound at df_eff, with and without kitchen.
+  - (2) readings.registered re-marked at that bound.
+  - (3) Each leave-one-out case's own six-scene sigma_R, its df-12 upper bound, and the re-marks.
+  - (4) Kitchen's and bonsai's per-process PSNR_ii by session.
+  - Section 36 reports them labelled 'post hoc, computed before declaration'. None enters any verdict, test of record
+    or CLAIMS status; the registered readings (23 e 5) stay primary.
 
 ## Sources
 
