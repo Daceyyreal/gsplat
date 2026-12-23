@@ -33,6 +33,7 @@ import g0  # noqa: E402
 import g1  # noqa: E402
 import gn_metric as gm  # noqa: E402
 import gn_vq as vq  # noqa: E402
+from handoff_files import handoff_text  # noqa: E402
 import sh_basis as sb  # noqa: E402
 import toy_render as tr  # noqa: E402
 
@@ -3102,6 +3103,18 @@ def test_findings_section_13_numbers_recheck_from_the_repo():
     assert res["fails"] == [] and res["n_numbers"] > 100
 
 
+def test_handoff_text_reads_the_live_file_and_the_archive(tmp_path):
+    """bench/gn/handoff_files.py (FINDINGS' process note of 2026-12-23): the live file alone without an archive, both with
+    one, an error without the live file."""
+    (tmp_path / "kaggle").mkdir()
+    with pytest.raises(FileNotFoundError):
+        handoff_text(str(tmp_path))
+    (tmp_path / "kaggle" / "HANDOFF.md").write_text("live\n", encoding="utf-8")
+    assert handoff_text(str(tmp_path)) == "live\n"
+    (tmp_path / "kaggle" / "HANDOFF_ARCHIVE.md").write_text("archived \u2013\n", encoding="utf-8")
+    assert handoff_text(str(tmp_path)).split("\n") == ["live", "", "archived \u2013", ""]
+
+
 def test_findings_section_14_numbers_recheck_from_the_repo():
     import check_s14
 
@@ -4460,7 +4473,7 @@ def _appendix_failures(out):
         with open(os.path.join(repo, rel), encoding="utf-8") as f:
             return f.read()
 
-    bad, handoff, prereg = [], text("kaggle/HANDOFF.md"), text("kaggle/PREREG_GN.md")
+    bad, handoff, prereg = [], handoff_text(repo), text("kaggle/PREREG_GN.md")
     lines = prereg.split("\n")
     # ------------------------------------------------------------------- the registration history
     rows = table("app_prereg")

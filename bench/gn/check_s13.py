@@ -6,7 +6,8 @@ against the committed files.
 It reads only committed files: the E3p bundle (``kaggle/gn_e3p/gn3p/``), E2b's and E2c's verdict files (for the
 earlier ``rho_cv``), E2c's rows (iterations at K = 65,536), ``bench/gn/e3p_estimate.py`` (the post-hoc cost
 estimate, itself built from the E3p, E2c and E2 files) and, for the quoted pre-run estimate, the E3p section of
-``kaggle/HANDOFF.md``. Each quoted number is recomputed and must appear in the text, each claim is
+HANDOFF (the live file or its archive, ``handoff_files.py``).
+Each quoted number is recomputed and must appear in the text, each claim is
 re-asserted, and every numeric token of the text must be a recomputed string or a listed constant. It prints
 each failure and exits 1 if there is any, 0 otherwise. Built like ``check_s12.py``.
 """
@@ -22,10 +23,10 @@ REPO = os.path.dirname(os.path.dirname(HERE))
 if HERE not in sys.path:
     sys.path.insert(0, HERE)
 import e3p_estimate as est  # noqa: E402
+from handoff_files import handoff_text  # noqa: E402
 
 B = os.path.join(REPO, "kaggle", "gn_e3p", "gn3p")
 FINDINGS = os.path.join(REPO, "kaggle", "FINDINGS.md")
-HANDOFF = os.path.join(REPO, "kaggle", "HANDOFF.md")
 SCENES = ("bicycle", "train")
 LABS = ("0", "1e-3", "1e-2", "1e-1", "3e-1", "1", "3")
 NUM = re.compile(r"(?<![\w.])[-+]?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?(?:e[-+]?\d+)?%?(?!\w)")
@@ -233,7 +234,7 @@ def run():
     want(stamps[0][:16], "first row")
     want(stamps[-1][:16], "last row")
     # the pre-run estimate, as HANDOFF gave it
-    hand = re.sub(r"\s+", " ", open(HANDOFF, encoding="utf-8").read())
+    hand = re.sub(r"\s+", " ", handoff_text(REPO))
     for q in ("13,105-17,028", "6,817-7,618", "423-509"):
         check(q in hand, f"HANDOFF's pre-run estimate {q}")
         want(q, "pre-run estimate")

@@ -4,7 +4,8 @@ the committed files.
     python bench/gn/check_s16.py
 
 It reads only committed files: the E4p bundle (``kaggle/gn_e4p/gn4p/``), E3r's and E3p's rows and summary
-(``kaggle/gn_e3r/gn3r/``, ``kaggle/gn_e3p/gn3p/``), the pre-run estimate (``kaggle/HANDOFF.md``, "E4p notebook"), note i's
+(``kaggle/gn_e3r/gn3r/``, ``kaggle/gn_e3p/gn3p/``), the pre-run estimate (HANDOFF, live file or archive,
+"E4p notebook"), note i's
 feasibility and Amendment 15 e (``kaggle/PREREG_GN.md``), ``kaggle/E4_DESIGN.md`` (fact 1) and this repository's own job,
 hooks, wrapper and ``bench/gn/`` source for the file:line citations, read at the commit E4p ran at. OGC's line numbers
 (``vq.py`` at ``49ccae72``) and C3DGS's (at ``2a234af5``) were read from their sources, which are not in the repository;
@@ -20,13 +21,14 @@ import os
 import re
 import sys
 
+from handoff_files import handoff_text
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(HERE))
 E4P = os.path.join(REPO, "kaggle", "gn_e4p", "gn4p")
 E3R = os.path.join(REPO, "kaggle", "gn_e3r", "gn3r")
 E3P = os.path.join(REPO, "kaggle", "gn_e3p", "gn3p")
 FINDINGS = os.path.join(REPO, "kaggle", "FINDINGS.md")
-HANDOFF = os.path.join(REPO, "kaggle", "HANDOFF.md")
 PREREG = os.path.join(REPO, "kaggle", "PREREG_GN.md")
 DESIGN = os.path.join(REPO, "kaggle", "E4_DESIGN.md")
 NUM = re.compile(r"(?<![\w.])[-+]?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?(?:e[-+]?\d+)?%?(?!\w)")
@@ -684,7 +686,7 @@ def run():
          f"({gb(os_['ogc_job_gn_pass16_full']['cuda_peak_allocated'])} GB); the comparison\n{os_['ogc_compare_gram']['time_s']:.1f} s"
          .replace("\n", " "), "ogc steps")
     # against the estimate (HANDOFF's text, quoted)
-    ho = re.sub(r"\s+", " ", open(HANDOFF, encoding="utf-8").read())
+    ho = re.sub(r"\s+", " ", handoff_text(REPO))
     for q in ("So job fork is about 8,700-10,000 s.", "about 2,440 s per process", "(about 74 s each)",
               "up to about 1,260 s over the 27 rows, plus about 55 s for the reference renders", "**setup:** about 396 s",
               "so about 6.0 GB", "roughly 12-14 GB for both jobs"):
