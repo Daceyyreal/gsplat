@@ -33,9 +33,9 @@ The permanent rules are in `CLAUDE.md`. These two hold until Dace lifts them:
 
 ## Commits and the gate
 
-- **Every commit goes through `kaggle/gated_commit.py`:** `.venv/Scripts/python.exe kaggle/gated_commit.py <label> -F
-  <message file>`, HANDOFF-only commits included. It refuses unstaged or untracked files, runs `kaggle/gate.sh <label>`,
-  checks the log and writes the gate line into the message. Every commit runs the full gate.
+- **How to commit** is in `CLAUDE.md` ("Committing"). From `12822002` on, a commit that only modifies this file or its
+  archive runs the short gate (three tests), and its message says `Gate (HANDOFF-only)`; every other commit runs the full
+  one. The short gate's tests are listed in `kaggle/gate.sh`; a new test that reads either file belongs there.
 - **The gate's log** is kept in `F:\pytest_logs`, its scratch in `F:\pytest_tmp` (C: is nearly full). A skipped OGC or
   C3DGS test means its source was not found (`GN_OGC_SRC`, `GN_C3DGS_SRC`).
 
@@ -90,49 +90,6 @@ Clone `F:\gsplat`; `origin` = nerfstudio-project/gsplat (upstream, never pushed 
 ## Last three sessions
 
 When a new entry goes in, the oldest one here moves, word for word, to the end of `kaggle/HANDOFF_ARCHIVE.md`.
-
-### E11's analysis ran: the output location declared, `bench/gn/e11.py` on S1 + S2, its output committed (2026-12-19, Dace's go; steps 0-7)
-
-Dace's prompt was the go for `bench/gn/e11.py` on S1 + S2; Dace confirmed that no Kaggle session was running. Every
-commit went through `kaggle/gated_commit.py`, each gate passing on its first try (no retry, 0 skipped). No value of the
-output is read into FINDINGS, CLAIMS, the paper or this file (standing rule 7); Dace reviews it first.
-
-| Commit | What | Gate |
-|---|---|---|
-| `83255417` | FINDINGS' process notes: the dated note of 2026-12-19, alone. (a) The 2026-12-18 note's item (a): drafted 2026-12-14 (HANDOFF at `baaf465f`), its sentence replaced and committed 2026-12-18 (`97f4b885`). (b) `0a9bd70f` also changed `check_s26.py:484` and `:1032` (`%h --abbrev=8` to `%H` cut to `[:8]`), outputs unchanged. (c) E11's analysis output, declared before the run: `kaggle/e11_analysis/` (`e11_analysis.json`, `e11_run.log`), `-text`; the command; the inputs; Python 3.13.14, scipy 1.17.1, numpy 2.2.5; CRLF stored as written; a section-36 check hashes the committed bytes, or compares parsed JSON if it regenerates; a second run checks byte identity. Its FINDINGS lines are those of `8c61d8f2`, each with a quoted anchor; it adds 17 lines after line 332 | 303 |
-| `46c03d30` | `.gitattributes`: `kaggle/e11_analysis/** -text` with Dace's comment; `test_gitattributes_byte_exact_and_lf_files` also asserts `-text` on the two output paths, checked by path, existing or not (committed before the run) | 303 |
-| `911980a6` | `kaggle/e11_analysis/e11_analysis.json` and `e11_run.log`, data only; the log added with `git add -f` (`.gitignore:64` ignores `*.log`; `.gitignore` unchanged); after the commit both blobs' sha256 equal the files' (`git ls-files --eol`: `i/crlf w/crlf attr/-text`) | 303 |
-
-- **Step 0 (pre-checks), passed but for one point:** the tree clean; local = fork = `8c61d8f2`; `bench/gn/e11.py`'s only
-  commit is `58396544`, blob `3abad257e1719e90dc3df5c5025279ebac9d8382` at it, at HEAD and on disk; the 130 files it
-  reads (`kaggle/gn_e11/S1/gn11/`, `80a45eb4`: 5 results, 5 metas, 13 call logs; `S2/gn11/`, `0a255293`: 7, 7, 21;
-  `kaggle/e29_breakeven/e29_breakeven.json`, `774b9f19`; `kaggle/gn_e6/S1`-`S3/gn6/gn5_results_*.csv`, last `c8ba01f3`;
-  `kaggle/gn_e7/S1`-`S7/gn7/` results, last `c8ba01f3`, and `S8`-`S11`, `64fd4494`, `505c2305`, `ccb7a4f9`, `32758a0e`)
-  each equal to its committed blob; `kaggle/gn_e11/manifest.json` not read; no note freezes `check_s26.py` (HANDOFF lists
-  it only as exempt from the retired code-identity rule). **Stopped before step 1:** the prompt's command lacked
-  e11.py's required positional root (`e11.py:436`, no default); Dace gave the command with `kaggle/gn_e11` and the note's
-  wording.
-- **Step 3 (the run):** `.venv/Scripts/python.exe bench/gn/e11.py kaggle/gn_e11 --out
-  kaggle/e11_analysis/e11_analysis.json`, stdout and stderr to `kaggle/e11_analysis/e11_run.log`: exit 0, wall 1.42 s.
-  `e11_analysis.json`: 33,771 bytes, 1,199 CRLF line endings, no final newline, sha256
-  `6a16b89fcf35d8c6e3ed1df06cece3475eef73d40fb85bbb88fee954cfa2a1fa`. `e11_run.log`: 101 bytes, one CRLF line, sha256
-  `c31e02bab4ffba12f910c7c6346bc8a1689b5852b868daa0d20ffad70c4083ff`. The second run (identical but for `--out`, to
-  `C:\Users\Dace\AppData\Local\Temp\claude\s\472401971952\scratchpad\e11_run2\`): exit 0, 1.29 s, the JSON's sha256 the
-  same (byte-identical); the logs differ only in the "written to <out>" path.
-- **Reported to Dace (chat only, no interpretation):** the JSON's top-level keys and types, and every field Amendment 23
-  declares (23 e 1-5, note 1 f.1-f.2, the readings), quoted with their JSON paths; each number quoted was checked to
-  occur in the file as written.
-- **Step 5:** pushed `8c61d8f2..911980a6` (ancestor check against the live fork head; fast-forward).
-- **Memory and C::** checked before each gate; C: stayed at 2.37 GiB or more and the commit charge at or under 19.28 of
-  20.20 GB (the watcher stopped nothing).
-- **This entry** is committed alone through `gated_commit.py` and pushed after the ancestor check.
-- **Next action:** see the top summary.
-- **Scratch for Dace to delete:** the second run's folder
-  `C:\Users\Dace\AppData\Local\Temp\claude\s\472401971952\scratchpad\e11_run2\`; still there from earlier:
-  `D:\verify_20261218\`, `F:\e13_eolclone\`, `F:\e13_dryrun\`, `F:\e11_s2_work\`, `F:\e11_s1_work\`,
-  `F:\e11_preflight\`, `F:\pytest_tmp\pytest-of-Dace\`, `F:\pytest_tmp\rule6_dev1` to `rule6_dev3`, the `tmp*` folders in
-  `F:\pytest_tmp\`, and the Downloads copies of `E11_bundle_S1.zip` and `E11_bundle_S2.zip` (archived in
-  `F:\bundles_archive\`).
 
 ### E11's review: the post hoc quantities noted, recorded and committed; section 36 drafted (2026-12-20 to 12-22; Dace's steps 1-6)
 
@@ -223,6 +180,45 @@ at the paper step.
 - **Scratch for Dace to delete:** `C:\Users\Dace\AppData\Local\Temp\claude\s\472401971952\scratchpad\` (section 36 and
   its records are committed, so nothing in it is needed any more); `F:\pytest_tmp\handoff_wrapup_s36_20261222_074627\`
   (the stopped gate's; `gated_commit.py` removed the older `note_posthoc_20261221_130702`); still there from earlier:
+  `D:\verify_20261218\`, `F:\e13_eolclone\`, `F:\e13_dryrun\`, `F:\e11_s2_work\`, `F:\e11_s1_work\`,
+  `F:\e11_preflight\`, `F:\pytest_tmp\pytest-of-Dace\`, `F:\pytest_tmp\rule6_dev1` to `rule6_dev3`, the `tmp*` folders
+  in `F:\pytest_tmp\`, and the Downloads copies of `E11_bundle_S1.zip` and `E11_bundle_S2.zip` (archived in
+  `F:\bundles_archive\`).
+
+### The Claude Code setup reworked: HANDOFF split, short gate, CLAUDE.md, guards (2026-12-23, Dace's steps 1-5)
+
+No experiment, analysis, result or paper text changed. Every commit went through `kaggle/gated_commit.py`; no gate test
+failed and no retry was used (0 skipped).
+
+| Commit | What | Gate |
+|---|---|---|
+| `75cb4e31` | FINDINGS' process notes: the dated note of 2026-12-23, alone: the split, and the checkers that read both files | 305 |
+| `a552480f` | `bench/gn/handoff_files.py`: check_s13, check_s16 and the appendix tables' test read the live file and the archive, which is optional | 306 |
+| `2b72d3d5` | the split, docs only: this file 878,905 to 22,185 bytes, the rest in `kaggle/HANDOFF_ARCHIVE.md` | 306 |
+| `12822002` | the short gate for HANDOFF-only commits; staged files compared with OGC's | 307 |
+| `40d0b39d` | `CLAUDE.md`, `/catchup`, `/wrapup`, `.claude/settings.json`; the permanent rules moved from here to `CLAUDE.md` | 307 |
+
+- **The readers, checked two ways:** a static search, and one run of the whole suite with every `open()` and child process
+  naming HANDOFF logged. Exactly those three tests read the working file; check_s36 reads it at `b70c94d8`. No identity
+  list and no recorded hash pins a file that changed.
+- **The split, checked:** each of the old file's 9,410 lines is in one of the two files, and the archive's body with the
+  three kept entries put back equals the old file (sha256 `5314aa4a...`). `a552480f` is the last commit before it.
+- **The short gate** runs three tests, listed by node id in `kaggle/gate.sh`. A new test that reads HANDOFF or the archive
+  has to be added there. This entry's commit is its first real use.
+- **The guards match command text, so they stop the usual spellings, not every one.** Not caught: a quoted or full-path
+  program (`git "commit"`, `git.exe`, `bash -c "..."`), shortened long options (`--har`), git inside a script; commits made
+  by `git merge`, `cherry-pick`, `revert` or `am`; `git pull --rebase`; `cd` into the archive folder and then `rm`, `mv`,
+  `find -delete`; `gh pr -R <repo> create` (the flag before the verb), gh aliases and `curl`. None of the denied commands
+  was run to test a rule.
+- **A trap found:** `gated_commit.py` started from PowerShell fails at once, because `bash` there is WSL's. The note's first
+  start died this way before any gate ran; from Git Bash it passed. It is in `CLAUDE.md`.
+- **Dace's additions (2026-12-23), done:** two wording rules in `CLAUDE.md`, checked against FINDINGS; the `gh` CLI is
+  installed and signed in; gh commands that write ask first. Auto memory was not edited.
+- **Memory:** the five full gates took 403-440 s; the commit charge peaked at 17.22 of 20.22 GiB, C: never below 3.05 GB.
+- **Not pushed** when this entry was committed: the push waits for Dace's answer on Kaggle.
+- **Next action:** unchanged, see the top.
+- **Scratch for Dace to delete:** `F:\pytest_tmp\note_handoff_split_20261223_180507\` (the start that ran no gate;
+  `gated_commit.py` removed the older `handoff_wrapup_s36_20261222_074627`); still there from earlier:
   `D:\verify_20261218\`, `F:\e13_eolclone\`, `F:\e13_dryrun\`, `F:\e11_s2_work\`, `F:\e11_s1_work\`,
   `F:\e11_preflight\`, `F:\pytest_tmp\pytest-of-Dace\`, `F:\pytest_tmp\rule6_dev1` to `rule6_dev3`, the `tmp*` folders
   in `F:\pytest_tmp\`, and the Downloads copies of `E11_bundle_S1.zip` and `E11_bundle_S2.zip` (archived in

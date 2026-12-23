@@ -9284,3 +9284,46 @@ Facts only; none is planned. The gap numbers are `paper/CLAIMS.md`'s.
   `kaggle/run5/tilequant/`.
 - **`F:\tmp_findings_bak.md`** (a scratch copy of FINDINGS from section 21's checker test) is outside the repository;
   Dace deletes it.
+
+### E11's analysis ran: the output location declared, `bench/gn/e11.py` on S1 + S2, its output committed (2026-12-19, Dace's go; steps 0-7)
+
+Dace's prompt was the go for `bench/gn/e11.py` on S1 + S2; Dace confirmed that no Kaggle session was running. Every
+commit went through `kaggle/gated_commit.py`, each gate passing on its first try (no retry, 0 skipped). No value of the
+output is read into FINDINGS, CLAIMS, the paper or this file (standing rule 7); Dace reviews it first.
+
+| Commit | What | Gate |
+|---|---|---|
+| `83255417` | FINDINGS' process notes: the dated note of 2026-12-19, alone. (a) The 2026-12-18 note's item (a): drafted 2026-12-14 (HANDOFF at `baaf465f`), its sentence replaced and committed 2026-12-18 (`97f4b885`). (b) `0a9bd70f` also changed `check_s26.py:484` and `:1032` (`%h --abbrev=8` to `%H` cut to `[:8]`), outputs unchanged. (c) E11's analysis output, declared before the run: `kaggle/e11_analysis/` (`e11_analysis.json`, `e11_run.log`), `-text`; the command; the inputs; Python 3.13.14, scipy 1.17.1, numpy 2.2.5; CRLF stored as written; a section-36 check hashes the committed bytes, or compares parsed JSON if it regenerates; a second run checks byte identity. Its FINDINGS lines are those of `8c61d8f2`, each with a quoted anchor; it adds 17 lines after line 332 | 303 |
+| `46c03d30` | `.gitattributes`: `kaggle/e11_analysis/** -text` with Dace's comment; `test_gitattributes_byte_exact_and_lf_files` also asserts `-text` on the two output paths, checked by path, existing or not (committed before the run) | 303 |
+| `911980a6` | `kaggle/e11_analysis/e11_analysis.json` and `e11_run.log`, data only; the log added with `git add -f` (`.gitignore:64` ignores `*.log`; `.gitignore` unchanged); after the commit both blobs' sha256 equal the files' (`git ls-files --eol`: `i/crlf w/crlf attr/-text`) | 303 |
+
+- **Step 0 (pre-checks), passed but for one point:** the tree clean; local = fork = `8c61d8f2`; `bench/gn/e11.py`'s only
+  commit is `58396544`, blob `3abad257e1719e90dc3df5c5025279ebac9d8382` at it, at HEAD and on disk; the 130 files it
+  reads (`kaggle/gn_e11/S1/gn11/`, `80a45eb4`: 5 results, 5 metas, 13 call logs; `S2/gn11/`, `0a255293`: 7, 7, 21;
+  `kaggle/e29_breakeven/e29_breakeven.json`, `774b9f19`; `kaggle/gn_e6/S1`-`S3/gn6/gn5_results_*.csv`, last `c8ba01f3`;
+  `kaggle/gn_e7/S1`-`S7/gn7/` results, last `c8ba01f3`, and `S8`-`S11`, `64fd4494`, `505c2305`, `ccb7a4f9`, `32758a0e`)
+  each equal to its committed blob; `kaggle/gn_e11/manifest.json` not read; no note freezes `check_s26.py` (HANDOFF lists
+  it only as exempt from the retired code-identity rule). **Stopped before step 1:** the prompt's command lacked
+  e11.py's required positional root (`e11.py:436`, no default); Dace gave the command with `kaggle/gn_e11` and the note's
+  wording.
+- **Step 3 (the run):** `.venv/Scripts/python.exe bench/gn/e11.py kaggle/gn_e11 --out
+  kaggle/e11_analysis/e11_analysis.json`, stdout and stderr to `kaggle/e11_analysis/e11_run.log`: exit 0, wall 1.42 s.
+  `e11_analysis.json`: 33,771 bytes, 1,199 CRLF line endings, no final newline, sha256
+  `6a16b89fcf35d8c6e3ed1df06cece3475eef73d40fb85bbb88fee954cfa2a1fa`. `e11_run.log`: 101 bytes, one CRLF line, sha256
+  `c31e02bab4ffba12f910c7c6346bc8a1689b5852b868daa0d20ffad70c4083ff`. The second run (identical but for `--out`, to
+  `C:\Users\Dace\AppData\Local\Temp\claude\s\472401971952\scratchpad\e11_run2\`): exit 0, 1.29 s, the JSON's sha256 the
+  same (byte-identical); the logs differ only in the "written to <out>" path.
+- **Reported to Dace (chat only, no interpretation):** the JSON's top-level keys and types, and every field Amendment 23
+  declares (23 e 1-5, note 1 f.1-f.2, the readings), quoted with their JSON paths; each number quoted was checked to
+  occur in the file as written.
+- **Step 5:** pushed `8c61d8f2..911980a6` (ancestor check against the live fork head; fast-forward).
+- **Memory and C::** checked before each gate; C: stayed at 2.37 GiB or more and the commit charge at or under 19.28 of
+  20.20 GB (the watcher stopped nothing).
+- **This entry** is committed alone through `gated_commit.py` and pushed after the ancestor check.
+- **Next action:** see the top summary.
+- **Scratch for Dace to delete:** the second run's folder
+  `C:\Users\Dace\AppData\Local\Temp\claude\s\472401971952\scratchpad\e11_run2\`; still there from earlier:
+  `D:\verify_20261218\`, `F:\e13_eolclone\`, `F:\e13_dryrun\`, `F:\e11_s2_work\`, `F:\e11_s1_work\`,
+  `F:\e11_preflight\`, `F:\pytest_tmp\pytest-of-Dace\`, `F:\pytest_tmp\rule6_dev1` to `rule6_dev3`, the `tmp*` folders in
+  `F:\pytest_tmp\`, and the Downloads copies of `E11_bundle_S1.zip` and `E11_bundle_S2.zip` (archived in
+  `F:\bundles_archive\`).
