@@ -22,36 +22,14 @@ CLAIMS rows for E11 (incl. 23 e 5's disclosure for readings 7, 9, 19, and the po
 (QUOTES rows for the statistical methods first: Bartlett, Cochran, Satterthwaite, Fisher's z, the chi-square interval's
 exactness).
 
-## Standing rules in force
+## Temporary rules
 
-Dace's list of 2026-12-04, with the older rules that still apply; each applies everywhere, every session.
+The permanent rules are in `CLAUDE.md`. These two hold until Dace lifts them:
 
-1. **Notes, declarations and amendments are committed alone, before their code** and before any data they govern. A post
-   hoc analysis is declared before it is computed.
-2. **Amendment numbers are assigned only at commit** into `kaggle/PREREG_GN.md`, never in a draft's file name or title.
-3. **No OGC files committed, pushed or bundled.** OGC's code stays outside the repository (`F:\ogc_restore\ogc-3dgs`,
-   `F:\ogc_backups\ogc-3dgs-49ccae72.zip`).
-4. **The OGC dataset stays private** (the Kaggle dataset "E5p OGC source 49ccae72").
-5. **Never quote the OGC author's email**; paraphrase only (the research-use permission and the public licence).
-6. **A `paper/QUOTES.md` row comes before any external claim in the paper** (check_tex rule 5).
-7. **Values from a run are seen, not judged,** until its bundles are committed and the declared analysis runs through a
-   checker.
-8. **Dace's readings go to Claude Code to confirm, never straight into docs.**
-9. **Don't touch the identity-list files of R33 (pin `1d7ec069`) or E10 (pin `7a72fded`).** The lists: Amendment 21 k and
-   Amendment 22 g in `kaggle/PREREG_GN.md`; the archive's "Thirteenth session" and "Fourteenth session" entries.
-10. **R33 is always stated with both numbers and the caveat:** S_between 0.112824 against the threshold 0.112844, and GPU
-    runs are not bit-reproducible (FINDINGS section 33 and its closing note), never "uninformative" alone.
-11. **Push to `fork` only, fast-forward only, after the ancestor check, never while a Kaggle session runs.** Never rewrite
-    pushed history; ask before any destructive git operation.
-12. **Bundle zips are evidence, not scratch:** after ingest each zip moves to `F:\bundles_archive\`, is re-hashed there,
-    and its sha256 is recorded next to the hash in HANDOFF and FINDINGS. Never delete one.
-13. **Gate failures:** at most one retry per commit, logged here (test, timestamp, scratch path). A second failure of any
-    gate test means stop, don't commit, and report to Dace with the scratch path.
-14. **Numbers** come from result files or actual runs, never from estimates. Numbers Dace reported are labelled as such.
-15. **No PRs or comments unless Dace asks.** The `gh` CLI is installed and signed in (Dace, 2026-12-23). In this clone its
-    default repository is upstream, nerfstudio-project/gsplat, so a bare `gh pr create` would go there.
-16. **No Gram-weighted VQ is proposed upstream to gsplat** (OGC's licence is noncommercial). PR #1063 is unaffected.
-17. **Work only on the branch the task names;** commit to feature branches on the fork.
+- **Don't touch the identity-list files of R33 (pin `1d7ec069`) or E10 (pin `7a72fded`).** The lists: Amendment 21 k and
+  Amendment 22 g in `kaggle/PREREG_GN.md`; the archive's "Thirteenth session" and "Fourteenth session" entries.
+- **R33 is always stated with both numbers and the caveat:** S_between 0.112824 against the threshold 0.112844, and GPU
+  runs are not bit-reproducible (FINDINGS section 33 and its closing note), never "uninformative" alone.
 
 ## Commits and the gate
 
@@ -60,18 +38,6 @@ Dace's list of 2026-12-04, with the older rules that still apply; each applies e
   checks the log and writes the gate line into the message. Every commit runs the full gate.
 - **The gate's log** is kept in `F:\pytest_logs`, its scratch in `F:\pytest_tmp` (C: is nearly full). A skipped OGC or
   C3DGS test means its source was not found (`GN_OGC_SRC`, `GN_C3DGS_SRC`).
-- **Never pipe a pytest run without `set -o pipefail`;** pytest's own exit code decides.
-- **Memory:** a full gate adds up to about 2.9 GB of commit charge. Near the limit (about 20 GiB) Windows grows the
-  pagefile on C:, so check both before a gate.
-
-## Local environment
-
-- venv `F:\gsplat\.venv` (CPU torch 2.11, Python 3.13); no local NVIDIA GPU, so GPU work runs on Kaggle (2x T4) and
-  Dace starts it; no Kaggle credentials here.
-- Working copies can be CRLF (`autocrlf`): normalize line endings when matching strings. Bundles and audits are stored
-  byte for byte (`.gitattributes`).
-- Bash heredocs with nested quotes break: write scripts to files. Set `PYTHONIOENCODING=utf-8` for console output.
-- Edit a notebook's builder (`kaggle/build_*.py`), never its JSON.
 
 ## Branches
 
@@ -92,6 +58,7 @@ Clone `F:\gsplat`; `origin` = nerfstudio-project/gsplat (upstream, never pushed 
 | `kaggle/FINDINGS.md` | the results, every number from committed bundles; dated process notes above section 1 |
 | `kaggle/PREREG_GN.md` | the pre-registration, Amendments 1-23 and their notes |
 | `kaggle/HANDOFF_ARCHIVE.md` | everything moved out of this file |
+| `CLAUDE.md`, `.claude/` | the permanent rules; `/catchup`, `/wrapup` and the permission guards |
 | `kaggle/gn_*/` | the Kaggle bundles, byte for byte; `kaggle/run2/` to `run5/` for runs 2-5 |
 | `kaggle/e11_analysis/`, `kaggle/e29_breakeven/` | committed analysis outputs, hashed by check_s36 and check_s35 |
 | `kaggle/drafts/` | drafts, none registered |
@@ -104,6 +71,7 @@ Clone `F:\gsplat`; `origin` = nerfstudio-project/gsplat (upstream, never pushed 
 | `paper/tex/`, `paper/figs/` | the paper with `check_tex.py`; figures and tables with `check_figs.py` |
 | `paper/make_arxiv.py` | builds the arXiv package outside the repository |
 | `audits/` | records of past audits, byte for byte |
+| `F:\ogc_restore\ogc-3dgs`, `F:\ogc_backups\ogc-3dgs-49ccae72.zip` | OGC's code, outside the repository |
 
 ## Open items
 
