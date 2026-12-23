@@ -361,6 +361,17 @@ before computing these (`cf26643f`); no run, no verdict.**
   - (4) Kitchen's and bonsai's per-process PSNR_ii by session.
   - Section 36 reports them labelled 'post hoc, computed before declaration'. None enters any verdict, test of record
     or CLAIMS status; the registered readings (23 e 5) stay primary.
+- **2026-12-23, before its code: `kaggle/HANDOFF.md` is split, and the checkers that read it read both files.** Committed
+  alone, before the checker and test changes and the split it declares. No value, verdict or section text changes.
+  - **The split.** `kaggle/HANDOFF.md` keeps the current state; everything else moves, word for word and in its order, to
+    `kaggle/HANDOFF_ARCHIVE.md`, whose top names the last commit before the split. A place in HANDOFF that this file
+    cites by section title (as "E3p notebook" and "E4p notebook") is then in the archive; one cited by line number is at
+    the commit its citation names (section 36: `b70c94d8`).
+  - **The readers.** Three pytest tests read HANDOFF from the working tree: section 13's checker (`bench/gn/check_s13.py`)
+    and section 16's (`bench/gn/check_s16.py`), for the pre-run estimates those sections quote, and the appendix tables'
+    test (`_appendix_failures` in `bench/gn/test_gn.py`), for the commits HANDOFF records. All three will read the text
+    of the two files together, through one function; the archive is optional, so they also pass before the split. What
+    they compare does not change. `check_s36.py` reads HANDOFF at `b70c94d8` and is unchanged.
 
 ## Sources
 
