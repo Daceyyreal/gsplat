@@ -5,14 +5,22 @@
 Every commit goes through this script, HANDOFF-only commits included. It refuses to commit unless:
 
 1. something is staged, and nothing else differs from HEAD: no unstaged change to a tracked file and no untracked file
-   (the gate tests the working tree, the commit records the index, so the two must be the same content);
+   (the gate tests the working tree, the commit records the index, so the two must be the same content); and no staged,
+   non-empty file has the bytes of a file in the OGC source checkout (``GN_OGC_SRC``, default as ``gate.sh``'s; line
+   endings aside). ``OGC_HARMLESS`` lists the checkout's files that may match (its licence text). Without the checkout
+   this check cannot run, and the output says so;
 2. ``kaggle/gate.sh <label>`` exits 0, run with ``TMP``/``TEMP`` and pytest's ``--basetemp`` (through
    ``PYTEST_ADDOPTS``) on F: (C: is full; a full C: once made ``tmp_path`` setup fail);
 3. the gate's log ends as ``gate.sh`` writes it: the pytest summary line has passes and no "failed" or "error", the
    ``tests: N; skipped: M`` line is there with one ``skipped:`` line per skipped test, and ``exit: 0``;
 4. the index and the working tree are the same after the gate as before it.
 
-The message's ``GATE_LOG`` (or, if absent, a new last line) becomes ``Gate: N passed, M skipped (<log name>)``.
+The scope of the gate is read from the index, never from an option: if every staged change is a modification of
+``kaggle/HANDOFF.md`` or ``kaggle/HANDOFF_ARCHIVE.md``, the short gate runs (only the tests that read them, listed in
+``gate.sh``); any add, delete, rename or other file means the full one. ``gate.sh`` gets it as ``GATE_SCOPE``.
+
+The message's ``GATE_LOG`` (or, if absent, a new last line) becomes ``Gate: N passed, M skipped (<log name>)``, or
+``Gate (HANDOFF-only): ...`` after the short gate.
 ``GATE_CMD`` and ``GATE_TMP`` (environment) replace the gate command and the temp root; the test uses them.
 Exit codes: 0 committed; 2 refused before the gate; 3 the gate failed; 4 the log did not show a clean pass;
 5 the tree changed during the gate; 6 ``git commit`` failed.
@@ -26,6 +34,7 @@ Scratch (each gate's ``--basetemp``, ``<root>/<label>_<YYYYMMDD_HHMMSS>``, about
 Only a direct child of the scratch root (``F:/pytest_tmp``, or ``GATE_TMP``) whose name is a run id is ever deleted,
 never a link or junction, never anything else.
 """
+import hashlib
 import os
 import re
 import shlex
@@ -39,6 +48,9 @@ DEFAULT_TMP_ROOT = "F:/pytest_tmp"
 MIN_FREE_BYTES = 2 * 1024 ** 3
 FAILED_MARKER = "GATE_FAILED"
 RUN_ID = re.compile(r"[A-Za-z0-9_.-]+_\d{8}_\d{6}")
+HANDOFF_FILES = ("kaggle/HANDOFF.md", "kaggle/HANDOFF_ARCHIVE.md")
+DEFAULT_OGC_SRC = "F:/ogc_restore/ogc-3dgs"  # as gate.sh's
+OGC_HARMLESS = ("LICENSE",)  # paths in the OGC checkout whose bytes may be committed: a published licence's text
 
 
 def git(*a, check=True):
@@ -59,6 +71,48 @@ def refuse_reason(status: str) -> str:
     if bad:
         return "unstaged or untracked changes (the gate would test what the commit does not record): " + "; ".join(bad[:8])
     return ""
+
+
+def staged_changes() -> list:
+    """(status letter, new blob id, path) of every staged change; a rename is a delete and an add."""
+    f = git("diff-index", "--cached", "--no-renames", "--ignore-submodules=none", "--abbrev=40", "-z", "HEAD").split("\0")
+    return [(meta.split()[4], meta.split()[3], path) for meta, path in zip(f[0::2], f[1::2])]
+
+
+def gate_scope(changes: list) -> str:
+    """"handoff" if every staged change modifies HANDOFF or its archive, else "full"."""
+    return "handoff" if changes and all(s == "M" and p in HANDOFF_FILES for s, _, p in changes) else "full"
+
+
+def _digest(b: bytes) -> str:
+    return hashlib.sha256(b.replace(b"\r\n", b"\n")).hexdigest()
+
+
+def ogc_check(changes: list, src: str):
+    """(why the commit is refused or '', notes to print): no staged, non-empty file may hold an OGC file's bytes."""
+    if not os.path.isdir(src):
+        return "", [f"WARNING: no OGC source checkout at {src} (GN_OGC_SRC): the staged files were NOT compared with OGC's"]
+    theirs = {}
+    for d, dirs, files in os.walk(src):
+        dirs[:] = [x for x in dirs if x != ".git"]
+        for n in files:
+            with open(os.path.join(d, n), "rb") as f:
+                b = f.read()
+            if b.strip():
+                theirs.setdefault(_digest(b), []).append(os.path.relpath(os.path.join(d, n), src).replace("\\", "/"))
+    if not theirs:
+        return "", [f"WARNING: the OGC source checkout at {src} holds no file: the staged files were NOT compared with OGC's"]
+    bad, notes = [], []
+    for status, blob, path in changes:
+        if status == "D":
+            continue
+        r = subprocess.run(["git", "cat-file", "blob", blob], capture_output=True)
+        hits = theirs.get(_digest(r.stdout), []) if r.returncode == 0 else []  # not a blob: a submodule's commit
+        if any(h in OGC_HARMLESS for h in hits):
+            notes.append(f"note: {path} has the bytes of OGC's {hits[0]}, allowed (OGC_HARMLESS)")
+        elif hits:
+            bad.append(f"{path} (OGC's {hits[0]})")
+    return ("staged files with the bytes of OGC's files, which are never committed: " + "; ".join(bad)) if bad else "", notes
 
 
 def parse_log(text: str):
@@ -147,8 +201,8 @@ def keep_latest_failure(root: str, base: str) -> list:
     return gone
 
 
-def message_with_gate(msg: str, passed: int, skipped: int, logname: str) -> str:
-    g = f"Gate: {passed} passed, {skipped} skipped ({logname})"
+def message_with_gate(msg: str, passed: int, skipped: int, logname: str, scope: str = "full") -> str:
+    g = f"Gate{' (HANDOFF-only)' if scope == 'handoff' else ''}: {passed} passed, {skipped} skipped ({logname})"
     return msg.replace("GATE_LOG", g) if "GATE_LOG" in msg else msg.rstrip("\n") + "\n\n" + g + "\n"
 
 
@@ -169,6 +223,15 @@ def main(argv=None, disk_usage=shutil.disk_usage) -> int:
     if why:
         print(f"refused: {why}")
         return 2
+    changes = staged_changes()
+    why, notes = ogc_check(changes, os.environ.get("GN_OGC_SRC") or DEFAULT_OGC_SRC)
+    for n in notes:
+        print(n)
+    if why:
+        print(f"refused: {why}")
+        return 2
+    scope = gate_scope(changes)
+    print(f"gate scope: {scope}", flush=True)
     tmp_root = os.environ.get("GATE_TMP", DEFAULT_TMP_ROOT).replace("\\", "/").rstrip("/")
     # forward slashes only: pytest splits PYTEST_ADDOPTS shell-style, and a backslash there is an escape (it was lost once)
     base = f"{tmp_root}/{label}_{time.strftime('%Y%m%d_%H%M%S')}"
@@ -177,7 +240,7 @@ def main(argv=None, disk_usage=shutil.disk_usage) -> int:
     if low:
         print(f"refused: {low}")
         return 2
-    rc, text = _gate_and_commit(label, msg, before, tmp_root, base)
+    rc, text = _gate_and_commit(label, msg, before, tmp_root, base, scope)
     print(text)
     if rc == 0:
         if remove_run_dir(tmp_root, base):
@@ -188,9 +251,9 @@ def main(argv=None, disk_usage=shutil.disk_usage) -> int:
     return rc
 
 
-def _gate_and_commit(label: str, msg: str, before, tmp_root: str, base: str):
-    """Run the gate with ``base`` as pytest's basetemp and commit on a clean pass: (exit code, message)."""
-    env = dict(os.environ, TMP=tmp_root, TEMP=tmp_root,
+def _gate_and_commit(label: str, msg: str, before, tmp_root: str, base: str, scope: str):
+    """Run the gate of ``scope`` with ``base`` as pytest's basetemp and commit on a clean pass: (exit code, message)."""
+    env = dict(os.environ, TMP=tmp_root, TEMP=tmp_root, GATE_SCOPE=scope,  # always set: an inherited value never counts
                PYTEST_ADDOPTS=(os.environ.get("PYTEST_ADDOPTS", "") + f" --basetemp={base}").strip())
     cmd = shlex.split(os.environ.get("GATE_CMD", "bash kaggle/gate.sh")) + [label]
     r = subprocess.run(cmd, capture_output=True, text=True, env=env)
@@ -207,7 +270,7 @@ def _gate_and_commit(label: str, msg: str, before, tmp_root: str, base: str):
     after = tree_state()
     if after != before:
         return 5, "refused: the index or the working tree changed while the gate ran"
-    full = message_with_gate(msg, passed, skipped, os.path.basename(log))
+    full = message_with_gate(msg, passed, skipped, os.path.basename(log), scope)
     c = subprocess.run(["git", "commit", "-q", "-F", "-"], input=full, text=True, capture_output=True)
     if c.returncode != 0:
         return 6, f"git commit failed: {c.stderr}"

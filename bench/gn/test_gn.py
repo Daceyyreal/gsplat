@@ -3551,6 +3551,88 @@ def test_gated_commit_blocks_a_failing_gate(tmp_path):
     assert "\\" not in base and base.startswith((tmp_path / "tmp").as_posix() + "/t_")
 
 
+def test_gated_commit_scope_and_ogc_files(tmp_path):
+    """kaggle/gated_commit.py: only modifications of HANDOFF and its archive get the short gate, and the commit message
+    says so; any other file, an add, a delete or a rename gets the full one, whatever GATE_SCOPE is inherited. A staged,
+    non-empty file with an OGC file's bytes (line endings aside) is refused before the gate; OGC's licence text is
+    allowed with a note; without the checkout the output says that nothing was compared."""
+    import shutil
+    import subprocess as sp
+
+    gc, script = _gated_commit_module()
+    if shutil.which("git") is None:
+        pytest.skip("needs git")
+    repo, ogc = tmp_path / "repo", tmp_path / "ogc"
+    (repo / "kaggle").mkdir(parents=True)
+    (ogc / "sub").mkdir(parents=True)
+    (ogc / "sub" / "vq.py").write_bytes(b"def f():\n    return 1\n")
+    (ogc / "LICENSE").write_bytes(b"a licence\n")
+    (ogc / "__init__.py").write_bytes(b"")
+    g = lambda *a: sp.run(["git", "-C", str(repo), *a], capture_output=True, text=True, check=True).stdout  # noqa: E731
+    g("init", "-q")
+    for k, v in (("user.name", "t"), ("user.email", "t@example.org"), ("core.autocrlf", "false")):
+        g("config", k, v)
+    live, arch, other, md = (repo / p for p in (*gc.HANDOFF_FILES, "a.txt", "kaggle/FINDINGS.md"))
+    for p in (live, arch, other, md):
+        p.write_text("0\n" * 50)
+    g("add", "-A")
+    g("commit", "-q", "-m", "init")
+    gate = tmp_path / "fake_gate.py"
+    gate.write_text(
+        "import os, sys\n"
+        "log = os.path.join(os.environ['FAKE_LOGDIR'], f'gate_x_{sys.argv[-1]}.log')\n"
+        "open(log, 'w').write('10 passed in 1.0s\\n----\\ntests: 10; skipped: 0\\nexit: 0\\n')\n"
+        "open(os.path.join(os.environ['FAKE_LOGDIR'], 'scope.txt'), 'w').write(os.environ.get('GATE_SCOPE', 'unset'))\n"
+        "print('log: ' + log.replace(os.sep, '/'))\n")
+
+    def run(inherited=None, src=ogc):
+        """(exit code, the scope the gate got or None if it did not run, the message's gate line, the output)"""
+        (tmp_path / "scope.txt").unlink(missing_ok=True)
+        env = dict(os.environ, GATE_CMD=f'"{sys.executable}" "{gate.as_posix()}"', GATE_TMP=(tmp_path / "tmp").as_posix(),
+                   FAKE_LOGDIR=str(tmp_path), GATE_MIN_FREE_BYTES="0", GN_OGC_SRC=str(src))
+        for k in ("PYTEST_ADDOPTS", "GATE_SCOPE"):
+            env.pop(k, None)
+        if inherited is not None:
+            env["GATE_SCOPE"] = inherited
+        g("add", "-A")
+        r = sp.run([sys.executable, script, "t", "-m", "GATE_LOG"], cwd=repo, env=env, capture_output=True, text=True)
+        ran = (tmp_path / "scope.txt").read_text() if (tmp_path / "scope.txt").exists() else None
+        return r.returncode, ran, g("log", "-1", "--format=%B").strip(), r.stdout
+
+    def change(*paths):
+        for p in paths:
+            p.write_text(p.read_text() + "x\n")
+
+    short, full = "Gate (HANDOFF-only): 10 passed, 0 skipped (gate_x_t.log)", "Gate: 10 passed, 0 skipped (gate_x_t.log)"
+    for paths in ((live,), (arch,), (live, arch)):
+        change(*paths)
+        assert run()[:3] == (0, "handoff", short), paths
+    for paths in ((live, other), (md,), (other,)):
+        change(*paths)
+        assert run(inherited="handoff")[:3] == (0, "full", full), paths
+    live.unlink()
+    assert run()[:3] == (0, "full", full)  # a delete
+    live.write_text("0\n" * 50)
+    assert run()[:3] == (0, "full", full)  # an add
+    os.replace(arch, repo / "kaggle" / "OLD.md")
+    assert run()[:3] == (0, "full", full)  # a rename
+    os.replace(repo / "kaggle" / "OLD.md", arch)
+    assert run()[:3] == (0, "full", full)
+
+    head = g("rev-parse", "HEAD")
+    for content in (b"def f():\n    return 1\n", b"def f():\r\n    return 1\r\n"):
+        (repo / "mine.py").write_bytes(content)
+        rc, ran, _, out = run()
+        assert (rc, ran) == (2, None) and "refused" in out and "mine.py (OGC's sub/vq.py)" in out, out
+        assert g("rev-parse", "HEAD") == head
+    rc, ran, _, out = run(src=tmp_path / "missing")
+    assert (rc, ran) == (0, "full") and "WARNING: no OGC source checkout" in out and "NOT compared" in out, out
+    (repo / "empty.py").write_bytes(b"")
+    (repo / "THEIR_LICENSE").write_bytes(b"a licence\n")
+    rc, ran, _, out = run()
+    assert (rc, ran) == (0, "full") and "THEIR_LICENSE has the bytes of OGC's LICENSE, allowed" in out, out
+
+
 def _gated_commit_module():
     import importlib.util
 
