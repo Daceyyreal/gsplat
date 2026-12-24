@@ -19,14 +19,14 @@ are in `kaggle/FINDINGS.md`, the pre-registration in `kaggle/PREREG_GN.md`, the 
 **The record**
 - Commit notes, declarations and amendments alone, before their code and before any data they govern: the history has to
   show that the plan came first. Declare a post hoc analysis before computing it.
-- Give an amendment its number only when it is committed into `kaggle/PREREG_GN.md`: a draft once carried 21,
-  which R33 then took.
+- Give an amendment its number only when it is committed into `kaggle/PREREG_GN.md`: another amendment can take
+  a number that a draft carries.
 - Take every number from a result file or an actual run, never from an estimate or memory, and label the numbers Dace
   reported: every number has to be traceable to its source.
 - Treat a run's values as seen, not judged, until its bundles are committed and the declared analysis has run through a
   checker: otherwise the reading can shape the analysis.
-- Dace's readings are confirmed against the files before they go into any document: one was refuted
-  on checking (R3a, 2026-11-08).
+- Confirm Dace's readings against the files before they go into any document: a reading can turn out wrong when it is
+  checked.
 - Never correct or shorten the archive, the audits or a bundle: they are evidence. Move each ingested bundle zip to
   `F:\bundles_archive\`, re-hash it there, record its sha256 in HANDOFF and FINDINGS, and never delete one.
 - Never rewrite pushed history: documents and checkers cite its commit hashes. Ask before any destructive git operation.
@@ -67,6 +67,8 @@ are in `kaggle/FINDINGS.md`, the pre-registration in `kaggle/PREREG_GN.md`, the 
 - No NVIDIA GPU here: GPU work runs on Kaggle, started by Dace. Use the venv, `.venv/Scripts/python.exe` (CPU torch).
 - C: is nearly full, so scratch goes to F:. A full gate adds up to about 2.9 GB of memory commit; check the free commit
   charge and C: first, since Windows grows its pagefile on C:.
+- Never run a dry run and the pytest gate at the same time: together they raised MemoryError here
+  (`kaggle/HANDOFF_ARCHIVE.md`, search "one at a time").
 - Working copies may be CRLF: normalize line endings when matching text. Bundles and audits are stored byte for byte.
 - Write scripts to files: Bash heredocs with nested quotes break. Set `PYTHONIOENCODING=utf-8` for console output.
 - With pytest in a pipe, use `set -o pipefail`: its exit code decides, not the summary line.
